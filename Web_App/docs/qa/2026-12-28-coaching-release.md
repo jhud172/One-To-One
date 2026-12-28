@@ -151,6 +151,8 @@ The [main check](https://github.com/jhud172/One-To-One/actions/runs/52374219690)
 
 The shared social sign-in fragment was identical in c0b12cbb and 6b239a41. Thymeleaf interpreted two double underscores in the same class expression as preprocessing syntax. The correction keeps shared classes in HTML and appends one provider modifier. The regression test covers an available provider and a disabled one on login and both registration pages, including client and trainer return roles. Check the public and Render hostnames at phone and desktop widths after promotion. A green readiness check alone does not demonstrate sign-in.
 
+In a loopback comparison using the same synthetic provider settings, login and both registration forms returned 500 on 6b239a41 and 200 on c3d3bb64. All 19 authentication tests passed. Keyboard checks switched between client, trainer and gym at 320, 390 and 1,366 px. The gym view hid social sign-in. The visual check exposed dark button backgrounds against the light theme. Using the account theme colours restored the light and dark divider, button, hover and disabled text contrast to at least 6.5 to 1 in Chromium at 390 px.
+
 ## Next goal for paid launch and retention
 
 Make it possible to complete one paid checkout, start coaching and come back for the next session with confidence. Track external acceptance independently of local implementation. Verify each step in an approved sandbox before promotion.
