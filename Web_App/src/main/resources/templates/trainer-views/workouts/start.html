@@ -7,7 +7,7 @@
     </header>
     <div class="session-workout__overview">
         <div><p th:text="#{ui.02336}">Session progress</p><strong data-session-percent th:text="${playerSummary.percent + '%'}">0%</strong><progress max="100" th:value="${playerSummary.percent}" th:attr="aria-label=#{ui.02336},aria-valuenow=${playerSummary.percent}" th:text="${playerSummary.percent + '%'}" data-session-progress>0%</progress></div>
-        <dl><div><dt th:text="#{ui.02329}">Exercises</dt><dd th:text="${#lists.size(exerciseViews)}">0</dd></div><div><dt th:text="#{ui.02330}">Sets</dt><dd data-session-sets th:text="${playerSummary.completedSets + ' / ' + playerSummary.totalSets}">0 / 0</dd></div><div><dt th:text="#{ui.02935}">Session volume</dt><dd><span data-session-volume th:text="${#numbers.formatDecimal(playerSummary.totalVolume,1,1)}">0</span> kg</dd></div></dl>
+        <dl><div><dt th:text="#{ui.02329}">Exercises</dt><dd th:text="${#lists.size(exerciseViews)}">0</dd></div><div><dt th:text="#{ui.02330}">Sets</dt><dd data-session-sets th:text="${playerSummary.completedSets + ' / ' + playerSummary.totalSets}">0 / 0</dd></div><div><dt th:text="#{ui.02935}">Session volume</dt><dd><span data-session-volume th:text="${#numbers.formatDecimal(playerSummary.totalVolume,1,1)}">0</span> <th:block th:text="#{ui.00643}">kg</th:block></dd></div></dl>
     </div>
     <p class="session-workout__notice" th:text="#{ui.personal.help}">Save each set before leaving. Returning to this workout resumes its open session.</p>
     <p class="personal-player__complete" role="status" data-session-complete th:hidden="${!playerSession.completed}" th:text="#{ui.02939}">Session completed</p>

@@ -1,5 +1,6 @@
 package uk.ac.cf._5.group14.One_To_One.Verification;
 
+import jakarta.servlet.http.HttpSession;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import uk.ac.cf._5.group14.One_To_One.Users.AuthHelper;
+import uk.ac.cf._5.group14.One_To_One.Users.Role;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Users.UserService;
 
@@ -39,41 +41,29 @@ public class VerificationController {
     }
 
     @PostMapping("/verify/email/send")
-    public String sendEmailVerification(@RequestParam(name = "email", required = false) String email,
+    public String sendEmailVerification(HttpSession session,
                                         RedirectAttributes redirectAttributes,
                                         Locale locale) {
         User sessionUser = authHelper.getAuthenticatedUser();
-        User user = sessionUser;
-        if (user == null && email != null && !email.isBlank()) {
-            user = userService.findByEmail(email);
-        }
+        User user = sessionUser != null ? sessionUser : pendingEmailUser(session);
         if (user == null) {
             return "redirect:/login";
         }
-
         if (user.isEmailVerified()) {
-            redirectAttributes.addFlashAttribute(
-                    "verifySuccess",
-                    messageSource.getMessage("verify.email.already", null, locale)
-            );
+            session.removeAttribute(EmailVerificationService.PENDING_EMAIL_SESSION);
             return sessionUser != null ? "redirect:/profile" : "redirect:/login";
         }
 
-        long cooldownRemaining = emailVerificationService.getResendCooldownRemainingSeconds(user);
-        if (cooldownRemaining > 0) {
-            redirectAttributes.addFlashAttribute(
-                    "verifyError",
-                    messageSource.getMessage("verify.email.code.cooldown", new Object[]{cooldownRemaining}, locale)
-            );
-            return buildEmailCodeRedirect(user.getEmail());
+        long cooldown = emailVerificationService.getResendCooldownRemainingSeconds(user);
+        if (cooldown > 0) {
+            redirectAttributes.addFlashAttribute("verifyError",
+                    messageSource.getMessage("verify.email.code.cooldown", new Object[]{cooldown}, locale));
+        } else {
+            boolean accepted = emailVerificationService.sendVerification(user);
+            redirectAttributes.addFlashAttribute(accepted ? "verifySuccess" : "verifyError",
+                    messageSource.getMessage(accepted ? "verify.email.sent.accepted" : "verify.email.delivery.unavailable", null, locale));
         }
-
-        emailVerificationService.sendVerification(user);
-        redirectAttributes.addFlashAttribute(
-                "verifySuccess",
-                messageSource.getMessage("verify.email.sent", null, locale)
-        );
-        return buildEmailCodeRedirect(user.getEmail());
+        return "redirect:/verify/email/code";
     }
 
     @GetMapping("/verify/email")
@@ -84,103 +74,77 @@ public class VerificationController {
             String key = mapEmailErrorKey(error.get());
             model.addAttribute("verificationError", messageSource.getMessage(key, null, locale));
         } else {
-            User sessionUser = authHelper.getAuthenticatedUser();
-            if (sessionUser != null) {
-                sessionUser.setEmailVerified(true);
-                sessionUser.setEmailVerifiedAt(Instant.now());
-            }
             model.addAttribute("verificationSuccess", messageSource.getMessage("verify.email.success", null, locale));
         }
         return "public-views/verify/email-confirm";
     }
 
     @GetMapping("/verify/email/code")
-    public String showEmailCodePage(@RequestParam(required = false) String email,
-                                    @RequestParam(name = "resent", required = false) String resent,
-                                    @RequestParam(name = "cooldown", required = false) String cooldown,
-                                    @RequestParam(name = "resendError", required = false) String resendError,
-                                    Model model,
-                                    Locale locale) {
-        applyAuthLayout(model);
+    public String showEmailCodePage(HttpSession session, Model model, Locale locale) {
         User sessionUser = authHelper.getAuthenticatedUser();
-        if (sessionUser == null && (email == null || email.isBlank())) {
+        User user = sessionUser != null ? sessionUser : pendingEmailUser(session);
+        if (user == null && !model.containsAttribute("verificationSuccess")) {
             return "redirect:/login";
         }
-        User user = sessionUser;
-        if (user == null && email != null && !email.isBlank()) {
-            user = userService.findByEmail(email);
-        }
-
-        if (user != null && user.getEmail() != null) {
+        applyAuthLayout(model);
+        if (user != null) {
             model.addAttribute("verifyEmail", user.getEmail());
+            model.addAttribute("verifyLoginRole", loginRole(user));
             model.addAttribute("resendCooldownSeconds", emailVerificationService.getResendCooldownRemainingSeconds(user));
-        } else if (email != null && !email.isBlank()) {
-            model.addAttribute("verifyEmail", email);
-            model.addAttribute("resendCooldownSeconds", 0L);
         }
-
-        if (resent != null) {
-            model.addAttribute("verifySuccess", messageSource.getMessage("verify.email.sent", null, locale));
-        } else if (cooldown != null && user != null) {
-            long cooldownRemaining = emailVerificationService.getResendCooldownRemainingSeconds(user);
-            model.addAttribute(
-                    "verifyError",
-                    messageSource.getMessage("verify.email.code.cooldown", new Object[]{cooldownRemaining}, locale)
-            );
-        } else if (resendError != null) {
-            model.addAttribute("verifyError", messageSource.getMessage("verify.email.error.generic", null, locale));
+        Object notice = session.getAttribute(EmailVerificationService.DELIVERY_NOTICE_SESSION);
+        session.removeAttribute(EmailVerificationService.DELIVERY_NOTICE_SESSION);
+        if ("verify.email.sent.accepted".equals(notice)) {
+            model.addAttribute("verifySuccess", messageSource.getMessage("verify.email.sent.accepted", null, locale));
+        } else if ("verify.email.delivery.unavailable".equals(notice)) {
+            model.addAttribute("verifyError", messageSource.getMessage("verify.email.delivery.unavailable", null, locale));
         }
         return "public-views/verify/email-code";
     }
 
     @PostMapping("/verify/email/confirm")
     public String confirmEmailCode(@RequestParam("code") String code,
-                                   @RequestParam(name = "email", required = false) String email,
+                                   HttpSession session,
                                    RedirectAttributes redirectAttributes,
                                    Locale locale) {
         User sessionUser = authHelper.getAuthenticatedUser();
-        User user = sessionUser;
-        if (user == null && email != null && !email.isBlank()) {
-            user = userService.findByEmail(email);
-        }
+        User user = sessionUser != null ? sessionUser : pendingEmailUser(session);
         if (user == null) {
             return "redirect:/login";
         }
         Optional<String> error = emailVerificationService.confirmCode(user, code);
-        String redirectBase = "redirect:/verify/email/code";
-        if (email != null && !email.isBlank()) {
-            redirectBase += "?email=" + java.net.URLEncoder.encode(email, java.nio.charset.StandardCharsets.UTF_8);
-        }
         if (error.isPresent()) {
-            String key = mapEmailCodeErrorKey(error.get());
-            redirectAttributes.addFlashAttribute(
-                    "verificationError",
-                    messageSource.getMessage(key, null, locale)
-            );
+            redirectAttributes.addFlashAttribute("verificationError",
+                    messageSource.getMessage(mapEmailCodeErrorKey(error.get()), null, locale));
         } else {
+            session.removeAttribute(EmailVerificationService.PENDING_EMAIL_SESSION);
             if (sessionUser != null) {
                 sessionUser.setEmailVerified(true);
                 sessionUser.setEmailVerifiedAt(Instant.now());
             }
-            redirectAttributes.addFlashAttribute(
-                    "verificationSuccess",
-                    messageSource.getMessage("verify.email.success", null, locale)
-            );
-
-            // For signed-in users, go back to profile where status badges update immediately.
-            if (sessionUser != null && (email == null || email.isBlank())) {
+            redirectAttributes.addFlashAttribute("verifyLoginRole", loginRole(user));
+            redirectAttributes.addFlashAttribute("verificationSuccess",
+                    messageSource.getMessage("verify.email.success", null, locale));
+            if (sessionUser != null) {
                 return "redirect:/profile";
             }
         }
-        return redirectBase;
+        return "redirect:/verify/email/code";
     }
 
-    private String buildEmailCodeRedirect(String email) {
-        String redirect = "redirect:/verify/email/code";
-        if (email != null && !email.isBlank()) {
-            redirect += "?email=" + java.net.URLEncoder.encode(email, java.nio.charset.StandardCharsets.UTF_8);
+    private String loginRole(User user) {
+        if (Role.TRAINER.equals(user.getRole())) {
+            return "trainer";
         }
-        return redirect;
+        if (Role.GYM_ADMIN.equals(user.getRole())) {
+            return "gym";
+        }
+        return "client";
+    }
+
+    private User pendingEmailUser(HttpSession session) {
+        Object email = session.getAttribute(EmailVerificationService.PENDING_EMAIL_SESSION);
+        return email instanceof String address ? userService.findByEmail(address) : null;
     }
 
     @PostMapping("/verify/phone/send")
@@ -205,22 +169,16 @@ public class VerificationController {
             );
             return "redirect:/profile";
         }
+        boolean accepted;
         try {
-            phoneVerificationService.sendCode(user);
-        } catch (Exception ex) {
-            String detail = ex.getMessage() != null && !ex.getMessage().isBlank()
-                    ? ex.getMessage()
-                    : messageSource.getMessage("verify.phone.error.generic", null, locale);
-            redirectAttributes.addFlashAttribute(
-                "verifyError",
-                messageSource.getMessage("verify.phone.error.send.detail", new Object[]{detail}, locale)
-            );
+            accepted = phoneVerificationService.sendCode(user);
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("verifyError",
+                    messageSource.getMessage("verify.phone.delivery.failed", null, locale));
             return "redirect:/profile";
         }
-        redirectAttributes.addFlashAttribute(
-                "verifySuccess",
-                messageSource.getMessage("verify.phone.sent", null, locale)
-        );
+        redirectAttributes.addFlashAttribute(accepted ? "verifySuccess" : "verifyInfo",
+                messageSource.getMessage(accepted ? "verify.phone.sent.accepted" : "verify.phone.delivery.console", null, locale));
         return "redirect:/verify/phone/code";
     }
 

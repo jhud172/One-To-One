@@ -139,4 +139,8 @@ scene.view_settings.view_transform='AgX'
 bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE/'one-to-one-sculpture-v2.blend'))
 scene.render.filepath=str(OUT/'sculpture-poster.png')
 bpy.ops.render.render(write_still=True)
+scene.render.image_settings.file_format = 'WEBP'
+scene.render.image_settings.color_mode = 'RGBA'
+scene.render.image_settings.quality = 90
+bpy.data.images['Render Result'].save_render(str(OUT / 'sculpture-poster.webp'), scene=scene)
 print('ONE_TO_ONE_BLENDER_EXPORT_PASS', OUT)

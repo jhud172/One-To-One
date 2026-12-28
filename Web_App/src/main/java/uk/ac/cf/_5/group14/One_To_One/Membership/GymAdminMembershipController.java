@@ -364,8 +364,9 @@ public class GymAdminMembershipController {
         log.info("[AUDIT] Price change request submitted by user {} for product {} (gym {}). New price: ${}, effective {}, reason length {}",
             admin.getId(), product.getId(), product.getGymId(), newPriceCents / 100.0, effectiveAt, priceChange.getReason().length());
 
+        PriceChangeEvent savedChange;
         try {
-            membershipService.initiatePriceChange(
+            savedChange = membershipService.initiatePriceChange(
                 id, newPriceCents, effectiveAt, priceChange.getReason(), admin.getId(), quote
             );
         } catch (IllegalArgumentException ex) {
@@ -379,7 +380,9 @@ public class GymAdminMembershipController {
 
         redirectAttributes.addFlashAttribute(
             "successMessage",
-            "Price change initiated successfully. Email delivery was attempted immediately; delivery is not tracked."
+            savedChange.getAffectedMemberCount() == 0
+                ? "Price change recorded. There were no active subscribers to notify."
+                : "Price change recorded. Check the history for its effective date. Email delivery is not tracked."
         );
         return "redirect:/gym/admin/memberships/" + id + "/price-change";
     }

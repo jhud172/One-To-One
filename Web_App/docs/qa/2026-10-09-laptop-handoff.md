@@ -1,5 +1,70 @@
 # Laptop handoff — 9 October 2026
 
+## Web finish plan — 15 December 2026
+
+The Codex Goal for the web finish uses Crystal-Powers-OneToOne `main` at
+`79802658` as its baseline. The existing `Web_App/.refact/` directory belongs
+to the workspace. Implementation targets Web_App and preserves the shared
+`/api/mobile/**` contract.
+
+| Batch | Weight | Local acceptance |
+| --- | ---: | --- |
+| B00 | 15% | Complete Java suite passes with current MVC wiring, fixtures and security checks. |
+| B01 | 20% | Synthetic signup, login, verification, resend and reset show truthful delivery and recovery states and branch by role. |
+| B02 | 25% | Pending coach work takes precedence over library shares. Client completion and intentionally shared feedback reach the assigning coach, with foreign and inactive relationship checks. |
+| B03 | 15% | Gym affiliation, memberships, applicant review and support handoffs pass with ownership checks, safe retries and accurate notice states. |
+| B04 | 10% | Public and operational screens pass narrow and desktop task, focus, reflow, reduced-motion and targeted accessibility checks. |
+| B05 | 15% | Fresh frontend and Java checks, cross-role browser journeys and release QA pass together. |
+
+Count a batch only after its acceptance passes. Reuse the local H2 seed for UI
+checks and isolated PostgreSQL for migration or concurrency checks.
+
+### Local evidence
+
+- B00 passed the repaired baseline with 1,110 Gradle tests and no failures or skips.
+- B01 passed its nine focused Java tests and browser checks with disabled mail,
+  a loopback SMTP double and console SMS. Recovery and signup captures are under
+  `output/playwright/general/finish-web-b01`. New recovery strings use the
+  British English text in other locales pending translation review.
+- B03 passed 41 focused Java tests and browser handoffs for affiliation, gym
+  application, professional review and support. Concurrent synthetic price
+  submissions wrote one history event on isolated PostgreSQL 17.
+- B02 passed the integrated trainer-to-client workout journey with a library
+  share present. Completion and explicitly shared feedback were visible to the
+  assigning trainer. Private notes remained private and a gym account received
+  HTTP 403. The V11 to V12 upgrade retained the prior assignment and kept
+  feedback sharing disabled.
+- B04 passed targeted Axe, keyboard and reflow checks on the combined build.
+  The first price at 390 px moved from roughly 1,400 px down the page to 625 px
+  in the local simulation preview. Before and after captures are under
+  `output/playwright/web-finish`.
+
+- B05 passed on the final package. Gradle ran 1,113 tests across 220 suites with
+  zero failures, errors or skips. The frontend build, eight Node tests and all 42
+  localisation bundles passed. The browser gate passed 88 responsive cases, 22
+  Axe cases, six Slow 4G/4× CPU journeys and six Lighthouse journeys with zero
+  findings. The same package passed synthetic coaching, verification recovery,
+  gym-to-platform support, permission and simulated subscription checks.
+- The public hero uses the smaller WebP poster and starts 3D on interaction.
+  Keyboard activation passed with and without WebGL. Median throttled public
+  LCP moved from 8,032 ms to 1,948 ms. The client dashboard starts with stable
+  Action Hub geometry and measured median CLS of 0.001, from 0.241.
+
+All local batches B00–B05 passed for **100% verified**. The loopback preview at
+`http://127.0.0.1:18371` uses disposable H2, simulated payments, console SMS and
+disabled outbound email. Review the [responsive and Axe report](../../output/playwright/web-finish/release-complete-responsive/report.md)
+and [performance report](../../output/playwright/web-finish/release-complete-performance/report.md).
+
+### B06 external launch gates
+
+Confirm the launch scope for trainer booking, gym membership currency, and any
+optional OAuth or AI provider. Assign primary and backup monitoring and security
+owners and approve the production topology. Revalidate the candidate in
+authorised staging with Stripe test mode, test email and SMS delivery, Flyway
+upgrade and recovery, durable uploads, monitoring and rollback. Confirm the
+public domain used for canonical URLs and share previews. Review public
+policies against the approved launch scope and approve release separately.
+
 This commit preserves the current web/native Version 2.0 work, design assets, screenshots, checks and page-by-page audit. The rebuild is unfinished. The saved desktop goal is currently paused; continue the existing scope on the laptop rather than treating this as a finished release.
 
 ## Pick up the repository

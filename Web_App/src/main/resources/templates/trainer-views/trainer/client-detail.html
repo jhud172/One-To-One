@@ -56,6 +56,7 @@
                                 <option th:if="${#lists.isEmpty(templates)}" value="" th:text="#{ui.02607}">No workouts found</option>
                                 <option th:each="t : ${templates}" th:value="${t.id}" th:selected="${workoutDraftId != null and workoutDraftId == t.id}" th:text="${t.name}"></option>
                             </select>
+                            <a th:if="${#lists.isEmpty(templates)}" th:href="@{/workouts(mode='builder')}" class="detail-btn-secondary" th:text="#{ui.coaching.createWorkout}">Create a workout to assign</a>
                             <div class="client-programme-previews" data-programme-previews="workout">
                                 <p class="detail-list-item-meta" data-preview-prompt hidden th:text="#{ui.coaching.choosePreview}"></p>
                                 <details th:each="t : ${templates}" class="client-programme-preview" th:attr="data-programme-id=${t.id}">
@@ -174,6 +175,10 @@
                                           th:text="${aw.completed} ? #{ui.01646} : #{ui.00168}"></span>
                                 </div>
                                 <p class="detail-list-item-description" th:text="${aw.trainerNotes}"></p>
+                                <div th:if="${aw.feedbackShared and aw.clientFeedback != null}">
+                                    <strong class="detail-list-item-meta" th:text="#{ui.coaching.sharedFeedback}">Feedback shared by your client</strong>
+                                    <p class="detail-list-item-description whitespace-pre-line break-words" dir="auto" th:text="${aw.clientFeedback}"></p>
+                                </div>
                             </div>
                         </div>
                     </div>

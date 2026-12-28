@@ -134,7 +134,7 @@
                                         <div class="calendar-day-header">
                                             <a th:href="@{'/calendar/day/' + ${dayModel.isoDate}}"
                                                               class="calendar-day-number" th:text="${dayModel.dayOfMonth + (dayModel.dayOfMonth == 1 || dayModel.dayOfMonth == 21 || dayModel.dayOfMonth == 31 ? 'st' : (dayModel.dayOfMonth == 2 || dayModel.dayOfMonth == 22 ? 'nd' : (dayModel.dayOfMonth == 3 || dayModel.dayOfMonth == 23 ? 'rd' : 'th')))}"></a>
-                                            <span th:if="${dayModel.today}" class="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400" th:text="#{ui.00495}">Today</span>
+                                            <span th:if="${dayModel.today}" class="calendar-month-today-badge rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400" th:text="#{ui.00495}">Today</span>
                                                           <span th:if="${dayModel.tomorrow}" class="rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400" th:text="#{ui.00501}">Tomorrow</span>
                                         </div>
                                     <div class="calendar-day-content" th:with="grouped=${calendarLayoutGrouped}">

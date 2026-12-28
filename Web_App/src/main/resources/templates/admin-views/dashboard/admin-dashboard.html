@@ -8,13 +8,40 @@
                 <h1 class="dashboard-page-title" th:text="#{ui.00061}">Platform Operations</h1>
                 <p class="dashboard-page-subtitle" th:text="#{ui.00062}">Review support, applications and waitlist activity, then move into the operational task that needs attention.</p>
             </div>
-            <div class="dashboard-status" aria-label="Platform operations workspace active" th:attr="aria-label=#{ui.00063}">
-                <span class="dashboard-status__dot" aria-hidden="true"></span>
-                <span th:text="#{ui.00064}">Admin workspace</span>
-            </div>
         </header>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" data-site-tour="admin-dashboard">
+        <section class="dashboard-surface" data-site-tour="admin-dashboard">
+            <div class="dashboard-section-header">
+                <div>
+                    <h2 class="dashboard-section-title" th:text="#{ui.00070}">Operations shortcuts</h2>
+                </div>
+            </div>
+            <div class="dashboard-shortcuts">
+                <a th:href="@{/admin/feedback}" class="dashboard-shortcut dashboard-shortcut--primary">
+                    <div class="dashboard-shortcut__title" th:text="#{ui.00002}">Support inbox</div>
+                    <div class="dashboard-shortcut__copy" th:text="#{ui.00072}">Triage feedback and keep issues moving.</div>
+                </a>
+                <a sec:authorize="hasAnyRole('PLATFORM_ADMIN','SUPER_ADMIN')" th:href="@{/admin/gym-applications}" class="dashboard-shortcut">
+                    <div class="dashboard-shortcut__title" th:text="#{ui.00073}">Gym applications</div>
+                    <div class="dashboard-shortcut__copy" th:text="#{ui.00074}">Review new gym onboarding requests before accounts go live.</div>
+                </a>
+                <a th:href="@{/admin/moderation}" class="dashboard-shortcut"><div class="dashboard-shortcut__title" th:text="#{ui.moderation.title}">Review moderation</div><div class="dashboard-shortcut__copy" th:text="#{ui.moderation.summary}">A decision resolves every pending report for that review.</div></a>
+                <a th:href="@{/admin/merch}" class="dashboard-shortcut">
+                    <div class="dashboard-shortcut__title" th:text="#{ui.00075}">Merch controls</div>
+                    <div class="dashboard-shortcut__copy" th:text="#{ui.00076}">Review products, stock and storefront copy.</div>
+                </a>
+                <a href="#admin-outreach-form" class="dashboard-shortcut">
+                    <div class="dashboard-shortcut__title" th:text="#{ui.00077}">Outreach composer</div>
+                    <div class="dashboard-shortcut__copy" th:text="#{ui.00078}">Send updates to users or the waitlist from this page.</div>
+                </a>
+                <a href="#dev-page-controls" class="dashboard-shortcut">
+                    <div class="dashboard-shortcut__title" th:text="#{ui.00079}">Dev Hub controls</div>
+                    <div class="dashboard-shortcut__copy" th:text="#{ui.00080}">Adjust page visibility and route access modes.</div>
+                </a>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="dashboard-metric p-4">
                 <p class="dashboard-metric__label" th:text="#{ui.00065}">Unread feedback</p>
                 <p class="dashboard-metric__value mt-2 text-3xl font-bold" th:text="${feedbackUnreadCount}">0</p>
@@ -36,38 +63,6 @@
                 <p class="dashboard-metric__value mt-2 text-3xl font-bold" th:text="${gymApplicationCount}">0</p>
             </div>
         </div>
-
-        <section class="dashboard-surface">
-            <div class="dashboard-section-header">
-                <div>
-                    <h2 class="dashboard-section-title" th:text="#{ui.00070}">Operations shortcuts</h2>
-                    <p class="dashboard-section-copy" th:text="#{ui.00071}">Open the most frequently used platform administration tools.</p>
-                </div>
-            </div>
-            <div class="dashboard-shortcuts">
-                <a th:href="@{/admin/moderation}" class="dashboard-shortcut"><div class="dashboard-shortcut__title" th:text="#{ui.moderation.title}">Review moderation</div><div class="dashboard-shortcut__copy" th:text="#{ui.moderation.summary}">A decision resolves every pending report for that review.</div></a>
-                <a th:href="@{/admin/feedback}" class="dashboard-shortcut dashboard-shortcut--primary">
-                    <div class="dashboard-shortcut__title" th:text="#{ui.00002}">Support inbox</div>
-                    <div class="dashboard-shortcut__copy" th:text="#{ui.00072}">Triage feedback and keep issues moving.</div>
-                </a>
-                <a sec:authorize="hasAnyRole('PLATFORM_ADMIN','SUPER_ADMIN')" th:href="@{/admin/gym-applications}" class="dashboard-shortcut">
-                    <div class="dashboard-shortcut__title" th:text="#{ui.00073}">Gym applications</div>
-                    <div class="dashboard-shortcut__copy" th:text="#{ui.00074}">Review new gym onboarding requests before accounts go live.</div>
-                </a>
-                <a th:href="@{/admin/merch}" class="dashboard-shortcut">
-                    <div class="dashboard-shortcut__title" th:text="#{ui.00075}">Merch controls</div>
-                    <div class="dashboard-shortcut__copy" th:text="#{ui.00076}">Review products, stock and storefront copy.</div>
-                </a>
-                <a href="#admin-outreach-form" class="dashboard-shortcut">
-                    <div class="dashboard-shortcut__title" th:text="#{ui.00077}">Outreach composer</div>
-                    <div class="dashboard-shortcut__copy" th:text="#{ui.00078}">Send updates to users or the waitlist from this page.</div>
-                </a>
-                <a href="#dev-page-controls" class="dashboard-shortcut">
-                    <div class="dashboard-shortcut__title" th:text="#{ui.00079}">Dev Hub controls</div>
-                    <div class="dashboard-shortcut__copy" th:text="#{ui.00080}">Adjust page visibility and route access modes.</div>
-                </a>
-            </div>
-        </section>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <section class="dashboard-surface">

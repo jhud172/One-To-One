@@ -35,7 +35,7 @@
             <aside class="gym-membership-current" th:if="${editingId != null}">
                 <h2 th:text="#{ui.00966}"></h2>
                 <dl class="gym-product-facts">
-                    <div><dt th:text="#{ui.00964}"></dt><dd dir="ltr">$<span th:text="${#numbers.formatDecimal(currentPrice, 1, 2)}"></span> <small>USD</small></dd></div>
+                    <div><dt th:text="#{ui.00964}"></dt><dd dir="ltr">$<span th:text="${#numbers.formatDecimal(currentPrice, 1, 2)}"></span> <small th:text="#{ui.gymPrice.currency}">USD</small></dd></div>
                     <div><dt th:text="#{ui.00968}"></dt><dd th:text="#{ui.00969}"></dd></div>
                     <div><dt th:text="#{ui.gymRoster.activeSubscribers}"></dt><dd th:text="${currentSubscribers}"></dd></div>
                 </dl>

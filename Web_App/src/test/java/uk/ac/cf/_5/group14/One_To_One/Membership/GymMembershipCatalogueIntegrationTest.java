@@ -199,7 +199,9 @@ class GymMembershipCatalogueIntegrationTest {
             mvc.perform(post(path).with(csrf()).with(user(admin.getUsername()).roles("GYM_ADMIN"))
                 .param("newPriceDollars", "40.00").param("reason", "Retained quote reason")
                 .param("effectiveDate", date.toString()).param("quotedPriceCents", "3500").param("confirmPriceChange", "true"))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                    .attribute("successMessage", "Price change recorded. There were no active subscribers to notify."));
         } finally { TimeZone.setDefault(originalZone); }
         assertThat(events.findByProductIdOrderByCreatedAtDescIdDesc(product.getId())).singleElement().satisfies(event -> {
             assertThat(event.getOldPriceCents()).isEqualTo(3500);

@@ -135,6 +135,40 @@ class ClientCoachingIntegrationTest {
         assertThat(link.getCoachingPhaseStartedAt()).isEqualTo(started);
     }
 
+    @Test void clientControlsWhoCanReadWorkoutFeedbackWithoutSharingPrivateNotes() throws Exception {
+        mvc.perform(command("assign-workout").param("templateId", workout.getId().toString()))
+                .andExpect(flash().attribute("workspaceOutcome", "workout"));
+        var assignment = assignedWorkouts
+                .findByTrainerUserIdAndClientUserIdOrderByAssignedAtDesc(trainer.getId(), client.getId()).getFirst();
+        String path = "/client/plan/workouts/" + assignment.getId();
+        var clientLogin = user(client.getUsername()).roles("CLIENT");
+
+        mvc.perform(post(path).with(clientLogin).with(csrf())
+                        .param("clientNotes", "Private session notes").param("clientFeedback", "Coach feedback"))
+                .andExpect(redirectedUrl("/client/plan#workout-" + assignment.getId()));
+        assertThat(render("en").text()).doesNotContain("Coach feedback", "Private session notes");
+
+        mvc.perform(post(path).with(clientLogin).with(csrf()).param("completed", "true")
+                        .param("clientNotes", "Private session notes").param("clientFeedback", "Coach feedback <literal>")
+                        .param("shareFeedback", "true"))
+                .andExpect(flash().attribute("planSaved", true));
+        var trainerPage = render("en");
+        assertThat(trainerPage.text()).contains("Coach feedback <literal>", "1/1").doesNotContain("Private session notes");
+        assertThat(trainerPage.select("literal")).isEmpty();
+
+        var stranger = account("Unrelated client", Role.CLIENT);
+        mvc.perform(post(path).with(user(stranger.getUsername()).roles("CLIENT")).with(csrf())
+                        .param("clientFeedback", "Foreign update").param("shareFeedback", "true"))
+                .andExpect(status().isForbidden());
+        relationshipService.pauseLink(trainer.getId(), client.getId());
+        mvc.perform(post(path).with(clientLogin).with(csrf()).param("clientFeedback", "Paused update")
+                        .param("shareFeedback", "true"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/client/plan").with(clientLogin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Private session notes")));
+    }
+
     @Test void phaseBoundarySavesAuditAndInactiveClientsCannotReceiveAssignments() throws Exception {
         var started = link.getCoachingPhaseStartedAt();
         mvc.perform(command("phase").param("phase", "BUILD").param("customLabel", "l".repeat(120)).param("notes", "n".repeat(800)))

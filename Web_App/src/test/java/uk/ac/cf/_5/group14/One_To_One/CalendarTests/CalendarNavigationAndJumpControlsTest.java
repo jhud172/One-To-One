@@ -52,12 +52,14 @@ import uk.ac.cf._5.group14.One_To_One.Users.AuthHelper;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Notifications.NotificationSseRegistry;
 import uk.ac.cf._5.group14.One_To_One.Config.DevModeProperties;
+import uk.ac.cf._5.group14.One_To_One.testsupport.WithWorkoutDisplayAdvice;
 
 /**
  * Tests that calendar routes (month, week, day) return HTTP 200 with required
  * model attributes, that jump controls render with the correct IDs, and that
  * each view shows the Day-view navigation link.
  */
+@WithWorkoutDisplayAdvice
 @WebMvcTest(CalendarController.class)
 @ActiveProfiles("test")
 class CalendarNavigationAndJumpControlsTest {

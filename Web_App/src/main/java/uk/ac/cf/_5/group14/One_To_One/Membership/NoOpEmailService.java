@@ -10,7 +10,7 @@ import uk.ac.cf._5.group14.One_To_One.Users.User;
 
 /**
  * Fallback no-op email service used when no SMTP mail host is configured.
- * All methods log a warning but do not send any actual emails.
+ * Best-effort notifications are skipped. Account and admin deliveries report that mail is unavailable.
  */
 @Slf4j
 @Service
@@ -36,12 +36,12 @@ public class NoOpEmailService implements EmailService {
 
     @Override
     public void sendPasswordReset(User user, String resetUrl, Instant expiresAt) {
-        log.warn("No email provider configured - skipping password reset email to {}", user.getEmail());
+        throw new EmailDeliveryException();
     }
 
     @Override
     public void sendEmailVerification(User user, String verifyUrl, String code, Instant expiresAt) {
-        log.warn("No email provider configured - skipping email verification to {}", user.getEmail());
+        throw new EmailDeliveryException();
     }
 
     @Override

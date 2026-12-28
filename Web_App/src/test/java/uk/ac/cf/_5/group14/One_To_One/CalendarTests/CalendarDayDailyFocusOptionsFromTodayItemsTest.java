@@ -47,7 +47,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import uk.ac.cf._5.group14.One_To_One.CalendarData.DayOptimisationRepository;
 import uk.ac.cf._5.group14.One_To_One.CalendarData.CalendarDayModelBuilder;
 import uk.ac.cf._5.group14.One_To_One.Config.DevModeProperties;
+import uk.ac.cf._5.group14.One_To_One.testsupport.WithWorkoutDisplayAdvice;
 
+@WithWorkoutDisplayAdvice
 @WebMvcTest(CalendarController.class)
 @ActiveProfiles("test")
 class CalendarDayDailyFocusOptionsFromTodayItemsTest {

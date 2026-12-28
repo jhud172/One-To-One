@@ -29,6 +29,7 @@ body.version-two .guest-experience {
 body.version-two .guest-experience::before { animation: none; opacity: .35; }
 body.version-two .guest-experience::after { opacity: .15; }
 body.version-two .guest-hero { min-height: 0; padding-block: clamp(2.5rem, 6vw, 5rem); }
+body.version-two .guest-pricing__hero::after { content: none; }
 body.version-two .guest-title { font-size: clamp(2.5rem, 5.5vw, 5rem); line-height: 1.02; }
 body.version-two :is(.guest-title em, .guest-display-accent) { font-family: inherit; font-style: normal; font-weight: inherit; }
 body.version-two .guest-heading { font-size: clamp(1.875rem, 4vw, 3.5rem); line-height: 1.08; }
@@ -88,6 +89,11 @@ body.version-two .guest-about__coaching figcaption p { margin-top: .5rem; line-h
     body.version-two .guest-hero { padding-block: 2.5rem; }
     body.version-two .guest-section__header { margin-bottom: 1.75rem; gap: 1rem; }
     body.version-two .guest-actions { flex-direction: column; margin-top: 1.5rem; }
+    body.version-two .guest-pricing__hero { padding-block: 1.5rem; }
+    body.version-two .guest-pricing__hero-grid { grid-template-columns: minmax(0, 1fr); }
+    body.version-two .guest-pricing__hero .guest-title { max-inline-size: none; }
+    body.version-two .guest-pricing__meter { display: none; }
+    body.version-two .guest-pricing__plans-section { padding-block-start: 1rem; }
 }
 
 /* The route shell must inherit tokens even when its content is not a guest scene. */

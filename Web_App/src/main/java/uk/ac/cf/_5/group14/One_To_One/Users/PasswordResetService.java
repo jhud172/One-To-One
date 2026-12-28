@@ -13,10 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import uk.ac.cf._5.group14.One_To_One.Membership.EmailService;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PasswordResetService {
@@ -55,11 +53,7 @@ public class PasswordResetService {
 
         PasswordResetToken saved = tokenRepository.save(token);
         String resetUrl = buildResetUrl(saved.getToken());
-        try {
-            emailService.sendPasswordReset(user, resetUrl, saved.getExpiresAt());
-        } catch (RuntimeException ex) {
-            log.error("Password reset delivery failed for user {}", user.getId(), ex);
-        }
+        emailService.sendPasswordReset(user, resetUrl, saved.getExpiresAt());
     }
 
     public Optional<PasswordResetToken> getValidToken(String tokenValue) {

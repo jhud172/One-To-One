@@ -73,13 +73,13 @@ public class PhoneVerificationService {
     }
 
     @Transactional
-    public void sendCode(User user) {
+    public boolean sendCode(User user) {
         if (user == null || user.getPhoneNumber() == null || user.getPhoneNumber().isBlank()) {
-            return;
+            return false;
         }
 
         if (user.isPhoneVerified()) {
-            return;
+            return false;
         }
 
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
@@ -101,22 +101,20 @@ public class PhoneVerificationService {
             log.info("Phone verification send completed for user {} via {} to {}",
                     user.getId(), provider, maskPhone(targetPhone));
         } catch (Exception ex) {
-            String safeMessage = ex.getMessage() == null || ex.getMessage().isBlank()
-                    ? "Unable to send SMS verification code right now."
-                    : ex.getMessage();
-
-            log.error("Phone verification send failed for user {} via {} to {}: {}",
-                    user.getId(), provider, maskPhone(targetPhone), safeMessage, ex);
+            log.warn("Phone verification send failed for user {} via {} ({})",
+                    user.getId(), provider, ex.getClass().getSimpleName());
 
             if (!failOnSmsError) {
                 log.warn("app.sms.fail-on-error is false, but verification send failures are still returned to the user to prevent false success messages.");
             }
-            throw new IllegalStateException(safeMessage, ex);
+            throw new IllegalStateException("SMS verification delivery failed");
         }
 
-        if (Arrays.asList(environment.getActiveProfiles()).contains("dev") || "console".equals(provider)) {
-            log.info("DEV OTP for user {} ({}): {}", user.getId(), targetPhone, code);
+        boolean console = "console".equals(provider) || provider.isBlank();
+        if (console && Arrays.stream(environment.getActiveProfiles()).anyMatch(profile -> "local".equals(profile) || "dev".equals(profile))) {
+            log.info("DEV OTP for user {}: {}", user.getId(), code);
         }
+        return !console;
     }
 
     private void sendSmsCode(String provider, String toPhone, String code) throws Exception {
@@ -153,8 +151,7 @@ public class PhoneVerificationService {
 
         try (Response response = httpClient.newCall(request).execute()) {
             if (!response.isSuccessful()) {
-                String responseBody = response.body() != null ? response.body().string() : "";
-                throw new IllegalStateException("Twilio send failed (HTTP " + response.code() + "): " + summarizeTwilioError(responseBody));
+                throw new IllegalStateException("SMS provider rejected the request");
             }
         }
     }
@@ -196,18 +193,6 @@ public class PhoneVerificationService {
             return "+44" + value.substring(1);
         }
         return "+" + value;
-    }
-
-    private String summarizeTwilioError(String responseBody) {
-        if (responseBody == null || responseBody.isBlank()) {
-            return "No response body.";
-        }
-
-        String flattened = responseBody.replaceAll("\\s+", " ").trim();
-        if (flattened.length() > 240) {
-            return flattened.substring(0, 240) + "...";
-        }
-        return flattened;
     }
 
     private String maskPhone(String phone) {

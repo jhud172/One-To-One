@@ -2,7 +2,7 @@
           th:replace="~{base :: layout(#{ui.01575}, ~{::styles}, ~{::content}, ~{::pageScripts})}">
 
     <div th:fragment="styles">
-        <link rel="stylesheet" th:href="@{/css/components/account/verification.css(v='20260315b')}">
+        <link rel="stylesheet" th:href="@{/css/components/account/verification.css(v='20261215b01a')}">
     </div>
 
     <div th:fragment="content" class="guest-experience guest-auth guest-auth--verify" data-guest-scene>
@@ -16,15 +16,15 @@
                     </div>
                     <div class="guest-auth__intro">
                         <h1 class="verify-title" th:text="#{verify.email.code.title}">Enter verification code</h1>
-                        <p class="verify-copy" th:text="#{verify.email.code.subtitle}">We sent a 6-digit code to your email address. Enter it below to verify your account.</p>
+                        <p class="verify-copy" th:text="#{verify.email.code.instructions}">Enter the six-digit code from your verification email.</p>
                     </div>
                     <span class="guest-auth__assurance-rail" aria-hidden="true"></span>
                 </div>
 
             <div class="verify-card guest-auth__panel">
 
-                <div th:if="${verifyRegistered}" class="verify-alert verify-alert--success" th:text="#{verify.email.code.registered}">
-                    Your account has been created. Check your email for a verification code.
+                <div th:if="${verifyRegistered}" class="verify-alert verify-alert--success" role="status" th:text="#{verify.email.account.created}">
+                    Your account has been created.
                 </div>
                 <div th:if="${verifySuccess}" class="verify-alert verify-alert--success" th:text="${verifySuccess}">
                     Verification email sent.
@@ -32,10 +32,10 @@
                 <div th:if="${verificationSuccess}" class="verify-alert verify-alert--success" th:text="${verificationSuccess}">
                     Email verified successfully.
                 </div>
-                <div th:if="${verifyError}" class="verify-alert verify-alert--error" th:text="${verifyError}">
+                <div th:if="${verifyError}" class="verify-alert verify-alert--error" role="alert" tabindex="-1" data-verification-error th:text="${verifyError}">
                     Verification email could not be sent.
                 </div>
-                <div th:if="${verificationError}" class="verify-alert verify-alert--error" th:text="${verificationError}">
+                <div th:if="${verificationError}" class="verify-alert verify-alert--error" role="alert" tabindex="-1" data-verification-error th:text="${verificationError}">
                     Verification failed.
                 </div>
 
@@ -63,7 +63,7 @@
                 <div th:if="${verificationSuccess == null}">
                     <form th:action="@{/verify/email/confirm}" method="post" class="verify-form" autocomplete="off">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                        <input th:if="${verifyEmail != null}" type="hidden" name="email" th:value="${verifyEmail}" />
+
 
                         <label class="verify-label" th:text="#{verify.email.code.label}" for="emailVerificationCode">
                             Verification code
@@ -96,11 +96,9 @@
                               data-verification-resend-form
                               th:attr="data-cooldown-seconds=${resendCooldownSeconds},data-base-label=#{verify.email.code.resend}">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                            <input type="hidden" name="email" th:value="${verifyEmail}" />
                             <button type="submit"
                                     class="verify-resend__button"
-                                    data-verification-resend-button
-                                    th:disabled="${resendCooldownSeconds != null and resendCooldownSeconds > 0}">
+                                    data-verification-resend-button>
                                 <span data-verification-resend-label th:text="#{verify.email.code.resend}">Resend code</span>
                                 <span class="verify-resend__countdown"
                                       data-verification-resend-countdown
@@ -115,7 +113,8 @@
                     <a th:href="@{/signup}" class="verify-btn-ghost" th:text="#{verify.email.signup}">
                         Back to sign up
                     </a>
-                    <a th:href="@{/login}" class="verify-btn-secondary" th:text="#{verify.email.login}">
+                    <a th:if="${verifyError}" th:href="@{/support}" class="verify-btn-ghost" th:text="#{verify.contact.support}">Contact support</a>
+                    <a th:href="@{/login(role=${verifyLoginRole})}" class="verify-btn-secondary" th:text="#{verify.email.login}">
                         Go to login
                     </a>
                 </div>
@@ -124,6 +123,6 @@
     </div>
 
     <div th:fragment="pageScripts">
-        <script th:src="@{/js/core/verification-resend.js(v='20260315a')}"></script>
+        <script th:src="@{/js/core/verification-resend.js(v='20261215b01')}"></script>
     </div>
 </th:block>

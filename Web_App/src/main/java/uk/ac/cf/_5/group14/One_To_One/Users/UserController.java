@@ -78,6 +78,7 @@ public class UserController {
     public String signupClient(@Valid @ModelAttribute("signupForm") ClientSignupForm signupForm,
                                BindingResult result,
                                Model model,
+                               HttpSession session,
                                RedirectAttributes redirectAttributes) {
         if (isAuthenticatedUser()) {
             return "redirect:/dashboard";
@@ -114,16 +115,13 @@ public class UserController {
         );
         user.setRole(Role.CLIENT);
 
-        userService.saveUser(user);
-
-        try {
-            emailVerificationService.sendVerification(user);
-        } catch (Exception e) {
-            log.warn("Failed to send verification email to {} after client signup", user.getEmail(), e);
-        }
-
+        User savedUser = userService.saveUser(user);
+        boolean accepted = emailVerificationService.sendVerification(savedUser);
+        session.setAttribute(EmailVerificationService.PENDING_EMAIL_SESSION, savedUser.getEmail());
+        session.setAttribute(EmailVerificationService.DELIVERY_NOTICE_SESSION,
+                accepted ? "verify.email.sent.accepted" : "verify.email.delivery.unavailable");
         redirectAttributes.addFlashAttribute("verifyRegistered", true);
-        return "redirect:/verify/email/code?email=" + encodeEmail(user.getEmail());
+        return "redirect:/verify/email/code";
     }
 
     @GetMapping("/signup/trainer")
@@ -157,6 +155,7 @@ public class UserController {
     public String signupTrainer(@Valid @ModelAttribute("signupForm") TrainerSignupForm signupForm,
                                 BindingResult result,
                                 Model model,
+                                HttpSession session,
                                 RedirectAttributes redirectAttributes) {
         if (isAuthenticatedUser()) {
             return "redirect:/dashboard";
@@ -201,19 +200,16 @@ public class UserController {
         profile.setWebsiteUrl(signupForm.getWebsiteUrl());
         trainerProfileService.updateProfile(savedUser.getId(), profile);
 
-        boolean verificationEmailSent = true;
-        try {
-            emailVerificationService.sendVerification(savedUser);
-        } catch (Exception e) {
-            verificationEmailSent = false;
-            log.warn("Failed to send verification email to {} after trainer signup", savedUser.getEmail(), e);
-        }
+        boolean verificationEmailSent = emailVerificationService.sendVerification(savedUser);
+        session.setAttribute(EmailVerificationService.PENDING_EMAIL_SESSION, savedUser.getEmail());
+        session.setAttribute(EmailVerificationService.DELIVERY_NOTICE_SESSION,
+                verificationEmailSent ? "verify.email.sent.accepted" : "verify.email.delivery.unavailable");
 
         String trainerCode = TrainerProfileService.normalizeTrainerCode(profile.getTrainerCode());
         if (trainerCode == null) {
             log.error("Trainer profile {} was created without a valid trainer code", savedUser.getId());
             redirectAttributes.addFlashAttribute("verifyRegistered", true);
-            return "redirect:/verify/email/code?email=" + encodeEmail(savedUser.getEmail());
+            return "redirect:/verify/email/code";
         }
 
         String formattedCode = trainerCode.substring(0, 4)
@@ -350,12 +346,5 @@ public class UserController {
             return null;
         }
         return username.trim().toLowerCase();
-    }
-
-    private String encodeEmail(String email) {
-        if (email == null) {
-            return "";
-        }
-        return java.net.URLEncoder.encode(email, java.nio.charset.StandardCharsets.UTF_8);
     }
 }

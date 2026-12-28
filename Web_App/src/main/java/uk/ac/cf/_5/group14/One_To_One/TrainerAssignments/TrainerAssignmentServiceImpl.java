@@ -116,7 +116,10 @@ public class TrainerAssignmentServiceImpl implements TrainerAssignmentService {
     }
 
     @Override
-    public AssignedWorkout updateClientWorkout(Long clientId, Long assignmentId, String clientNotes, String clientFeedback, boolean completed) {
+    public AssignedWorkout updateClientWorkout(Long clientId, Long assignmentId, String clientNotes,
+                                               String clientFeedback, boolean completed, boolean shareFeedback) {
+        userRepository.findByIdForUpdate(clientId)
+                .orElseThrow(() -> new AccessDeniedException("Client access required"));
         AssignedWorkout assigned = assignedWorkoutRepository.findByIdAndClientUserId(assignmentId, clientId)
                 .orElseThrow(() -> new AccessDeniedException("Assignment not found"));
         String notes = trimToNull(clientNotes);
@@ -124,8 +127,12 @@ public class TrainerAssignmentServiceImpl implements TrainerAssignmentService {
         if ((notes != null && notes.length() > 1200) || (feedback != null && feedback.length() > 1200)) {
             throw new IllegalArgumentException("Client notes and feedback must be at most 1200 characters");
         }
+        if (shareFeedback && feedback != null) {
+            accessGuard.requireTrainerAccessClient(assigned.getTrainerUserId(), clientId);
+        }
         assigned.setClientNotes(notes);
         assigned.setClientFeedback(feedback);
+        assigned.setFeedbackShared(shareFeedback && feedback != null);
         assigned.setCompleted(completed);
         if (completed && assigned.getCompletedAt() == null) {
             assigned.setCompletedAt(LocalDateTime.now());

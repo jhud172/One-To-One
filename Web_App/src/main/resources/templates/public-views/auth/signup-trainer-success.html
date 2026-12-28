@@ -45,21 +45,18 @@
                     <svg class="auth-completion-notice__icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
-                    <span th:text="#{ui.01234}">A verification code has been sent to your email. Please verify your account to continue.</span>
+                    <span th:text="#{verify.email.sent.accepted}">Your verification email has been accepted for sending.</span>
                 </div>
             </div>
 
             <div th:unless="${verificationEmailSent == true}"
                  class="auth-alert auth-alert--error auth-completion-notice"
                  role="alert">
-                <p th:text="#{verify.email.error.generic}">Unable to verify email. Please try again.</p>
-                <a th:href="@{/verify/email/code(email=${verifyEmail})}"
-                   class="auth-completion-notice__link"
-                   th:text="#{verify.email.code.resend}">Resend code</a>
+                <p th:text="#{verify.email.delivery.unavailable}">We could not send a verification email.</p>
             </div>
 
             <div class="auth-completion-actions">
-                <a th:href="${verifyEmail != null} ? @{/verify/email/code(email=${verifyEmail})} : @{/verify/email/code}"
+                <a th:href="@{/verify/email/code}"
                    class="auth-btn auth-btn--primary">
                     <span th:text="#{ui.01235}">Verify your email</span>
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

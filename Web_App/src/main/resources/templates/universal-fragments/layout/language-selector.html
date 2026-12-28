@@ -5,7 +5,7 @@
              th:attr="data-current-language=${currentLanguage.code()},
                       data-language-available-label=#{language.selector.available}">
         <summary class="language-selector__trigger"
-                 th:attr="aria-label=#{language.selector.label},
+                 th:attr="aria-label=${currentLanguage.shortLabel()} + ' · ' + #{language.selector.label},
                           title=#{language.selector.label}">
             <svg viewBox="0 0 20 20" aria-hidden="true">
                 <circle cx="10" cy="10" r="7"></circle>

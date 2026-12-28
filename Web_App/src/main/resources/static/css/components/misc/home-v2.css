@@ -33,6 +33,7 @@ html .home-experience.home-cosmos .home-hero::before { background: none; }
 .home-cosmos .home-brand-connection { color: var(--v2-connection); }
 html .home-experience.home-cosmos .home-hero h1 { color: var(--v2-ink); font-size: clamp(2.5rem, 3.9vw, 3.75rem); line-height: 1.08; max-width: 17ch; margin-top:1rem; letter-spacing: -0.045em; }
 html .home-experience.home-cosmos :is(h1, h2, h3) em { font-family: inherit; font-weight: inherit; font-style: normal; color: var(--v2-accent); }
+html .home-experience.home-cosmos :is(.home-standard__heading, .home-workspaces__intro) h2 em { color: var(--v2-accent); }
 html .home-experience.home-cosmos :is(.home-hero__lead, .home-trust, .home-section-intro > p, .home-workspaces__intro > div:last-child > p, .workspace-panel__copy > p, .workspace-panel__copy li, .home-member-loop small, .home-final__copy > p, .home-final__support) { color: var(--v2-muted); }
 html .home-experience.home-cosmos :is(.home-kicker, .home-workspaces__intro > div:last-child > span, .workspace-tab__index, .home-final__topline) { color: var(--v2-accent); }
 html .home-experience.home-cosmos :is(.home-section-intro h2, .home-standard__heading h2, .home-workspaces__intro h2, .workspace-panel__copy h3, .home-member-loop strong, .workspace-tab__label strong, .home-final__copy h2) { color: var(--v2-ink); }
@@ -61,7 +62,12 @@ html .home-experience.home-cosmos :is(.home-section-intro h2,.home-standard__hea
 .home-cosmos .logo-topline .logo-eyebrow { color: var(--v2-muted); }
 html:not(.dark) .home-cosmos :is(.cosmos-horizon, .cosmos-world) { opacity: 0.12; }
 .home-cosmos .home-hero__atmosphere { opacity: 0.12; }
-/* The inner network and product preview are deliberate dark visual stages in both themes. */
+/* Keep the preview background with its existing theme-specific controls and text. */
+html:not(.dark) .home-experience.home-cosmos .product-stage { background: var(--v2-surface); }
+html .home-experience.home-cosmos .workspace-snapshot :is(.workspace-snapshot__label, small, div > span) { color: #b7ccdd; }
+html .home-experience.home-cosmos .workspace-snapshot :is(strong, div > b) { color: #e6f3ff; }
+
+/* The inner network is a deliberate dark visual stage in both themes. */
 .home-cosmos .logo-inspector { border: 1px solid #2b3b53; }
 .home-cosmos .logo-inspector :is(h2, h3, p) { color: inherit; }
 @media (max-width: 900px) {

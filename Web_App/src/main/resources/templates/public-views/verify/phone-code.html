@@ -2,7 +2,7 @@
           th:replace="~{base :: layout(#{ui.01584}, ~{::styles}, ~{::content}, ~{::pageScripts})}">
 
     <div th:fragment="styles">
-        <link rel="stylesheet" th:href="@{/css/components/account/verification.css(v='20260315b')}">
+        <link rel="stylesheet" th:href="@{/css/components/account/verification.css(v='20261215b01a')}">
     </div>
 
     <div th:fragment="content" class="guest-experience guest-auth guest-auth--verify" data-guest-scene>
@@ -16,7 +16,7 @@
                     </div>
                     <div class="guest-auth__intro">
                         <h1 class="verify-title" th:text="#{ui.01576}">Enter SMS code</h1>
-                        <p class="verify-copy" th:text="#{ui.01577}">We sent a 6-digit code to your phone number. Enter it below to verify your account.</p>
+                        <p class="verify-copy" th:text="#{verify.phone.code.instructions}">Enter the six-digit code from your verification text.</p>
                     </div>
                     <span class="guest-auth__assurance-rail" aria-hidden="true"></span>
                 </div>
@@ -29,7 +29,8 @@
                 <div th:if="${verificationSuccess}" class="verify-alert verify-alert--success" th:text="${verificationSuccess}">
                     Phone verified successfully.
                 </div>
-                <div th:if="${verifyError}" class="verify-alert verify-alert--error" th:text="${verifyError}">
+                <div th:if="${verifyInfo}" role="status" class="verify-alert" th:text="${verifyInfo}"></div>
+                <div th:if="${verifyError}" role="alert" tabindex="-1" data-verification-error class="verify-alert verify-alert--error" th:text="${verifyError}">
                     Verification failed.
                 </div>
 
@@ -78,5 +79,7 @@
         </div>
     </div>
 
-    <div th:fragment="pageScripts"></div>
+    <div th:fragment="pageScripts">
+        <script th:src="@{/js/core/verification-resend.js(v='20261215b01')}"></script>
+    </div>
 </th:block>

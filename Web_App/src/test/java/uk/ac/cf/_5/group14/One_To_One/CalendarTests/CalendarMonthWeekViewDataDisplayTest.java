@@ -65,12 +65,14 @@ import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Notifications.NotificationSseRegistry;
 import uk.ac.cf._5.group14.One_To_One.CalendarData.DayOptimisationRepository;
 import uk.ac.cf._5.group14.One_To_One.Config.DevModeProperties;
+import uk.ac.cf._5.group14.One_To_One.testsupport.WithWorkoutDisplayAdvice;
 
 /**
  * Tests to verify that the calendar month and week views correctly display tasks and schedules.
  * These tests ensure that when the calendar loads with inputted data, the result shows the
  * tasks and schedules on the specific page (month or week view).
  */
+@WithWorkoutDisplayAdvice
 @WebMvcTest(CalendarController.class)
 @ActiveProfiles("test")
 class CalendarMonthWeekViewDataDisplayTest {

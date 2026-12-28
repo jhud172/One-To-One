@@ -131,6 +131,7 @@
 }
 
 .verify-code-input {
+    font-variant-numeric: slashed-zero;
     width: 100%;
     margin-top: 0.75rem;
     border-radius: 1.1rem;
@@ -385,5 +386,70 @@ html.dark .verify-btn-ghost {
     .verify-btn-secondary,
     .verify-btn-ghost {
         width: 100%;
+    }
+}
+
+/* The standalone verification screens share the account theme and reflow as a single column. */
+body.version-two .guest-auth--verify .verify-card.guest-auth__panel {
+    min-width: 0;
+    background: var(--v2-surface);
+    border-color: var(--v2-border);
+    color: var(--v2-ink);
+    box-shadow: var(--v2-shadow-panel);
+}
+
+body.version-two .guest-auth--verify .verify-card.guest-auth__panel::after {
+    content: none;
+}
+
+body.version-two .guest-auth--verify :is(.guest-auth__assurance .verify-copy, .verify-help) {
+    color: var(--v2-muted);
+}
+
+body.version-two .guest-auth--verify :is(.verify-resend__button, .verify-btn-ghost, .verify-btn-secondary) {
+    background: var(--v2-surface);
+    border-color: var(--v2-control-border);
+    color: var(--v2-accent);
+}
+
+body.version-two .guest-auth--verify .verify-card .verify-label {
+    color: var(--v2-ink);
+}
+
+body.version-two .guest-auth--verify .verify-card .verify-form {
+    margin-top: 1.25rem;
+}
+
+body.version-two .guest-auth--verify .verify-primary {
+    background: var(--v2-accent);
+    color: var(--v2-on-accent);
+}
+
+body.version-two .guest-auth--verify .verify-alert {
+    background: var(--v2-raised);
+    border-color: var(--v2-border);
+    color: var(--v2-muted);
+}
+
+body.version-two .guest-auth--verify .verify-alert--success {
+    color: var(--v2-success);
+}
+
+body.version-two .guest-auth--verify .verify-alert--error {
+    color: var(--v2-danger);
+}
+
+@media (max-width: 800px) {
+    .guest-auth--verify .verify-shell.guest-auth__stage {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        width: min(calc(100% - 1.5rem), 42rem);
+        min-height: 0;
+        padding-inline: 0;
+    }
+
+    .guest-auth--verify .guest-auth__brand-mark,
+    .guest-auth--verify .verify-icon-wrap {
+        display: none;
     }
 }

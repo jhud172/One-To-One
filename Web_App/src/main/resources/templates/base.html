@@ -26,6 +26,16 @@
     <meta property="og:title" th:content="${documentTitle}">
     <meta property="og:description"
           th:content="${pageDescription} ?: 'Verified personal training, connected programmes and visible progress.'">
+    <th:block th:if="${#lists.contains({'/', '/about', '/faq', '/explore', '/pricing', '/dashboard/public'}, currentRequestPath)
+                      and !#strings.isEmpty(@environment.getProperty('app.site.base-url', ''))}"
+              th:with="baseUrl=${@environment.getProperty('app.site.base-url', '')},
+                       siteUrl=${baseUrl.replaceAll('/+$', '')}">
+        <link rel="canonical" th:href="${siteUrl + currentRequestPath}">
+        <meta property="og:url" th:content="${siteUrl + currentRequestPath}">
+        <meta property="og:image" th:content="${siteUrl + '/models/one-to-one/sculpture-poster.png'}">
+        <meta property="og:image:alt" content="One To One">
+        <meta name="twitter:card" content="summary_large_image">
+    </th:block>
     <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
     <meta name="_csrf_param" th:if="${_csrf != null}" th:content="${_csrf.parameterName}">

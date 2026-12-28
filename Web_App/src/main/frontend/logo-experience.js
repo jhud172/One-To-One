@@ -436,6 +436,21 @@ async function initialise(root) {
         }
     });
 
+    // Keep the poster and the page usable while the visitor is still reading.
+    if (!root.contains(document.activeElement)) {
+        await new Promise((resolve) => {
+            const intent = new AbortController();
+            const begin = () => {
+                intent.abort();
+                resolve();
+            };
+            for (const event of ['pointermove', 'pointerdown', 'focusin']) {
+                root.addEventListener(event, begin, { passive: true, signal: intent.signal });
+            }
+        });
+    }
+
+    announce(root.dataset.statusLoading);
     try {
         renderer = new THREE.WebGLRenderer({
             canvas,
@@ -514,6 +529,7 @@ async function initialise(root) {
 
     function showFallback() {
         root.dataset.ready = 'fallback';
+        if (document.activeElement === canvas) entryButton.focus({ preventScroll: true });
         canvas.hidden = true;
         root.classList.add('logo-fallback');
         announce(root.dataset.statusFallback);

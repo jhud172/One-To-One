@@ -398,7 +398,9 @@
                 });
             });
 
-            const initial = tabs.find((tab) => tab.classList.contains("is-active"))?.dataset.actionTab || tabs[0].dataset.actionTab;
+            const initial = views.find((view) => `#${view.id}` === window.location.hash)?.dataset.actionView
+                || tabs.find((tab) => tab.classList.contains("is-active"))?.dataset.actionTab
+                || tabs[0].dataset.actionTab;
             root.dataset.actionEnhanced = "true";
             activate(initial);
             window.addEventListener("resize", () => {

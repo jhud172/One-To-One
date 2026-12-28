@@ -36,6 +36,9 @@ public class AssignedWorkout {
     @Column(name = "client_feedback", length = 1200)
     private String clientFeedback;
 
+    @Column(name = "feedback_shared", nullable = false)
+    private boolean feedbackShared;
+
     @Column(nullable = false)
     private boolean completed = false;
 

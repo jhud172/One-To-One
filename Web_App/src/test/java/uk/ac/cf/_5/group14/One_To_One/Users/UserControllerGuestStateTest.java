@@ -3,6 +3,7 @@ package uk.ac.cf._5.group14.One_To_One.Users;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSource;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ui.ExtendedModelMap;
@@ -18,7 +19,6 @@ import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -56,11 +56,14 @@ class UserControllerGuestStateTest {
         when(trainerProfileService.getOrCreateProfile(42L)).thenReturn(profile);
         when(trainerProfileService.updateProfile(42L, profile)).thenReturn(profile);
 
+        when(emailVerificationService.sendVerification(any(User.class))).thenReturn(true);
+        MockHttpSession session = new MockHttpSession();
         RedirectAttributesModelMap redirectAttributes = new RedirectAttributesModelMap();
         String result = controller.signupTrainer(
                 form,
                 bindingResult,
                 new ExtendedModelMap(),
+                session,
                 redirectAttributes
         );
 
@@ -71,6 +74,7 @@ class UserControllerGuestStateTest {
                 .isEqualTo("trainer@example.com");
         assertThat(redirectAttributes.getFlashAttributes().get("verificationEmailSent"))
                 .isEqualTo(true);
+        assertThat(session.getAttribute(EmailVerificationService.PENDING_EMAIL_SESSION)).isEqualTo(form.getEmail());
         verify(emailVerificationService).sendVerification(any(User.class));
     }
 
@@ -114,14 +118,15 @@ class UserControllerGuestStateTest {
         profile.setTrainerCode("ABCD1234EFGH");
         when(trainerProfileService.getOrCreateProfile(42L)).thenReturn(profile);
         when(trainerProfileService.updateProfile(42L, profile)).thenReturn(profile);
-        doThrow(new IllegalStateException("mail unavailable"))
-                .when(emailVerificationService).sendVerification(any(User.class));
+        when(emailVerificationService.sendVerification(any(User.class))).thenReturn(false);
 
+        MockHttpSession session = new MockHttpSession();
         RedirectAttributesModelMap redirectAttributes = new RedirectAttributesModelMap();
         String result = controller.signupTrainer(
                 form,
                 bindingResult,
                 new ExtendedModelMap(),
+                session,
                 redirectAttributes
         );
 
@@ -171,14 +176,18 @@ class UserControllerGuestStateTest {
                 mock(MessageSource.class)
         );
 
-        assertThat(controller.showEmailCodePage(
-                null, null, null, null, new ExtendedModelMap(), Locale.UK
-        )).isEqualTo("redirect:/login");
+        MockHttpSession session = new MockHttpSession();
+        assertThat(controller.showEmailCodePage(session, new ExtendedModelMap(), Locale.UK))
+                .isEqualTo("redirect:/login");
 
+        User trainer = new User();
+        trainer.setEmail("trainer@example.com");
+        trainer.setRole(Role.TRAINER);
+        when(userService.findByEmail(trainer.getEmail())).thenReturn(trainer);
+        session.setAttribute(EmailVerificationService.PENDING_EMAIL_SESSION, trainer.getEmail());
         ExtendedModelMap emailModel = new ExtendedModelMap();
-        assertThat(controller.showEmailCodePage(
-                "trainer@example.com", null, null, null, emailModel, Locale.UK
-        )).isEqualTo("public-views/verify/email-code");
+        assertThat(controller.showEmailCodePage(session, emailModel, Locale.UK))
+                .isEqualTo("public-views/verify/email-code");
         assertThat(emailModel).containsEntry("verifyEmail", "trainer@example.com");
     }
 

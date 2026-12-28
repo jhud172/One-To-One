@@ -54,14 +54,14 @@
                         <select name="status" th:id="${'feedback-status-' + item.id}" class="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs dark:border-slate-600 dark:bg-slate-900">
                             <option th:each="status : ${statuses}" th:value="${status.name()}" th:text="${status.name()}" th:selected="${status == item.status}">NEW</option>
                         </select>
-                        <button type="submit" class="min-h-11 w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500" th:text="#{ui.00007}">Update status</button>
+                        <button type="submit" class="role-surface__action role-surface__action--primary w-full" th:text="#{ui.00007}">Update status</button>
                     </form>
 
                     <form th:action="@{/admin/feedback/{id}/respond(id=${item.id})}" method="post" class="rounded-xl border border-slate-200 p-3 dark:border-slate-700 space-y-2">
                         <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                         <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500" th:for="${'feedback-response-' + item.id}" th:text="#{ui.00008}">Reply email</label>
                         <textarea name="response" th:id="${'feedback-response-' + item.id}" rows="3" maxlength="5000" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-xs dark:border-slate-600 dark:bg-slate-900" placeholder="Type response for requester" required th:text="${responseDraftId != null and responseDraftId == item.id} ? ${responseDraft} : ''" th:placeholder="#{ui.00009}"></textarea>
-                        <p class="text-[11px] text-slate-500" th:text="${item.allowEmailReply} ? 'Requester opted in for email reply.' : 'Requester did NOT opt in for email reply.'">Opt-in state</p>
+                        <p class="text-sm text-slate-700 dark:text-slate-200" th:text="${item.allowEmailReply} ? 'Requester agreed to an email reply.' : 'Requester has not agreed to an email reply.'">Email reply preference</p>
                         <button type="submit" class="min-h-11 w-full rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-500" th:disabled="${!item.allowEmailReply or item.submitterEmail == null}" th:text="#{ui.00010}">Send response email</button>
                     </form>
                 </div>

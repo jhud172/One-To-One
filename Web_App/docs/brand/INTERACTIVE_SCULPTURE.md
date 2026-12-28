@@ -51,7 +51,7 @@ To change the geometry, use Blender 4.5 or later:
 & 'C:\path\to\blender.exe' --background --python tools/brand/build-logo.py
 ```
 
-The script writes the GLB, saves the editable scene and renders the transparent poster using Cycles. Blender is only an authoring dependency; Java deployment uses the generated assets. Keep the generated model, poster, browser bundle and licence notice with the source changes.
+The script writes the GLB, saves the editable scene and renders the transparent poster using Cycles. The homepage serves a WebP export of that render with PNG fallback. Pointer or keyboard interaction with the sculpture starts the interactive renderer. Blender is only an authoring dependency. Keep the generated model, both poster formats, browser bundle and licence notice with the source changes.
 
 The two root groups `Wing_Left` and `Wing_Right` are the opening hinges. `Face_*`, `Circuit_*`, `Shell_*`, `Core_*` and `Wordmark` names are the browser animation contract. GLB axes are Y-up, with its front facing +Z. Preserve those names when editing the scene.
 

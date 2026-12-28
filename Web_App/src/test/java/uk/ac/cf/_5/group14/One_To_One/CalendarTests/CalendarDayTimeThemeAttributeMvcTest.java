@@ -43,7 +43,9 @@ import uk.ac.cf._5.group14.One_To_One.ScheduleData.ScheduleAppliedRepository;
 import uk.ac.cf._5.group14.One_To_One.CalendarData.DayOptimisationRepository;
 import uk.ac.cf._5.group14.One_To_One.CalendarData.CalendarDayModelBuilder;
 import uk.ac.cf._5.group14.One_To_One.Config.DevModeProperties;
+import uk.ac.cf._5.group14.One_To_One.testsupport.WithWorkoutDisplayAdvice;
 
+@WithWorkoutDisplayAdvice
 @WebMvcTest(CalendarController.class)
 @ActiveProfiles("test")
 public class CalendarDayTimeThemeAttributeMvcTest {

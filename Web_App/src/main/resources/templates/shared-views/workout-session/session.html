@@ -21,7 +21,7 @@
             <dl>
                 <div><dt th:text="#{ui.02329}">Exercises</dt><dd data-session-exercises th:text="${view.summary.completedExercises + ' / ' + view.summary.exerciseCount}">0 / 0</dd></div>
                 <div><dt th:text="#{ui.02330}">Sets</dt><dd data-session-sets th:text="${view.summary.completedSets + ' / ' + view.summary.totalSets}">0 / 0</dd></div>
-                <div><dt th:text="#{ui.02331}">Volume</dt><dd><span data-session-volume th:text="${#numbers.formatDecimal(view.summary.totalVolume, 1, 1)}">0.0</span> kg</dd></div>
+                <div><dt th:text="#{ui.02331}">Volume</dt><dd><span data-session-volume th:text="${#numbers.formatDecimal(view.summary.totalVolume, 1, 1)}">0.0</span> <th:block th:text="#{ui.00643}">kg</th:block></dd></div>
             </dl>
         </div>
         <p class="session-workout__notice" role="status" aria-live="polite" data-session-notice th:text="#{ui.player.setHelp}">Save each set before moving on.</p>

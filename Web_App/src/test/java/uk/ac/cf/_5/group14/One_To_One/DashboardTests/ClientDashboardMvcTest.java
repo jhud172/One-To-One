@@ -70,7 +70,10 @@ import uk.ac.cf._5.group14.One_To_One.Users.Role;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Users.UserRepository;
 import uk.ac.cf._5.group14.One_To_One.Users.UserService;
+import uk.ac.cf._5.group14.One_To_One.Dashboard.TrainerDashboardService;
+import uk.ac.cf._5.group14.One_To_One.testsupport.WithWorkoutDisplayAdvice;
 
+@WithWorkoutDisplayAdvice
 @WebMvcTest(DashboardController.class)
 @ActiveProfiles("test")
 class ClientDashboardMvcTest {
@@ -142,6 +145,9 @@ class ClientDashboardMvcTest {
 
     @MockitoBean(name = "platformSubscriptionService")
     private PlatformSubscriptionService platformSubscriptionService;
+
+    @MockitoBean
+    private TrainerDashboardService trainerDashboardService;
 
     private User client;
 
@@ -331,10 +337,9 @@ class ClientDashboardMvcTest {
         User trainer = buildTrainer();
         given(authHelper.getAuthenticatedUser()).willReturn(trainer);
         given(dashboardSummaryService.getSummary(trainer)).willReturn(buildSummary(true));
-        given(trainerClientLinkRepository.findByTrainerUserIdAndStatusOrderByUpdatedAtDesc(trainer.getId(), TrainerClientLinkStatus.ACTIVE))
-                .willReturn(List.of(buildActiveLink(90L, trainer.getId())));
-        given(trainerClientLinkRepository.findPendingByTrainerId(trainer.getId()))
-                .willReturn(List.of(new TrainerClientLink(22L, trainer.getId(), TrainerClientLinkStatus.REQUESTED)));
+        trainer.setTrainerVerified(true);
+        given(trainerDashboardService.forTrainer(trainer))
+                .willReturn(new TrainerDashboardService.Summary(1, 1, 0, 0, 0, List.of()));
         MvcResult result = mvc.perform(get("/trainer/dashboard").with(user(trainer.getUsername()).roles("TRAINER")))
                 .andExpect(status().isOk()).andReturn();
         assertThat(result.getModelAndView().getModel())

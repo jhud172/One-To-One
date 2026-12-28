@@ -45,7 +45,10 @@ class LogoExperienceContractTest {
                         .as("Mesh %s has volume on axis %s", mesh.path("name").asText(), axis).isGreaterThan(0.001);
             }
         }
-        assertThat(Files.size(RESOURCES.resolve("static/models/one-to-one/sculpture-poster.png"))).isGreaterThan(1000);
+        long pngBytes = Files.size(RESOURCES.resolve("static/models/one-to-one/sculpture-poster.png"));
+        assertThat(pngBytes).isGreaterThan(1000);
+        assertThat(Files.size(RESOURCES.resolve("static/models/one-to-one/sculpture-poster.webp")))
+                .isPositive().isLessThan(pngBytes);
         assertThat(Files.size(Path.of("design/brand/one-to-one-sculpture.blend"))).isGreaterThan(1000);
     }
 
@@ -61,7 +64,7 @@ class LogoExperienceContractTest {
             assertThat(welsh.getProperty(matcher.group(1))).as(matcher.group(1)).isNotBlank();
         }
         assertThat(fragment).doesNotContain("<dialog").contains("aria-controls=\"logo-inspector\"", "aria-labelledby=\"logo-experience-title\"", "tabindex=\"0\"",
-                "aria-live=\"polite\"", "data-logo-poster", "data-logo-close", "data-logo-reset");
+                "aria-live=\"polite\"", "data-logo-poster", "data-logo-dismiss", "data-logo-mode=\"sculpture\"", "data-logo-reset");
         assertThat(Files.readString(RESOURCES.resolve("application.properties"))).contains("messages-logo");
     }
 

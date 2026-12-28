@@ -35,7 +35,7 @@
                 <header><h2 dir="auto" th:id="${'membership-title-' + product.id}" th:text="${product.name}"></h2><span class="gym-product-state" th:text="${product.active} ? #{ui.00134} : #{ui.00137}"></span></header>
                 <p class="gym-product-description" dir="auto" th:if="${!#strings.isEmpty(product.description)}" th:text="${product.description}"></p>
                 <dl class="gym-product-facts">
-                    <div><dt th:text="#{ui.00964}"></dt><dd dir="ltr">$<span th:text="${#numbers.formatDecimal(product.priceDollars, 1, 2)}"></span> <small>USD</small></dd></div>
+                    <div><dt th:text="#{ui.00964}"></dt><dd dir="ltr">$<span th:text="${#numbers.formatDecimal(product.priceDollars, 1, 2)}"></span> <small th:text="#{ui.gymPrice.currency}">USD</small></dd></div>
                     <div><dt th:text="#{ui.00978}"></dt><dd th:text="#{ui.00969}"></dd></div>
                     <div><dt th:text="#{ui.gymRoster.activeSubscribers}"></dt><dd th:text="${subscriberCounts.get(product.id)}"></dd></div>
                 </dl>

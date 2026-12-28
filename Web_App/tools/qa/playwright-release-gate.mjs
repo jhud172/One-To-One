@@ -257,6 +257,8 @@ async function runResponsive(browser) {
     try {
       for (const route of journey.routes) {
         for (const width of widths) {
+          // Resizing the previous page can start lazy requests that the next navigation cancels.
+          await page.goto("about:blank");
           const height = width === 390 ? 844 : width < 1024 ? 900 : 1000;
           await page.setViewportSize({ width, height });
           const runtime = trackRuntime(page);
@@ -465,11 +467,9 @@ async function runPerformance(browser) {
 }
 
 async function runLighthouse(browser) {
-  const npxCommand = process.platform === "win32"
-    ? process.execPath
-    : "npx";
-  const npxPrefixArgs = process.platform === "win32"
-    ? [path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npx-cli.js")]
+  const npmCommand = process.platform === "win32" ? process.execPath : "npm";
+  const npmPrefixArgs = process.platform === "win32"
+    ? [process.env.npm_execpath || path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js")]
     : [];
   for (const journey of journeys) {
     const { context, page } = await createSession(browser, journey);
@@ -487,8 +487,11 @@ async function runLighthouse(browser) {
         ? "performance,accessibility,best-practices,seo"
         : "performance,accessibility,best-practices";
       const lighthouseArgs = [
+        "exec",
         "--yes",
-        `lighthouse@${lighthouseVersion}`,
+        `--package=lighthouse@${lighthouseVersion}`,
+        "--",
+        "lighthouse",
         `${baseUrl}${journey.primaryPath}`,
         "--quiet",
         "--output=json",
@@ -499,7 +502,7 @@ async function runLighthouse(browser) {
       ];
       if (cookieHeader) lighthouseArgs.push(`--extra-headers=${headersPath}`);
 
-      const run = spawnSync(npxCommand, [...npxPrefixArgs, ...lighthouseArgs], {
+      const run = spawnSync(npmCommand, [...npmPrefixArgs, ...lighthouseArgs], {
         cwd: process.cwd(),
         env: { ...process.env, CHROME_PATH: chromium.executablePath() },
         encoding: "utf8",

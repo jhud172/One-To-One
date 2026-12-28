@@ -884,6 +884,7 @@ CREATE TABLE IF NOT EXISTS assigned_workouts
     trainer_notes       VARCHAR(800) NULL,
     client_notes        VARCHAR(1200) NULL,
     client_feedback     VARCHAR(1200) NULL,
+    feedback_shared     BOOLEAN NOT NULL DEFAULT FALSE,
     completed           BOOLEAN      NOT NULL DEFAULT FALSE,
     assigned_at         TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at        TIMESTAMP    NULL,

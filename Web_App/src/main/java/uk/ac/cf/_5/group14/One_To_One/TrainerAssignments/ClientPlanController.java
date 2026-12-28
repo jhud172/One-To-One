@@ -10,12 +10,15 @@ import uk.ac.cf._5.group14.One_To_One.Users.AuthHelper;
 import uk.ac.cf._5.group14.One_To_One.Users.Role;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Users.UserService;
+import uk.ac.cf._5.group14.One_To_One.TrainerClient.TrainerClientLink;
+import uk.ac.cf._5.group14.One_To_One.TrainerClient.TrainerClientLinkRepository;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.context.i18n.LocaleContextHolder;
 import uk.ac.cf._5.group14.One_To_One.ScheduleData.ScheduleEntryService;
 import uk.ac.cf._5.group14.One_To_One.ScheduleData.ScheduleEntry;
 import java.util.List;
+import java.util.Comparator;
 import java.util.stream.IntStream;
 import java.time.DayOfWeek;
 import java.time.format.TextStyle;
@@ -30,14 +33,17 @@ public class ClientPlanController {
     private final AuthHelper authHelper;
     private final UserService userService;
     private final ScheduleEntryService scheduleEntryService;
+    private final TrainerClientLinkRepository trainerLinks;
 
     public ClientPlanController(TrainerAssignmentService trainerAssignmentService,
                                 AuthHelper authHelper,
-                                UserService userService, ScheduleEntryService scheduleEntryService) {
+                                UserService userService, ScheduleEntryService scheduleEntryService,
+                                TrainerClientLinkRepository trainerLinks) {
         this.trainerAssignmentService = trainerAssignmentService;
         this.authHelper = authHelper;
         this.userService = userService;
         this.scheduleEntryService = scheduleEntryService;
+        this.trainerLinks = trainerLinks;
     }
 
     private User currentUserOrThrow() {
@@ -65,10 +71,18 @@ public class ClientPlanController {
         }
 
         ModelAndView mav = new ModelAndView("client-views/client/plan");
-        mav.addObject("pageTitle", "Assigned Plan");
-        mav.addObject("assignedWorkouts", trainerAssignmentService.listWorkoutsForClient(client.getId()));
+        Long activeTrainerId = trainerLinks.findActiveByClientId(client.getId())
+                .map(TrainerClientLink::getTrainerUserId)
+                .orElse(null);
+        List<AssignedWorkout> workouts = trainerAssignmentService.listWorkoutsForClient(client.getId()).stream()
+                .sorted(Comparator.comparing((AssignedWorkout workout) ->
+                        workout.isCompleted() || !workout.getTrainerUserId().equals(activeTrainerId)))
+                .toList();
+        mav.addObject("pageTitle", "Coaching plan");
+        mav.addObject("activeTrainerId", activeTrainerId);
+        mav.addObject("assignedWorkouts", workouts);
         mav.addObject("assignedSchedules", trainerAssignmentService.listSchedulesForClient(client.getId()));
-        for (String key : new String[]{"planSaved", "planDraft"}) {
+        for (String key : new String[]{"planSavedId", "planDraft"}) {
             if (model.containsAttribute(key)) mav.addObject(key, model.getAttribute(key));
         }
         return mav;
@@ -103,21 +117,25 @@ public class ClientPlanController {
                                       @RequestParam(required = false) String clientNotes,
                                       @RequestParam(required = false) String clientFeedback,
                                       @RequestParam(name = "completed", defaultValue = "false") boolean completed,
+                                      @RequestParam(name = "shareFeedback", defaultValue = "false") boolean shareFeedback,
                                       RedirectAttributes redirectAttributes) {
         User client = currentUserOrThrow();
         if (client.getRole() != Role.CLIENT) {
             return new ModelAndView("redirect:/access-denied");
         }
         try {
-            trainerAssignmentService.updateClientWorkout(client.getId(), id, clientNotes, clientFeedback, completed);
+            trainerAssignmentService.updateClientWorkout(client.getId(), id, clientNotes, clientFeedback, completed, shareFeedback);
             redirectAttributes.addFlashAttribute("planSaved", true);
+            redirectAttributes.addFlashAttribute("planSavedId", id);
         } catch (IllegalArgumentException exception) {
-            redirectAttributes.addFlashAttribute("planDraft", new ClientPlanDraft(id, boundedDraft(clientNotes), boundedDraft(clientFeedback), completed));
+            redirectAttributes.addFlashAttribute("planDraft", new ClientPlanDraft(
+                    id, boundedDraft(clientNotes), boundedDraft(clientFeedback), completed, shareFeedback));
         }
-        return new ModelAndView("redirect:/client/plan");
+        return new ModelAndView("redirect:/client/plan#workout-" + id);
     }
 
-    public record ClientPlanDraft(Long assignmentId, String notes, String feedback, boolean completed) implements java.io.Serializable {}
+    public record ClientPlanDraft(Long assignmentId, String notes, String feedback, boolean completed,
+                                  boolean shareFeedback) implements java.io.Serializable {}
 
     private String boundedDraft(String text) {
         return text == null ? "" : text.substring(0, Math.min(4000, text.length()));

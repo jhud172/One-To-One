@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import uk.ac.cf._5.group14.One_To_One.Security.SecurityUtils;
+import uk.ac.cf._5.group14.One_To_One.Membership.EmailDeliveryException;
 
 @Controller
 @RequiredArgsConstructor
@@ -42,7 +43,11 @@ public class PasswordResetController {
             return "public-views/auth/forgot-password";
         }
 
-        passwordResetService.requestPasswordReset(form.getEmail());
+        try {
+            passwordResetService.requestPasswordReset(form.getEmail());
+        } catch (EmailDeliveryException ex) {
+            // Use the same response for absent accounts and unavailable mail.
+        }
         return "redirect:/forgot-password?sent=1";
     }
 

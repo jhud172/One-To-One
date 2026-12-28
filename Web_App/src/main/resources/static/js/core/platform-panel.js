@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { key: "client-dashboard", label: "My dashboard", href: "/dashboard", icon: "grid", roles: ["USER", "CLIENT"] },
         { key: "trainer-dashboard", label: "Trainer dashboard", href: "/trainer/dashboard", icon: "grid", roles: ["TRAINER"] },
         { key: "gym-dashboard", label: "Gym dashboard", href: "/gym/dashboard", icon: "grid", roles: ["GYM_ADMIN"] },
-        { key: "admin-dashboard", label: "Platform operations", href: "/admin/dashboard", icon: "grid", roles: ["PLATFORM_ADMIN", "SUPER_ADMIN"] },
+        { key: "admin-dashboard", label: "Operations", href: "/admin/dashboard", icon: "grid", roles: ["PLATFORM_ADMIN", "SUPER_ADMIN"] },
         { key: "calendar", label: "Calendar", href: "/calendar", icon: "calendar", roles: ["USER", "CLIENT", "TRAINER"] },
         { key: "charlie", label: "Charlie", href: "#charlie", icon: "spark", roles: ["USER", "CLIENT", "TRAINER", "GYM_ADMIN", "PLATFORM_ADMIN", "SUPER_ADMIN"] },
         { key: "actions", label: "Action Hub", href: "#actions", icon: "bolt", roles: ["USER", "CLIENT", "TRAINER"] },

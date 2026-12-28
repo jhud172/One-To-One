@@ -690,8 +690,12 @@ public class DashboardController {
             LevelProgress trainerProgress = trainer != null ? trainer.getLevelProgress() : null;
             MessageThread thread = resolveTrainerThread(activeLink);
 
-            String planHref = resolveTrainerPlanHref(sharedWorkouts.size(), sharedProgrammes.size(), assignedWorkouts.size(), assignedSchedules.size());
-            String planCtaLabel = sharedWorkouts.size() + sharedProgrammes.size() > 0 ? "View assigned plan" : "Open trainer plan";
+            String planHref = assignedWorkouts.stream()
+                    .filter(workout -> activeLink.getTrainerUserId().equals(workout.getTrainerUserId()) && !workout.isCompleted())
+                    .findFirst()
+                    .map(workout -> "/client/plan#workout-" + workout.getId())
+                    .orElse("/client/plan");
+            String planCtaLabel = planHref.contains("#") ? "ui.coaching.openWorkout" : "ui.coaching.openPlan";
             ClientDashboardTrainerContextView context = buildTrainerContext(activeLink, assignedWorkouts, assignedSchedules,
                     sharedWorkouts.size(), sharedProgrammes.size(), trainer);
 
@@ -1032,16 +1036,6 @@ public class DashboardController {
                 workoutWithNote.getWorkoutTemplate() != null ? workoutWithNote.getWorkoutTemplate().getName() : "Assigned workout",
                 trimToNull(workoutWithNote.getTrainerNotes()),
                 "Assigned " + workoutWithNote.getAssignedAt().toLocalDate().format(FULL_DATE_FMT));
-    }
-
-    private String resolveTrainerPlanHref(int sharedWorkoutCount, int sharedProgrammeCount, int assignedWorkoutCount, int assignedScheduleCount) {
-        if (sharedWorkoutCount + sharedProgrammeCount > 0) {
-            return "/client/assigned-plan";
-        }
-        if (assignedWorkoutCount + assignedScheduleCount > 0) {
-            return "/client/plan";
-        }
-        return "/client/trainers";
     }
 
     private String resolveTrainerMessageHref(TrainerClientLink link) {

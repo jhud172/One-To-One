@@ -168,7 +168,8 @@
             <div class="cd-cta-row cd-cta-row--left">
                 <a th:href="@{/chat}" class="cd-button-chip" th:text="#{ui.00446}">Open coach</a>
                 <a th:if="${trainerRail.messageHref != null}" th:href="@{${trainerRail.messageHref}}" class="cd-button-chip cd-button-chip--solid" th:text="#{ui.00447}">Message trainer</a>
-                <a th:href="@{${trainerRail.planHref}}" class="cd-button-chip" th:text="${trainerRail.planCtaLabel}">Open trainer plan</a>
+                <a th:href="@{${trainerRail.planHref}}" class="cd-button-chip" th:text="${trainerRail.state == 'ACTIVE' ? #messages.msg(trainerRail.planCtaLabel) : trainerRail.planCtaLabel}">Open coaching plan</a>
+                <a th:if="${trainerRail.state == 'ACTIVE'}" th:href="@{/client/assigned-plan}" class="cd-button-chip" th:text="#{ui.plan.library}">Coach programme library</a>
                 <a th:href="@{${trainerRail.manageHref}}" class="cd-button-chip" th:text="#{ui.00448}">Manage</a>
             </div>
         </section>
@@ -317,7 +318,7 @@
 
                     <div class="cd-cta-row cd-cta-row--left">
                         <a th:if="${trainerRail.messageHref != null}" th:href="@{${trainerRail.messageHref}}" class="cd-button-chip cd-button-chip--solid" th:text="#{ui.00447}">Message trainer</a>
-                        <a th:href="@{${trainerRail.planHref}}" class="cd-button-chip" th:text="${trainerRail.planCtaLabel}">Open trainer plan</a>
+                        <a th:href="@{${trainerRail.planHref}}" class="cd-button-chip" th:text="${trainerRail.state == 'ACTIVE' ? #messages.msg(trainerRail.planCtaLabel) : trainerRail.planCtaLabel}">Open coaching plan</a>
                         <a th:href="@{${trainerRail.manageHref}}" class="cd-button-chip" th:text="#{ui.00465}">Manage coaching</a>
                     </div>
                 </div>
@@ -418,13 +419,12 @@
             <div class="cd-action-slider" data-action-slider>
                 <div class="cd-action-slider__track" data-action-track>
                     <div id="dashboard-action-panel-recommended" class="cd-action-view is-active" data-action-view="recommended" aria-labelledby="dashboard-action-tab-recommended">
-                        <h3 class="cd-action-view__fallback-title" th:text="#{ui.00484}">Recommended</h3>
                         <div th:if="${actionHub.primaryCard != null}" class="cd-action-layout">
                             <a th:with="card=${actionHub.primaryCard}"
                                th:href="@{${card.href}}"
                                class="cd-action-card cd-action-card--primary"
                                th:classappend="${' cd-action-card--' + card.tone + (card.missed ? ' is-missed' : '')}"
-                               th:attr="data-countdown-target=${card.targetIso},data-countdown-enabled=${card.timed}">
+                               th:attr="data-countdown-target=${card.targetIso},data-countdown-enabled=${card.timed and !card.missed}">
                                 <div class="cd-action-card__hero">
                                     <div class="cd-action-card__heading">
                                         <p class="cd-action-card__eyebrow" th:text="${card.eyebrow}">Task</p>
@@ -437,7 +437,7 @@
                                         <span class="cd-action-card__highlight" th:text="${card.highlightValue}">08:00</span>
                                         <span class="cd-action-card__highlight-label" th:text="${card.highlightLabel}">scheduled</span>
                                     </div>
-                                    <div th:if="${card.timed}" class="cd-action-card__countdown">
+                                    <div th:if="${card.timed and !card.missed}" class="cd-action-card__countdown">
                                         <span class="cd-action-card__countdown-label" th:text="#{ui.00486}">Countdown</span>
                                         <span class="cd-action-card__countdown-value" data-countdown-output>00:00:00</span>
                                     </div>
@@ -504,7 +504,6 @@
                     </div>
 
                     <div id="dashboard-action-panel-all" class="cd-action-view" data-action-view="all" aria-labelledby="dashboard-action-tab-all">
-                        <h3 class="cd-action-view__fallback-title" th:text="#{ui.00485}">All</h3>
                         <div class="cd-action-grid cd-action-grid--all">
                             <a th:each="card : ${actionHub.allCards}"
                                th:href="@{${card.href}}"

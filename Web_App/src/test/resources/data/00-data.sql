@@ -112,6 +112,9 @@ VALUES ((SELECT id FROM users WHERE username = 'trainer_demo'), '120340056789', 
 
 INSERT INTO gym_profiles (user_id, gym_name, gym_code, created_at, updated_at)
 VALUES ((SELECT id FROM users WHERE username = 'gymadmin_demo'), 'Demo Gym', '4827001938456202', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+UPDATE users
+SET gym_id = (SELECT id FROM gym_profiles WHERE user_id = users.id)
+WHERE username = 'gymadmin_demo';
 
 -- Preference data
 insert into preferences(category, description)

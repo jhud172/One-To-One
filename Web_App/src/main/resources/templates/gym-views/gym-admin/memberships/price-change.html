@@ -4,7 +4,7 @@
 
     <div th:fragment="content" class="gym-operations-v2 mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
         <div class="rounded-xl bg-white/5 dark:bg-slate-900/40 ring-1 ring-white/10 shadow-sm p-6">
-            <div class="flex items-start justify-between gap-4 mb-6">
+            <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
                 <div>
                     <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.00990}">Change Membership Price</h1>
                     <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.00991}">Update pricing for this membership product with proper audit trail.</p>
@@ -16,12 +16,15 @@
             </div>
 
             <!-- Error Messages -->
-            <div th:if="${errorMessage}" class="mb-6 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-4">
+            <div th:if="${errorMessage}" role="alert" class="mb-6 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-4">
                 <p class="text-sm text-red-800 dark:text-red-200" th:text="${errorMessage}">Error message</p>
             </div>
 
-            <div th:if="${successMessage}" class="mb-6 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 p-4">
+            <div th:if="${successMessage}" role="status" class="mb-6 rounded-xl bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 p-4">
                 <p class="text-sm text-green-800 dark:text-green-200" th:text="${successMessage}">Success message</p>
+                <a th:href="@{/gym/admin/memberships/{id}/price-history(id=${product.id})}"
+                   class="inline-flex min-h-11 items-center text-sm font-semibold underline"
+                   th:text="#{ui.00981}">View price change history</a>
             </div>
 
             <!-- Current Product Details -->
@@ -163,7 +166,7 @@
                             <h3 class="text-sm font-semibold text-red-900 dark:text-red-100" th:text="#{ui.01010}">Important Notice</h3>
                             <ul class="mt-1 text-sm text-red-800 dark:text-red-200 list-disc list-inside space-y-1">
                                 <li th:text="#{ui.01011}">This change will be recorded in the audit log</li>
-                                <li th:text="#{ui.gym.delivery}">All affected subscribers will receive an email notification</li>
+                                <li th:if="${affectedMemberCount > 0}" th:text="#{ui.gym.delivery}">Email delivery is attempted for affected members.</li>
                                 <li th:text="#{ui.01013}">Your members' current billing period will not be altered</li>
                                 <li th:text="#{ui.01014}">The change cannot be undone (but you can create another price change)</li>
                                 <li th:text="#{ui.01015}">Please ensure your reason is clear and professional</li>

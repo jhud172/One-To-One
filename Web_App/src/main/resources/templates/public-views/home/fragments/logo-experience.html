@@ -13,16 +13,19 @@
             </div>
             <div class="logo-workspace">
                 <div class="logo-viewport" data-logo-stage>
-                    <img
-                        class="logo-poster"
-                        data-logo-poster
-                        draggable="false"
-                        th:src="@{/models/one-to-one/sculpture-poster.png(v=${assetVersion})}"
-                        width="1100"
-                        height="1100"
-                        alt=""
-                        fetchpriority="high"
-                    />
+                    <picture>
+                        <source type="image/webp" th:attr="srcset=@{/models/one-to-one/sculpture-poster.webp(v=${assetVersion})}">
+                        <img
+                            class="logo-poster"
+                            data-logo-poster
+                            draggable="false"
+                            th:src="@{/models/one-to-one/sculpture-poster.png(v=${assetVersion})}"
+                            width="1100"
+                            height="1100"
+                            alt=""
+                            fetchpriority="high"
+                        />
+                    </picture>
                     <canvas
                         data-logo-canvas
                         tabindex="0"
@@ -347,9 +350,7 @@
                     <a th:href="@{/signup/client}" th:text="#{logo.activity}">Activity</a>
                 </nav>
             </noscript>
-            <span class="logo-sr-only" role="status" data-logo-status th:text="#{logo.loading}"
-                >Preparing the sculpture…</span
-            >
+            <span class="logo-sr-only" role="status" data-logo-status></span>
         </div>
     </div>
 </th:block>

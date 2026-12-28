@@ -27,7 +27,7 @@
                     <div class="text-right">
                         <div class="text-sm text-blue-700 dark:text-blue-300" th:text="#{ui.00966}">Current Price</div>
                         <div class="text-3xl font-bold text-blue-900 dark:text-blue-100">
-                            $<span th:text="${#numbers.formatDecimal(product.priceDollars, 1, 2)}">49.99</span> <span class="text-sm">USD</span>
+                            $<span th:text="${#numbers.formatDecimal(product.priceDollars, 1, 2)}">49.99</span> <span class="text-sm" th:text="#{ui.gymPrice.currency}">USD</span>
                         </div>
                         <div class="text-xs text-blue-700 dark:text-blue-300" th:text="${product.billingPeriod}">MONTHLY</div>
                     </div>
@@ -96,7 +96,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                         </svg>
                                         <span class="text-lg font-bold text-slate-900 dark:text-slate-100">
-                                            $<span th:text="${#numbers.formatDecimal(change.newPriceCents / 100.0, 1, 2)}">49.99</span> USD
+                                            $<span th:text="${#numbers.formatDecimal(change.newPriceCents / 100.0, 1, 2)}">49.99</span> <th:block th:text="#{ui.gymPrice.currency}">USD</th:block>
                                         </span>
                                     </div>
                                 </div>
@@ -113,7 +113,7 @@
 
                             <!-- Reason -->
                             <p th:if="${change.effectiveAt.isAfter(historyNow)}" class="mb-3 text-sm font-semibold text-blue-700 dark:text-blue-300"
-                               th:text="#{ui.player.scheduled(${#temporals.format(change.effectiveAt, 'dd MMM yyyy HH:mm', 'Europe/London') + ' Europe/London'})}">Scheduled for a future date</p>
+                               th:text="#{ui.player.scheduled(${#temporals.format(change.effectiveAt, 'dd MMM yyyy HH:mm', 'Europe/London') + ' ' + #messages.msg('ui.gymPrice.timezone')})}">Scheduled for a future date</p>
                             <div class="mb-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
                                 <h4 class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1" th:text="#{ui.01035}">Reason</h4>
                                 <p class="text-sm text-slate-800 dark:text-slate-200" th:text="${change.reason}">
@@ -125,11 +125,11 @@
                             <div class="grid grid-cols-2 gap-4 text-xs text-slate-600 dark:text-slate-400">
                                 <div>
                                     <span class="font-semibold" th:text="#{ui.01036}">Effective Date:</span>
-                                    <span th:text="${#temporals.format(change.effectiveAt, 'dd MMM yyyy HH:mm', 'Europe/London')}">Jan 1, 2024 00:00</span> Europe/London
+                                    <span th:text="${#temporals.format(change.effectiveAt, 'dd MMM yyyy HH:mm', 'Europe/London')}">Jan 1, 2024 00:00</span> <th:block th:text="#{ui.gymPrice.timezone}">Europe/London</th:block>
                                 </div>
                                 <div>
                                     <span class="font-semibold" th:text="#{ui.01037}">Changed On:</span>
-                                    <span th:text="${#temporals.format(change.createdAt, 'dd MMM yyyy HH:mm', 'Europe/London')}">Dec 1, 2023 14:30</span> Europe/London
+                                    <span th:text="${#temporals.format(change.createdAt, 'dd MMM yyyy HH:mm', 'Europe/London')}">Dec 1, 2023 14:30</span> <th:block th:text="#{ui.gymPrice.timezone}">Europe/London</th:block>
                                 </div>
                                 <div class="col-span-full" th:if="${changedByUsers} != null and ${changedByUsers[change.changedByUserId]} != null">
                                     <span class="font-semibold" th:text="#{ui.01038}">Changed By:</span>

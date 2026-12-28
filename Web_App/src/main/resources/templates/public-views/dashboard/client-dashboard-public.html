@@ -52,9 +52,8 @@
                     <span class="block" th:text="#{ui.01260}">Progress that feels premium.</span>
                 </h1>
 
-                <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300" th:text="#{ui.01261}">
-                    ONE TO ONE is a premium platform for structured training: verified coaches, calendar-led planning, in-platform booking and payments,
-                    and progress analytics that stays practical — not noisy.
+                <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300" th:text="#{home.007.hero.lead}">
+                    Find a verified trainer, follow a plan that fits your life, and see your progress in one place.
                 </p>
 
                 <div class="mt-5 flex flex-wrap gap-2" aria-label="Trust signals" th:attr="aria-label=#{ui.01262}">
@@ -70,7 +69,7 @@
                     </li>
                     <li class="flex gap-3">
                         <span class="mt-1 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white dark:bg-slate-100 dark:text-slate-900" aria-hidden="true">✓</span>
-                        <span><span class="font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01268}">Booking + payments</span> <th:block th:text="#{ui.01269}">in-platform, not scattered.</th:block></span>
+                        <span th:text="#{home.029.product.loop.between.title}">Stay connected between sessions</span>
                     </li>
                     <li class="flex gap-3">
                         <span class="mt-1 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white dark:bg-slate-100 dark:text-slate-900" aria-hidden="true">✓</span>
@@ -102,7 +101,7 @@
                                 <div>
                                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{ui.01278}">Premium experience</p>
                                     <h2 class="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01279}">Everything stays organised</h2>
-                                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01280}">Calendar, workouts, booking, payments, and progress in one system.</p>
+                                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" th:text="#{home.024.product.intro}">Know what to train today, stay in touch with your coach, and see how each session moves you forward.</p>
                                 </div>
                                 <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200" th:text="#{ui.00564}">Verified</span>
                             </div>
@@ -277,8 +276,8 @@
                         </div>
                         <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200" th:text="#{ui.00781}">Premium</span>
                     </div>
-                    <h3 class="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01329}">Booking &amp; Payments</h3>
-                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01330}">Simple sessions, clear receipts, and less admin friction.</p>
+                    <h3 class="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01439}">Platform Premium</h3>
+                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01444}">Both paid plans include the same Premium features. Only the billing period changes.</p>
                 </div>
             </article>
 
@@ -366,7 +365,7 @@
                     </div>
                     <ul class="mt-4 space-y-2 text-sm text-slate-400 dark:text-slate-200" aria-label="Premium bullets" th:attr="aria-label=#{ui.01348}">
                         <li class="flex gap-3"><span class="mt-1 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white" aria-hidden="true">✓</span><span th:text="#{ui.01349}">Verified trainer marketplace</span></li>
-                        <li class="flex gap-3"><span class="mt-1 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white" aria-hidden="true">✓</span><span th:text="#{ui.01350}">In-platform booking + payments</span></li>
+                        <li class="flex gap-3"><span class="mt-1 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white" aria-hidden="true">✓</span><a th:href="@{/pricing}" th:text="#{ui.01439}">Platform Premium</a></li>
                         <li class="flex gap-3"><span class="mt-1 inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white" aria-hidden="true">✓</span><span th:text="#{ui.01351}">Analytics + AI coaching prompts</span></li>
                     </ul>
                 </div>

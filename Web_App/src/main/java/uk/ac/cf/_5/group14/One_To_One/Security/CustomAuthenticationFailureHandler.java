@@ -15,8 +15,6 @@ import uk.ac.cf._5.group14.One_To_One.Users.UserService;
 import uk.ac.cf._5.group14.One_To_One.Verification.EmailVerificationService;
 
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 
 @Component
 @Slf4j
@@ -37,7 +35,7 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException exception) throws IOException, ServletException {
         String identifier = normalizeIdentifier(request.getParameter("username"));
         String loginRole = normalizeLoginRole(request.getParameter("loginType"));
-        log.warn("Authentication failure for {} on {}", identifier, request.getRequestURI());
+        log.warn("Authentication failure on {}", request.getRequestURI());
 
         if (identifier != null) {
             request.getSession(true).setAttribute(LOGIN_IDENTIFIER_SESSION_ATTRIBUTE, identifier);
@@ -52,17 +50,14 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
         if (exception instanceof DisabledException) {
             User user = resolveUser(identifier);
             if (user != null && !user.isEmailVerified()) {
-                long cooldownRemaining = emailVerificationService.getResendCooldownRemainingSeconds(user);
-                if (cooldownRemaining > 0) {
-                    response.sendRedirect(buildVerificationRedirect(user.getEmail(), "cooldown"));
-                    return;
+                var session = request.getSession(true);
+                session.setAttribute(EmailVerificationService.PENDING_EMAIL_SESSION, user.getEmail());
+                if (emailVerificationService.getResendCooldownRemainingSeconds(user) == 0) {
+                    boolean accepted = emailVerificationService.sendVerification(user);
+                    session.setAttribute(EmailVerificationService.DELIVERY_NOTICE_SESSION,
+                            accepted ? "verify.email.sent.accepted" : "verify.email.delivery.unavailable");
                 }
-                try {
-                    emailVerificationService.sendVerification(user);
-                    response.sendRedirect(buildVerificationRedirect(user.getEmail(), "resent"));
-                } catch (Exception ex) {
-                    response.sendRedirect(buildVerificationRedirect(user.getEmail(), "resendError"));
-                }
+                response.sendRedirect("/verify/email/code");
                 return;
             }
             response.sendRedirect(buildLoginRedirect("disabled", loginRole));
@@ -110,10 +105,4 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
         return userService.findByUsername(trimmed);
     }
 
-    private String buildVerificationRedirect(String email, String state) {
-        String encodedEmail = email == null
-                ? ""
-                : URLEncoder.encode(email, StandardCharsets.UTF_8);
-        return "/verify/email/code?email=" + encodedEmail + "&" + state + "=1";
-    }
 }

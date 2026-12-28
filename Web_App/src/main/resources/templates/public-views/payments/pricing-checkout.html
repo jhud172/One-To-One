@@ -94,8 +94,9 @@
                             <input type="hidden" name="newLastFour" value="" data-last-four="true" />
 
                             <div>
-                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500" th:text="#{ui.01412}">Cardholder Name</label>
+                                <label for="demo-card-holder" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500" th:text="#{ui.01412}">Cardholder Name</label>
                                 <input type="text"
+                                       id="demo-card-holder"
                                        name="newCardHolderName"
                                        maxlength="200"
                                        class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400/20"
@@ -105,8 +106,9 @@
 
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div>
-                                    <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500" th:text="#{ui.01413}">Card Number</label>
+                                    <label for="demo-card-number" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500" th:text="#{ui.01413}">Card Number</label>
                                     <input type="text"
+                                           id="demo-card-number"
                                            maxlength="23"
                                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400/20"
                                            data-card-number-display="true"
@@ -115,8 +117,9 @@
                                            inputmode="numeric" />
                                 </div>
                                 <div>
-                                    <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500" th:text="#{ui.01414}">Brand</label>
+                                    <label for="demo-card-brand" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500" th:text="#{ui.01414}">Brand</label>
                                     <input type="text"
+                                           id="demo-card-brand"
                                            name="newBrand"
                                            maxlength="50"
                                            class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400/20"
@@ -127,8 +130,9 @@
 
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div>
-                                    <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500" th:text="#{ui.01415}">Expiry Month</label>
+                                    <label for="demo-card-expiry-month" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500" th:text="#{ui.01415}">Expiry Month</label>
                                     <input type="number"
+                                           id="demo-card-expiry-month"
                                            name="newExpiryMonth"
                                            min="1"
                                            max="12"
@@ -137,8 +141,9 @@
                                            placeholder="12" />
                                 </div>
                                 <div>
-                                    <label class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500" th:text="#{ui.01416}">Expiry Year</label>
+                                    <label for="demo-card-expiry-year" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500" th:text="#{ui.01416}">Expiry Year</label>
                                     <input type="number"
+                                           id="demo-card-expiry-year"
                                            name="newExpiryYear"
                                            min="2024"
                                            max="2100"
