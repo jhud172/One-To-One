@@ -2,6 +2,7 @@ package uk.ac.cf._5.group14.One_To_One.Verification;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import uk.ac.cf._5.group14.One_To_One.Users.UserRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,13 +14,15 @@ public interface TrainerVerificationRequestRepository extends JpaRepository<Trai
           and (newer.submittedAt > r.submittedAt or (newer.submittedAt = r.submittedAt and newer.id > r.id)))
         """;
 
-    @org.springframework.data.jpa.repository.Query("select r from TrainerVerificationRequest r, User u where r.gymId = :gymId and r.trainerUserId = u.id and r.trainerUserId in :trainerIds and "
-        + LATEST_GYM_REVIEW + " and " + uk.ac.cf._5.group14.One_To_One.Users.UserRepository.CURRENT_GYM_TRAINER)
+    @org.springframework.data.jpa.repository.Query("select r from TrainerVerificationRequest r join User u on r.trainerUserId = u.id "
+        + UserRepository.GYM_AFFILIATION_JOIN + "where r.gymId = :gymId and r.trainerUserId in :trainerIds and "
+        + LATEST_GYM_REVIEW + " and " + UserRepository.CURRENT_GYM_TRAINER)
     List<TrainerVerificationRequest> findLatestForGymRoster(@org.springframework.data.repository.query.Param("gymId") Long gymId,
         @org.springframework.data.repository.query.Param("trainerIds") java.util.Collection<Long> trainerIds);
 
-    @org.springframework.data.jpa.repository.Query("select count(r) from TrainerVerificationRequest r, User u where r.gymId = :gymId and r.trainerUserId = u.id and r.status = :status and "
-        + LATEST_GYM_REVIEW + " and " + uk.ac.cf._5.group14.One_To_One.Users.UserRepository.CURRENT_GYM_TRAINER)
+    @org.springframework.data.jpa.repository.Query("select count(r) from TrainerVerificationRequest r join User u on r.trainerUserId = u.id "
+        + UserRepository.GYM_AFFILIATION_JOIN + "where r.gymId = :gymId and r.status = :status and "
+        + LATEST_GYM_REVIEW + " and " + UserRepository.CURRENT_GYM_TRAINER)
     long countLatestForCurrentGymRoster(@org.springframework.data.repository.query.Param("gymId") Long gymId,
         @org.springframework.data.repository.query.Param("status") VerificationStatus status);
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)

@@ -66,7 +66,7 @@ The release branch starts from `79802658` on `main`. Commit `aa1bdbcb` isolates 
 
 These are local measurements on synthetic data. Each transfer sample includes the navigation and completed resources 650 ms after load. The checks use a local database and simulated payments. Template key parity does not establish translation quality. Use the [Release gate history](https://github.com/jhud172/One-To-One/actions/workflows/release-gate.yml?query=branch%3AJames%2Fone-to-one-coaching-upgrade) for the clean Linux checkout and packaged browser tests.
 
-The production release remains on hold. Only a separate staging service responded to the readiness check. No release was deployed there. The deployment blueprints alone do not identify a live production service. The policies linked from checkout still require approved copy. The current terms pages show that review is pending.
+The initial release check identified only staging. The later hosting inspection below supersedes that finding. The deployment blueprints alone do not identify a live production service. The policies linked from checkout still require approved copy. The current terms pages show that review is pending.
 
 ## Reproduce locally
 
@@ -116,6 +116,18 @@ The V13 change replaces the five-minute plan-specific key. Read the [migration a
 A local PostgreSQL 17.12 rehearsal used the release JAR and Flyway against disposable data. A V12 backup restored into a fresh database, V13 applied and a repeat migration made no changes. One JVM reserved a checkout, the database restarted and another JVM recovered the same checkout. Two confirmations left one subscription and no pending attempt. Existing private feedback and explicit sharing choices survived. The temporary database was stopped and removed.
 
 In staging, check a simultaneous monthly and yearly submission, a dropped provider response, an abandoned session, delayed and duplicate callbacks, renewal failure, cancellation and recovery. Confirm the expected subscription count from provider records. Verify the old checkout is no longer payable before accepting a different plan. Record the deployment SHA, schema, results and rollback owner without storing real account details in this repository.
+
+## Hosting verification and memory correction
+
+Read-only service inspection on 28 December identified the existing production service on main and its separate manual staging service. Production was serving c0b12cbb with successful migrations through V11. Staging was serving fcf33145 with migrations through V7. Both readiness checks returned HTTP 200 and UP. These are the previous builds. Seven consecutive production deploys exceeded the 512 MiB memory limit.
+
+With the original release JAR and the Render profile, a local PostgreSQL 17.12 rehearsal from V11 failed during Hibernate query validation even with a 216 MiB heap. The parser exhausted memory while creating the user repository. The updated roster uses a single affiliation join and the most recent review for each trainer and gym. The 13 gym roster and affiliation integration tests passed, including ended affiliations and a second gym.
+
+The corrected package ran with the Docker entry point's JVM flags, a 160 MiB heap and a temporary database. The first startup applied V12 and V13. Readiness took 26.3 seconds on the first start and 20.7 seconds after restarting the JVM. Each run served six public routes and 60 requests with five concurrent clients. Peak Windows working sets were 397.9 and 397.5 MiB. These figures describe a local exercise with no external providers. The database was stopped and removed.
+
+The Release gate now runs `bash tools/qa/render-startup.sh` after packaging. It tests the Docker runtime stage against disposable PostgreSQL 18, with 512 MiB of container memory and no swap allowance. It checks startup, migration history, six public routes and a restart. A passing build must still be verified on the intended host.
+
+The production instance had no attached disk. Preserve any existing uploads before replacing it. Keep the existing card encryption key, storage boundaries and older application artefact for recovery. Leave the additive database changes intact on rollback and reconcile any pending hosted sessions before reopening checkout.
 
 ## Next goal for paid launch and retention
 

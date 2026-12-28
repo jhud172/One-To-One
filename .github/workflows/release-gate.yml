@@ -63,6 +63,9 @@ jobs:
           chmod +x ./gradlew
           ./gradlew test bootJar --no-daemon
 
+      - name: Verify the Render image on PostgreSQL 18 within 512 MiB
+        run: bash tools/qa/render-startup.sh
+
       - name: Run the browser release gate
         run: |
           APP_JAR="$(find build/libs -maxdepth 1 -name '*.jar' ! -name '*-plain.jar' | head -n 1)"

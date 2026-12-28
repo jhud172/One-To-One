@@ -11,30 +11,38 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-    String CURRENT_GYM_TRAINER = """
-        u.role = uk.ac.cf._5.group14.One_To_One.Users.Role.TRAINER and (
-          (u.gymId = :gymId and not exists (select a.id from TrainerGymAffiliation a where a.trainerUserId = u.id and a.gymId = :gymId))
-          or exists (select a.id from TrainerGymAffiliation a where a.trainerUserId = u.id and a.gymId = :gymId and a.status = uk.ac.cf._5.group14.One_To_One.GymAffiliation.GymAffiliationStatus.ACTIVE)
-        )
+    // A unique (trainer, gym) row supersedes the legacy gym, including explicit endings.
+    String GYM_AFFILIATION_JOIN = """
+        left join TrainerGymAffiliation a on a.trainerUserId = u.id and a.gymId = :gymId
         """;
-    String GYM_ROSTER_FILTER = CURRENT_GYM_TRAINER + """
-        and (:verifiedOnly = false or u.trainerVerified = true)
-        and (lower(concat(coalesce(u.firstName, ''), ' ', coalesce(u.lastName, ''))) like :pattern escape '!'
-             or lower(u.username) like :pattern escape '!' or lower(u.email) like :pattern escape '!')
-        and (:review = ''
-          or (:review = 'NOT_SUBMITTED' and not exists (select r.id from TrainerVerificationRequest r where r.gymId = :gymId and r.trainerUserId = u.id))
-          or exists (select r.id from TrainerVerificationRequest r where r.gymId = :gymId and r.trainerUserId = u.id and str(r.status) = :review
-            and not exists (select newer.id from TrainerVerificationRequest newer where newer.gymId = :gymId and newer.trainerUserId = u.id
-              and (newer.submittedAt > r.submittedAt or (newer.submittedAt = r.submittedAt and newer.id > r.id)))))
+    String CURRENT_AFFILIATION = "(a.status = ACTIVE or (a.id is null and u.gymId = :gymId))";
+    String CURRENT_GYM_TRAINER = "u.role = TRAINER and " + CURRENT_AFFILIATION;
+
+    // Keep the roster and its count on a single predicate. The nested HQL version
+    // exhausted the hosted JVM during query validation. Both databases support
+    // this scalar lookup, with ID breaking ties between simultaneous reviews.
+    String GYM_ROSTER_FILTER = """
+        from users u
+        left join trainer_gym_affiliations a on a.trainer_user_id = u.id and a.gym_id = :gymId
+        where u.role = 'TRAINER'
+          and (a.status = 'ACTIVE' or (a.id is null and u.gym_id = :gymId))
+          and (:verifiedOnly = false or u.trainer_verified = true)
+          and (lower(concat(coalesce(u.first_name, ''), ' ', coalesce(u.last_name, ''))) like :pattern escape '!'
+               or lower(u.username) like :pattern escape '!' or lower(u.email) like :pattern escape '!')
+          and (:review = '' or :review = coalesce((
+              select r.status from trainer_verification_requests r
+              where r.gym_id = :gymId and r.trainer_user_id = u.id
+              order by r.submitted_at desc, r.id desc limit 1
+          ), 'NOT_SUBMITTED'))
         """;
 
-    @Query("select count(u) from User u where " + CURRENT_GYM_TRAINER + " and (:verifiedOnly = false or u.trainerVerified = true)")
+    @Query("select count(u) from User u " + GYM_AFFILIATION_JOIN + "where " + CURRENT_GYM_TRAINER + " and (:verifiedOnly = false or u.trainerVerified = true)")
     long countCurrentGymTrainers(@Param("gymId") Long gymId, @Param("verifiedOnly") boolean verifiedOnly);
 
-    @Query("select count(u) from User u where " + GYM_ROSTER_FILTER)
+    @Query(value = "select count(*) " + GYM_ROSTER_FILTER, nativeQuery = true)
     long countGymRoster(@Param("gymId") Long gymId, @Param("pattern") String pattern, @Param("review") String review, @Param("verifiedOnly") boolean verifiedOnly);
 
-    @Query("select u from User u where " + GYM_ROSTER_FILTER + " order by u.firstName, u.lastName, u.id")
+    @Query(value = "select u.* " + GYM_ROSTER_FILTER + " order by u.first_name, u.last_name, u.id", nativeQuery = true)
     List<User> findGymRoster(@Param("gymId") Long gymId, @Param("pattern") String pattern, @Param("review") String review,
                            @Param("verifiedOnly") boolean verifiedOnly, org.springframework.data.domain.Pageable pageable);
     boolean existsByEmail(String email);
@@ -49,21 +57,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findByRole(Role role);
 
-    /** Accepted additional affiliations and explicit endings take precedence over the legacy primary gym. */
-    @Query("""
-        select u from User u where u.role = :role and (
-          (u.gymId = :gymId and not exists (select a.id from TrainerGymAffiliation a where a.trainerUserId = u.id and a.gymId = :gymId))
-          or exists (select a.id from TrainerGymAffiliation a where a.trainerUserId = u.id and a.gymId = :gymId and a.status = uk.ac.cf._5.group14.One_To_One.GymAffiliation.GymAffiliationStatus.ACTIVE)
-        ) order by u.firstName, u.id
-        """)
+    @Query("select u from User u " + GYM_AFFILIATION_JOIN + "where u.role = :role and "
+            + CURRENT_AFFILIATION + " order by u.firstName, u.id")
     List<User> findByRoleAndGymId(@Param("role") Role role, @Param("gymId") Long gymId);
 
-    @Query("""
-        select (count(u) > 0) from User u where u.id = :trainerId and u.role = uk.ac.cf._5.group14.One_To_One.Users.Role.TRAINER and (
-          (u.gymId = :gymId and not exists (select a.id from TrainerGymAffiliation a where a.trainerUserId = u.id and a.gymId = :gymId))
-          or exists (select a.id from TrainerGymAffiliation a where a.trainerUserId = u.id and a.gymId = :gymId and a.status = uk.ac.cf._5.group14.One_To_One.GymAffiliation.GymAffiliationStatus.ACTIVE)
-        )
-        """)
+    @Query("select (count(u) > 0) from User u " + GYM_AFFILIATION_JOIN
+            + "where u.id = :trainerId and " + CURRENT_GYM_TRAINER)
     boolean isTrainerAffiliatedWithGym(@Param("trainerId") Long trainerId, @Param("gymId") Long gymId);
 
     List<User> findByRoleAndTrainerVerifiedTrue(Role role);
