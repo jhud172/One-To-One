@@ -6,8 +6,9 @@
         <div class="social-auth__stack">
             <th:block th:each="provider : ${providers}">
                 <a th:if="${provider.enabled}"
-                   th:href="@{'/auth/social/' + ${provider.id}(role=${role})}"
-                   th:class="'social-auth__button social-auth__button--' + ${provider.id}">
+                   th:href="@{/auth/social/{providerId}(providerId=${provider.id},role=${role})}"
+                   class="social-auth__button"
+                   th:classappend="'social-auth__button--' + ${provider.id}">
                     <span class="social-auth__brand"
                           aria-hidden="true"
                           th:text="${provider.id == 'google' ? 'G' : (provider.id == 'microsoft' ? 'M' : 'A')}">G</span>
@@ -17,7 +18,8 @@
                         type="button"
                         disabled
                         aria-disabled="true"
-                        th:class="'social-auth__button social-auth__button--' + ${provider.id} + ' social-auth__button--disabled'">
+                        class="social-auth__button social-auth__button--disabled"
+                        th:classappend="'social-auth__button--' + ${provider.id}">
                     <span class="social-auth__brand"
                           aria-hidden="true"
                           th:text="${provider.id == 'google' ? 'G' : (provider.id == 'microsoft' ? 'M' : 'A')}">G</span>

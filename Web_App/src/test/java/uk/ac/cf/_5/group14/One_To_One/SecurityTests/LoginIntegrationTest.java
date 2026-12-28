@@ -7,13 +7,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import jakarta.servlet.http.Cookie;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
+import uk.ac.cf._5.group14.One_To_One.Security.SocialAuth.SocialAuthAvailabilityService;
+import uk.ac.cf._5.group14.One_To_One.Security.SocialAuth.SocialProviderOption;
+
+import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
@@ -35,6 +41,31 @@ class LoginIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @MockitoSpyBean
+    private SocialAuthAvailabilityService socialAuth;
+
+    @Test
+    void visibleSocialProvidersRenderWithRoleSpecificLinksAndDisabledAlternatives() throws Exception {
+        var providers = List.of(
+                new SocialProviderOption("google", "Google", true),
+                new SocialProviderOption("microsoft", "Microsoft", false));
+        doReturn(providers).when(socialAuth).getVisibleProviders();
+
+        for (String path : List.of("/login", "/signup/client", "/signup/trainer")) {
+            String html = mockMvc.perform(get(path))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            Document page = Jsoup.parse(html);
+            var roles = path.equals("/login") ? List.of("client", "trainer")
+                    : List.of(path.substring("/signup/".length()));
+            assertThat(page.select("a.social-auth__button.social-auth__button--google").eachAttr("href"))
+                    .containsExactlyElementsOf(roles.stream().map(role -> "/auth/social/google?role=" + role).toList());
+            assertThat(page.select("button.social-auth__button.social-auth__button--microsoft"
+                    + ".social-auth__button--disabled[disabled][aria-disabled=true]")).hasSize(roles.size());
+            assertThat(page.select("a.social-auth__button--microsoft")).isEmpty();
+        }
+    }
 
     @Test
     void demoUserCanLoginWithSeededCredentials() throws Exception {

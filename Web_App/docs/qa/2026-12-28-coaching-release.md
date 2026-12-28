@@ -139,6 +139,18 @@ The staging runbook identifies an invalid provider placeholder. Premium, signed 
 
 The focused run passed all 235 billing and merchandise tests. The updated Render package also migrated a disposable staging schema from V7 to V13, leaving the local public schema and its test record unchanged. With placeholder keys, pricing showed a temporary outage and support link, with no demo or hosted checkout links. Readiness and six guest routes passed.
 
+## Production release and sign-in check
+
+James approved an exception to the backup-owner and second-person review requirements for this website update only. Payments stay off. The existing hosting plan, database, credentials and storage settings are unchanged. No additional spend was authorised. This exception does not cover a paid launch.
+
+The production service is [One_To_One](https://dashboard.render.com/web/srv-d58jiuv5r7bs738o9jp0) on main. Both [1to-one.com](https://1to-one.com/) and www had verified certificates. The latter redirected to the apex. The live instance reported no directories for the four upload categories. New uploads remain vulnerable to instance replacement without persistent storage. The existing card key was present and required. Stripe was disabled. SMTP configuration was present. No external message or payment was sent.
+
+Render showed three days of point-in-time database recovery. Prior deploy `dep-dafuqdh5efls73b8q7rg` ran c0b12cbb. The later commit 79802658 had failed to deploy. Keep the key and both additive migrations on application rollback. Database restoration is a separate operation and affects staging too.
+
+The [main check](https://github.com/jhud172/One-To-One/actions/runs/52374219690) passed on 6b239a41. Render reported [the first production deployment](https://dashboard.render.com/web/srv-d58jiuv5r7bs738o9jp0/deploys/dep-dcpbvieq1p3s73e9f14g) live at 20:04 UTC. Startup took 69 seconds. Production moved from V11 to V13 with both checksums matching staging. Readiness passed. Guest browser checks found HTTP 500 at login on both hostnames.
+
+The shared social sign-in fragment was identical in c0b12cbb and 6b239a41. Thymeleaf interpreted two double underscores in the same class expression as preprocessing syntax. The correction keeps shared classes in HTML and appends one provider modifier. The regression test covers an available provider and a disabled one on login and both registration pages, including client and trainer return roles. Check the public and Render hostnames at phone and desktop widths after promotion. A green readiness check alone does not demonstrate sign-in.
+
 ## Next goal for paid launch and retention
 
 Make it possible to complete one paid checkout, start coaching and come back for the next session with confidence. Track external acceptance independently of local implementation. Verify each step in an approved sandbox before promotion.
