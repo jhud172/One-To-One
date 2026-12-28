@@ -13,6 +13,8 @@ const browser = await chromium.launch({ headless: true });
 const errors = [];
 const shots = [];
 const checkPage = async (page, name) => {
+  await page.waitForLoadState("load");
+  await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.locator("#chatFab, #charlieWelcome, #siteTour, #siteTourSkip").count(), 0);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(width <= page.viewportSize().width + 1, name + " overflowed to " + width);
@@ -58,12 +60,14 @@ async function journey(width) {
   await page.locator("[data-logo-close]").click();
   assert.ok(await launch.evaluate(el => el === document.activeElement));
   await page.locator(".home-actions .home-button--primary").click();
-  assert.equal(new URL(page.url()).pathname, "/explore");
+  // A click can return after headers arrive, before the server-rendered cards are parsed.
+  await page.waitForURL(url => url.pathname === "/explore", { waitUntil: "load" });
   const cards = page.locator(".guest-trainer-card");
-  assert.ok(await cards.count() >= 2, "Local fixture needs two verified coaches");
+  await checkPage(page, "directory");
+  const count = await cards.count();
+  assert.ok(count >= 2, "Local fixture needs two verified coaches, found " + count + " after page load");
   const filter = page.locator(mobile ? ".guest-directory__mobile-filters" : ".guest-directory__desktop-filters");
   assert.ok(await filter.isVisible(), "Directory filters must be visible");
-  await checkPage(page, "directory");
   const coach = cards.first().locator("a[href^='/login?coach=']");
   const coachId = new URL(await coach.getAttribute("href"), origin).searchParams.get("coach");
   for (const index of [0, 1]) {
@@ -81,11 +85,14 @@ async function journey(width) {
   await cards.first().waitFor();
   assert.equal(await page.locator(".coach-compare article").count(), 2);
   await page.locator(".coach-compare__heading button").click();
+  await page.waitForLoadState("load");
+  await cards.first().waitFor();
   assert.equal(await page.locator(".coach-compare").count(), 0);
   assert.ok(!requested.some(url => /chat\.js|assistant\.css|site-tour/.test(url)));
   await visit(page, "/faq");
   await page.locator("#askForHelp").click();
   await page.locator("#chatInput").waitFor();
+  await page.waitForLoadState("load");
   assert.equal(await page.locator("#chatProChatBtn, #chatNotificationsToggle2").count(), 0);
   await page.locator("#helpQuestions button").first().click();
   assert.ok((await page.locator("#chatInput").inputValue()).length > 0);
@@ -127,6 +134,7 @@ try {
     await page.locator(".language-selector__trigger:visible").first().click();
     await page.locator('[data-language-option="' + code + '"]:visible').first().click();
     await page.locator('html[data-lang="' + code + '"]').waitFor();
+    await page.waitForLoadState("load");
     await visit(page, "/explore");
     assert.equal(await page.locator("html").getAttribute("dir"), code === "ar" ? "rtl" : "ltr");
     const price = await page.locator(".guest-trainer-card__price p").first().innerText();
