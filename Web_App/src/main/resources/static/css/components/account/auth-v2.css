@@ -37,6 +37,26 @@ body.version-two .guest-auth :is(.guest-auth__panel, .auth-card, .verify-card) {
     transition: border-color var(--motion-duration-micro) var(--motion-ease-standard);
 }
 body.version-two .guest-auth .guest-auth__panel::after { content: none; }
+body.version-two .guest-auth .social-auth__divider span {
+    background: var(--v2-surface);
+    color: var(--v2-muted);
+}
+body.version-two .guest-auth .social-auth__button {
+    background: var(--v2-surface);
+    border-color: var(--v2-control-border);
+    color: var(--v2-ink);
+}
+body.version-two .guest-auth a.social-auth__button:is(:hover, :focus-visible) {
+    background: var(--v2-raised);
+    border-color: var(--v2-accent);
+    box-shadow: none;
+}
+body.version-two .guest-auth .social-auth__button:disabled {
+    background: var(--v2-page);
+    border-color: var(--v2-border);
+    color: var(--v2-muted);
+    border-style: dashed;
+}
 body.version-two .guest-auth .guest-auth__assurance { background: transparent; border-color: var(--v2-border); opacity: 1; transform: none; }
 body.version-two .guest-auth .auth-heading { font-size: clamp(2.5rem, 4.5vw, 3.75rem); line-height: 1.08; }
 body.version-two .guest-auth .auth-alert--dev { background: var(--v2-raised); color: var(--v2-ink); border-color: var(--v2-control-border); }
