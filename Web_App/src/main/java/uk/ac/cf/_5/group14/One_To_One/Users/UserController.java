@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import uk.ac.cf._5.group14.One_To_One.Config.DevModeProperties;
+import uk.ac.cf._5.group14.One_To_One.Explore.TrainerSelection;
 import uk.ac.cf._5.group14.One_To_One.GymApplications.GymApplication;
 import uk.ac.cf._5.group14.One_To_One.GymApplications.GymApplicationService;
 import uk.ac.cf._5.group14.One_To_One.GymProfile.GymProfile;
@@ -30,6 +31,9 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private TrainerSelection trainerSelection;
 
     @Autowired
     private TrainerProfileService trainerProfileService;
@@ -65,11 +69,12 @@ public class UserController {
     }
 
     @GetMapping("/signup/client")
-    public String showClientSignup(Model model) {
+    public String showClientSignup(Model model, HttpSession session) {
         if (isAuthenticatedUser()) {
             return "redirect:/dashboard";
         }
         applyAuthLayout(model);
+        trainerSelection.name(session).ifPresent(name -> model.addAttribute("selectedCoachName", name));
         model.addAttribute("signupForm", new ClientSignupForm());
         return "public-views/auth/signup-client";
     }
@@ -78,11 +83,13 @@ public class UserController {
     public String signupClient(@Valid @ModelAttribute("signupForm") ClientSignupForm signupForm,
                                BindingResult result,
                                Model model,
+                               HttpSession session,
                                RedirectAttributes redirectAttributes) {
         if (isAuthenticatedUser()) {
             return "redirect:/dashboard";
         }
         applyAuthLayout(model);
+        trainerSelection.name(session).ifPresent(name -> model.addAttribute("selectedCoachName", name));
 
         // check for validation errors
         if (result.hasErrors()) {
@@ -114,16 +121,13 @@ public class UserController {
         );
         user.setRole(Role.CLIENT);
 
-        userService.saveUser(user);
-
-        try {
-            emailVerificationService.sendVerification(user);
-        } catch (Exception e) {
-            log.warn("Failed to send verification email to {} after client signup", user.getEmail(), e);
-        }
-
+        User savedUser = userService.saveUser(user);
+        boolean accepted = emailVerificationService.sendVerification(savedUser);
+        session.setAttribute(EmailVerificationService.PENDING_EMAIL_SESSION, savedUser.getEmail());
+        session.setAttribute(EmailVerificationService.DELIVERY_NOTICE_SESSION,
+                accepted ? "verify.email.sent.accepted" : "verify.email.delivery.unavailable");
         redirectAttributes.addFlashAttribute("verifyRegistered", true);
-        return "redirect:/verify/email/code?email=" + encodeEmail(user.getEmail());
+        return "redirect:/verify/email/code";
     }
 
     @GetMapping("/signup/trainer")
@@ -141,8 +145,15 @@ public class UserController {
         if (isAuthenticatedUser()) {
             return "redirect:/dashboard";
         }
+
+        Object trainerCode = model.asMap().get("trainerCode");
+        Object verifyEmail = model.asMap().get("verifyEmail");
+        if (!(trainerCode instanceof String code) || code.isBlank()
+                || !(verifyEmail instanceof String email) || email.isBlank()) {
+            return "redirect:/signup/trainer";
+        }
+
         applyAuthLayout(model);
-        // trainerCode and verifyEmail are flash attributes added after successful signup
         return "public-views/auth/signup-trainer-success";
     }
 
@@ -150,6 +161,7 @@ public class UserController {
     public String signupTrainer(@Valid @ModelAttribute("signupForm") TrainerSignupForm signupForm,
                                 BindingResult result,
                                 Model model,
+                                HttpSession session,
                                 RedirectAttributes redirectAttributes) {
         if (isAuthenticatedUser()) {
             return "redirect:/dashboard";
@@ -194,20 +206,25 @@ public class UserController {
         profile.setWebsiteUrl(signupForm.getWebsiteUrl());
         trainerProfileService.updateProfile(savedUser.getId(), profile);
 
-        try {
-            emailVerificationService.sendVerification(savedUser);
-        } catch (Exception e) {
-            log.warn("Failed to send verification email to {} after trainer signup", savedUser.getEmail(), e);
+        boolean verificationEmailSent = emailVerificationService.sendVerification(savedUser);
+        session.setAttribute(EmailVerificationService.PENDING_EMAIL_SESSION, savedUser.getEmail());
+        session.setAttribute(EmailVerificationService.DELIVERY_NOTICE_SESSION,
+                verificationEmailSent ? "verify.email.sent.accepted" : "verify.email.delivery.unavailable");
+
+        String trainerCode = TrainerProfileService.normalizeTrainerCode(profile.getTrainerCode());
+        if (trainerCode == null) {
+            log.error("Trainer profile {} was created without a valid trainer code", savedUser.getId());
+            redirectAttributes.addFlashAttribute("verifyRegistered", true);
+            return "redirect:/verify/email/code";
         }
 
-        // Show trainer code on success page before proceeding to email verification
-        String trainerCode = profile.getTrainerCode();
-        if (trainerCode != null) {
-            String formatted = trainerCode.substring(0, 4) + "-" + trainerCode.substring(4, 8) + "-" + trainerCode.substring(8, 12);
-            redirectAttributes.addFlashAttribute("trainerCode", formatted);
-        }
-        redirectAttributes.addFlashAttribute("verifyRegistered", true);
-        return "redirect:/verify/email/code?email=" + encodeEmail(savedUser.getEmail());
+        String formattedCode = trainerCode.substring(0, 4)
+                + "-" + trainerCode.substring(4, 8)
+                + "-" + trainerCode.substring(8, 12);
+        redirectAttributes.addFlashAttribute("trainerCode", formattedCode);
+        redirectAttributes.addFlashAttribute("verifyEmail", savedUser.getEmail());
+        redirectAttributes.addFlashAttribute("verificationEmailSent", verificationEmailSent);
+        return "redirect:/signup/trainer/success";
     }
 
     @GetMapping("/signup/gym")
@@ -261,6 +278,24 @@ public class UserController {
         }
     }
 
+    @GetMapping("/confirm-logout")
+    public String confirmLogout(Model model) {
+        applyAuthLayout(model);
+        return "public-views/auth/confirm-logout";
+    }
+
+    @GetMapping(value = "/login", params = "coach")
+    public String selectCoach(@RequestParam("coach") String coach, HttpSession session) {
+        if (isAuthenticatedUser()) {
+            return "redirect:/explore";
+        }
+        if (!trainerSelection.select(session, coach)) {
+            return "redirect:" + TrainerSelection.UNAVAILABLE;
+        }
+        // Keep the choice in the session across retries, signup and email verification.
+        return "redirect:/login?role=client";
+    }
+
     // login page
     @GetMapping("/login")
     public String showLoginForm(@RequestParam(value = "expired", required = false) String expired,
@@ -273,7 +308,7 @@ public class UserController {
         }
         applyAuthLayout(model);
         if (expired != null) {
-            return "redirect:/?expired=1";
+            return "redirect:/";
         }
 
         // Pass a validated role so the server-rendered form is correct before JavaScript runs.
@@ -281,6 +316,9 @@ public class UserController {
                 ? role
                 : "client";
         model.addAttribute("preselectedRole", selectedRole);
+        if ("client".equals(selectedRole)) {
+            trainerSelection.name(session).ifPresent(name -> model.addAttribute("selectedCoachName", name));
+        }
         model.addAttribute("signupPath", switch (selectedRole) {
             case "trainer" -> "/signup/trainer";
             case "gym" -> "/signup/gym";
@@ -329,12 +367,5 @@ public class UserController {
             return null;
         }
         return username.trim().toLowerCase();
-    }
-
-    private String encodeEmail(String email) {
-        if (email == null) {
-            return "";
-        }
-        return java.net.URLEncoder.encode(email, java.nio.charset.StandardCharsets.UTF_8);
     }
 }

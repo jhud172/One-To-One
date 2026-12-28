@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const overlay = document.getElementById('opening-overlay');
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const supportsFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const usesCoarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
@@ -14,11 +13,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const card = notice.querySelector('[data-dev-mode-notification-card]');
         const closeButton = notice.querySelector('[data-dev-mode-notification-close]');
         const triggers = Array.from(document.querySelectorAll('[data-dev-mode-trigger]'));
+        const navbar = document.querySelector('.navheader');
         const autoDismissMs = Number.parseInt(notice.dataset.autoDismissMs || '5000', 10);
         let autoDismissTimer = null;
         let entranceTimer = null;
         let finishTimer = null;
         let badgeBounceTimer = null;
+        let dockBounceTimer = null;
+        let lastNavbarHidden = null;
 
         const visibleTrigger = () => triggers.find((trigger) => {
             const rect = trigger.getBoundingClientRect();
@@ -30,6 +32,33 @@ document.addEventListener('DOMContentLoaded', () => {
             window.clearTimeout(entranceTimer);
             window.clearTimeout(finishTimer);
             window.clearTimeout(badgeBounceTimer);
+            window.clearTimeout(dockBounceTimer);
+            notice.classList.remove('is-repositioning');
+        };
+
+        const syncNavbarDock = ({ animate = true } = {}) => {
+            const navbarHidden = !navbar || navbar.classList.contains('navheader--hidden');
+
+            if (navbar) {
+                const navbarHeight = Math.max(navbar.offsetHeight, navbar.getBoundingClientRect().height);
+                notice.style.setProperty('--dev-notice-navbar-height', `${Math.ceil(navbarHeight)}px`);
+            }
+
+            notice.classList.toggle('is-navbar-detached', navbarHidden);
+
+            const dockChanged = lastNavbarHidden !== null && navbarHidden !== lastNavbarHidden;
+            lastNavbarHidden = navbarHidden;
+            if (!animate || !dockChanged || notice.hidden || prefersReducedMotion) {
+                return;
+            }
+
+            window.clearTimeout(dockBounceTimer);
+            notice.classList.remove('is-repositioning');
+            void notice.offsetWidth;
+            notice.classList.add('is-repositioning');
+            dockBounceTimer = window.setTimeout(() => {
+                notice.classList.remove('is-repositioning');
+            }, 520);
         };
 
         const setTriggerState = (expanded) => {
@@ -74,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const finishDismissal = () => {
-            notice.classList.remove('is-visible', 'is-entering', 'is-exiting', 'is-measuring');
+            notice.classList.remove('is-visible', 'is-entering', 'is-exiting', 'is-measuring', 'is-repositioning');
             notice.hidden = true;
             notice.setAttribute('aria-hidden', 'true');
             notice.setAttribute('inert', '');
@@ -115,6 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
             notice.setAttribute('aria-hidden', 'false');
             notice.classList.remove('is-visible', 'is-entering', 'is-exiting', 'is-measuring');
             notice.classList.add('is-measuring');
+            syncNavbarDock({ animate: false });
 
             const activeTrigger = setMorphTarget(trigger);
 
@@ -149,11 +179,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         window.addEventListener('resize', () => {
+            syncNavbarDock({ animate: false });
             if (!notice.hidden) {
                 setMorphTarget();
             }
         }, { passive: true });
 
+        if (navbar) {
+            const navbarObserver = new MutationObserver(() => syncNavbarDock());
+            navbarObserver.observe(navbar, { attributes: true, attributeFilter: ['class'] });
+
+            if ('ResizeObserver' in window) {
+                const navbarResizeObserver = new ResizeObserver(() => syncNavbarDock({ animate: false }));
+                navbarResizeObserver.observe(navbar);
+            }
+        }
+
+        syncNavbarDock({ animate: false });
         setTriggerState(false);
         return { show };
     };
@@ -166,37 +208,8 @@ document.addEventListener('DOMContentLoaded', () => {
         window.setTimeout(() => devModeNotification.show(), 120);
     };
 
-    const finishOverlay = () => {
-        if (!overlay || overlay.classList.contains('finished')) {
-            return;
-        }
-
-        overlay.classList.add('finished');
-
-        window.setTimeout(() => {
-            if (overlay.parentNode) {
-                overlay.parentNode.removeChild(overlay);
-            }
-            showDevModeNotification();
-        }, 800);
-    };
-
-    // INTRO SEQUENCE
-    if (overlay) {
-        if (prefersReducedMotion || usesCoarsePointer) {
-            overlay.remove();
-            showDevModeNotification();
-        } else {
-            window.setTimeout(finishOverlay, 1400);
-            overlay.addEventListener('animationend', (event) => {
-                if (event.animationName === 'overlayDismiss') {
-                    finishOverlay();
-                }
-            });
-        }
-    } else {
-        showDevModeNotification();
-    }
+    // Page actions are available immediately; sculpture motion starts on activation.
+    showDevModeNotification();
 
     const createTabController = ({ tabSelector, panelSelector, keyName, activateOnHover = false }) => {
         const tabs = Array.from(document.querySelectorAll(tabSelector));
@@ -277,29 +290,114 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const finalCta = document.querySelector('[data-final-cta]');
-    const supportsFinalDepth = finalCta && supportsFinePointerMotion;
+    const finalSurface = document.querySelector('[data-final-cta]');
+    const finalCta = finalSurface?.querySelector('[data-final-cta-panel]');
+    const supportsFinalDepth = finalSurface && finalCta && supportsFinePointerMotion;
     if (supportsFinalDepth) {
+        const neutralPose = {
+            rotateX: 0,
+            rotateY: 0,
+            lightX: 78,
+            lightY: 18
+        };
+        const targetPose = {...neutralPose};
+        const currentPose = {...neutralPose};
         let finalFrame = null;
-        const setFinalPose = (x, y) => {
-            finalCta.style.setProperty('--final-rotate-x', `${((0.5 - y) * 2.4).toFixed(2)}deg`);
-            finalCta.style.setProperty('--final-rotate-y', `${((x - 0.5) * 3.4).toFixed(2)}deg`);
-            finalCta.style.setProperty('--final-light-x', `${38 + (x * 54)}%`);
-            finalCta.style.setProperty('--final-light-y', `${8 + (y * 54)}%`);
+        let previousFinalFrameTime = 0;
+        let finalPointer = null;
+        let finalIsEngaged = false;
+
+        const applyFinalPose = () => {
+            finalCta.style.setProperty('--final-rotate-x', `${currentPose.rotateX.toFixed(3)}deg`);
+            finalCta.style.setProperty('--final-rotate-y', `${currentPose.rotateY.toFixed(3)}deg`);
+            finalCta.style.setProperty('--final-light-x', `${currentPose.lightX.toFixed(2)}%`);
+            finalCta.style.setProperty('--final-light-y', `${currentPose.lightY.toFixed(2)}%`);
         };
 
-        finalCta.addEventListener('pointermove', (event) => {
-            const bounds = finalCta.getBoundingClientRect();
-            const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
-            const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
-            window.cancelAnimationFrame(finalFrame);
-            finalFrame = window.requestAnimationFrame(() => setFinalPose(x, y));
-        });
-        finalCta.addEventListener('pointerleave', () => {
-            window.cancelAnimationFrame(finalFrame);
-            setFinalPose(0.74, 0.18);
-            finalCta.style.setProperty('--final-rotate-x', '0deg');
-            finalCta.style.setProperty('--final-rotate-y', '0deg');
+        const finalPoseIsSettled = () => (
+            Math.abs(targetPose.rotateX - currentPose.rotateX) < 0.003
+            && Math.abs(targetPose.rotateY - currentPose.rotateY) < 0.003
+            && Math.abs(targetPose.lightX - currentPose.lightX) < 0.04
+            && Math.abs(targetPose.lightY - currentPose.lightY) < 0.04
+        );
+
+        const animateFinalPose = (frameTime) => {
+            const elapsed = previousFinalFrameTime
+                ? Math.min((frameTime - previousFinalFrameTime) / 1000, 0.05)
+                : 1 / 60;
+            previousFinalFrameTime = frameTime;
+            const responsiveness = finalIsEngaged ? 12.5 : 7.5;
+            const blend = 1 - Math.exp(-responsiveness * elapsed);
+
+            Object.keys(currentPose).forEach((key) => {
+                currentPose[key] += (targetPose[key] - currentPose[key]) * blend;
+            });
+            applyFinalPose();
+
+            if (finalPoseIsSettled()) {
+                Object.assign(currentPose, targetPose);
+                applyFinalPose();
+                finalFrame = null;
+                previousFinalFrameTime = 0;
+                return;
+            }
+            finalFrame = window.requestAnimationFrame(animateFinalPose);
+        };
+
+        const queueFinalAnimation = () => {
+            if (finalFrame === null) {
+                finalFrame = window.requestAnimationFrame(animateFinalPose);
+            }
+        };
+
+        const resetFinalPose = () => {
+            finalIsEngaged = false;
+            finalPointer = null;
+            Object.assign(targetPose, neutralPose);
+            queueFinalAnimation();
+        };
+
+        const syncFinalTargetToPointer = () => {
+            if (!finalIsEngaged || !finalPointer) {
+                return;
+            }
+
+            const bounds = finalSurface.getBoundingClientRect();
+            const pointerIsInside = finalPointer.x >= bounds.left
+                && finalPointer.x <= bounds.right
+                && finalPointer.y >= bounds.top
+                && finalPointer.y <= bounds.bottom;
+            if (!pointerIsInside || bounds.width <= 0 || bounds.height <= 0) {
+                resetFinalPose();
+                return;
+            }
+
+            const x = Math.max(0, Math.min(1, (finalPointer.x - bounds.left) / bounds.width));
+            const y = Math.max(0, Math.min(1, (finalPointer.y - bounds.top) / bounds.height));
+            targetPose.rotateX = (0.5 - y) * 2.4;
+            targetPose.rotateY = (x - 0.5) * 3.4;
+            targetPose.lightX = 38 + (x * 54);
+            targetPose.lightY = 8 + (y * 54);
+            queueFinalAnimation();
+        };
+
+        const trackFinalPointer = (event) => {
+            finalIsEngaged = true;
+            finalPointer = {x: event.clientX, y: event.clientY};
+            syncFinalTargetToPointer();
+        };
+
+        finalSurface.addEventListener('pointerenter', trackFinalPointer);
+        finalSurface.addEventListener('pointermove', trackFinalPointer);
+        finalSurface.addEventListener('pointerleave', resetFinalPose);
+        finalSurface.addEventListener('pointercancel', resetFinalPose);
+        window.addEventListener('scroll', syncFinalTargetToPointer, {passive: true});
+        window.addEventListener('resize', syncFinalTargetToPointer, {passive: true});
+        window.addEventListener('blur', resetFinalPose);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                resetFinalPose();
+            }
         });
     }
 
@@ -724,87 +822,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     createHomeChapterNavigation();
 
-    const brandObject = document.querySelector('[data-brand-object]');
-    if (brandObject && !prefersReducedMotion) {
-        const visual = brandObject.closest('[data-home-depth]');
-        const currentPose = { x: 0, y: 0 };
-        const targetPose = { x: 0, y: 0 };
-        let interactionBounds = null;
-        let poseFrame = 0;
-        let previousFrameTime = performance.now();
-
-        const renderBrandPose = (x, y) => {
-            brandObject.style.setProperty('--brand-rotate-x', `${(-5 - (y * 11)).toFixed(2)}deg`);
-            brandObject.style.setProperty('--brand-rotate-y', `${(-8 + (x * 18)).toFixed(2)}deg`);
-            brandObject.style.setProperty('--brand-shine-x', `${50 + (x * 28)}%`);
-            brandObject.style.setProperty('--brand-shine-y', `${45 + (y * 25)}%`);
-            visual?.style.setProperty('--signal-shift-x', `${(-x * 12).toFixed(1)}px`);
-            visual?.style.setProperty('--signal-shift-y', `${(-y * 9).toFixed(1)}px`);
-        };
-
-        const animateBrandPose = (time) => {
-            const elapsed = Math.min(Math.max((time - previousFrameTime) / 1000, 0), 0.05);
-            const smoothing = 1 - Math.exp(-11 * elapsed);
-            previousFrameTime = time;
-            currentPose.x += (targetPose.x - currentPose.x) * smoothing;
-            currentPose.y += (targetPose.y - currentPose.y) * smoothing;
-
-            const distance = Math.abs(targetPose.x - currentPose.x) + Math.abs(targetPose.y - currentPose.y);
-            if (distance < 0.001) {
-                currentPose.x = targetPose.x;
-                currentPose.y = targetPose.y;
-                renderBrandPose(currentPose.x, currentPose.y);
-                poseFrame = 0;
-                return;
-            }
-
-            renderBrandPose(currentPose.x, currentPose.y);
-            poseFrame = window.requestAnimationFrame(animateBrandPose);
-        };
-
-        const moveBrandTo = (x, y) => {
-            targetPose.x = Math.max(-0.5, Math.min(0.5, x));
-            targetPose.y = Math.max(-0.5, Math.min(0.5, y));
-            if (poseFrame) {
-                return;
-            }
-            previousFrameTime = performance.now();
-            poseFrame = window.requestAnimationFrame(animateBrandPose);
-        };
-
-        const resetBrandPose = () => {
-            interactionBounds = null;
-            moveBrandTo(0, 0);
-        };
-
-        if (supportsFinePointer) {
-            brandObject.addEventListener('pointerenter', () => {
-                interactionBounds = brandObject.getBoundingClientRect();
-            });
-            brandObject.addEventListener('pointermove', (event) => {
-                const bounds = interactionBounds || brandObject.getBoundingClientRect();
-                moveBrandTo(
-                    ((event.clientX - bounds.left) / bounds.width) - 0.5,
-                    ((event.clientY - bounds.top) / bounds.height) - 0.5
-                );
-            });
-            brandObject.addEventListener('pointerleave', resetBrandPose);
-            brandObject.addEventListener('pointercancel', resetBrandPose);
-        }
-        brandObject.addEventListener('blur', resetBrandPose);
-        brandObject.addEventListener('keydown', (event) => {
-            const poses = {
-                ArrowLeft: [-0.45, 0],
-                ArrowRight: [0.45, 0],
-                ArrowUp: [0, -0.4],
-                ArrowDown: [0, 0.4]
-            };
-            if (!poses[event.key]) return;
-            event.preventDefault();
-            moveBrandTo(...poses[event.key]);
-        });
-    }
-
     const createStandardExperience = (controller) => {
         const tabs = Array.from(controller.querySelectorAll('[data-standard-tab]'));
         const panels = Array.from(controller.querySelectorAll('[data-standard-panel]'));
@@ -874,26 +891,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     document.querySelectorAll('[data-standard-controller]').forEach(createStandardExperience);
-
-    const depthStage = document.querySelector('[data-home-depth]');
-    if (depthStage && supportsFinePointerMotion) {
-        let depthUpdateQueued = false;
-        const updateDepth = () => {
-            depthUpdateQueued = false;
-            const bounds = depthStage.getBoundingClientRect();
-            const viewportMiddle = window.innerHeight / 2;
-            const offset = Math.max(-1, Math.min(1, (bounds.top + bounds.height / 2 - viewportMiddle) / window.innerHeight));
-            depthStage.style.setProperty('--depth-y', `${(offset * -12).toFixed(1)}px`);
-        };
-        const queueDepthUpdate = () => {
-            if (depthUpdateQueued) return;
-            depthUpdateQueued = true;
-            window.requestAnimationFrame(updateDepth);
-        };
-        queueDepthUpdate();
-        window.addEventListener('scroll', queueDepthUpdate, { passive: true });
-        window.addEventListener('resize', queueDepthUpdate, { passive: true });
-    }
 
     // SCROLL REVEAL
     const observer = new IntersectionObserver((entries) => {

@@ -2,50 +2,50 @@
           th:with="pageTitle=${'Calendar - Day: ' + date}"
           th:replace="~{base :: layout(${pageTitle}, null, ~{::content}, ~{::pageScripts})}">
 
-<div th:fragment="content">
+<div th:fragment="content"><p th:if="${exerciseLogSaved}" class="calendar-save-feedback" role="status" th:text="#{preferences.saved}"></p>
 <a href="#day-main-content"
-   class="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100] focus-visible:rounded-xl focus-visible:bg-white focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-slate-900 focus-visible:shadow-lg focus-visible:ring-2 focus-visible:ring-emerald-500 dark:focus-visible:bg-slate-950 dark:focus-visible:text-slate-100">
+   class="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-[100] focus-visible:rounded-xl focus-visible:bg-white focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-slate-900 focus-visible:shadow-lg focus-visible:ring-2 focus-visible:ring-emerald-500 dark:focus-visible:bg-slate-950 dark:focus-visible:text-slate-100" th:text="#{ui.01585}">
     Skip to day content
 </a>
 
 <div id="day-main-content"
      class="day-view-wrapper mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 py-3"
-     th:attr="data-date=${date}, data-today=${todayDate}, data-prev-date=${prevDate}, data-next-date=${nextDate}, data-day-theme=${dayTheme}, data-remaining-tasks=${dayCompletionRemainingTasks != null ? dayCompletionRemainingTasks : 0}, data-remaining-workouts=${dayCompletionRemainingWorkouts != null ? dayCompletionRemainingWorkouts : 0}">
+     th:attr="data-date=${date}, data-today=${todayDate}, data-prev-date=${prevDate}, data-next-date=${nextDate}, data-day-theme=${dayTheme}, data-no-fixed-time=#{ui.focus.unplanned}, data-remaining-tasks=${dayCompletionRemainingTasks != null ? dayCompletionRemainingTasks : 0}, data-remaining-workouts=${dayCompletionRemainingWorkouts != null ? dayCompletionRemainingWorkouts : 0}">
 
     <!-- ========== TOP NAVIGATION ROW ========== -->
     <div class="day-secondary-nav mb-3">
-        <div class="calendar-view-toggle day-mode-segment" role="navigation" aria-label="Calendar mode navigation">
-            <a href="/calendar?view=month" class="day-mode-segment__btn">Month view</a>
-            <a href="/calendar?view=week" class="day-mode-segment__btn">Week view</a>
-            <span class="day-mode-segment__btn is-active" aria-current="page">Day view</span>
+        <div class="calendar-view-toggle day-mode-segment" role="navigation" aria-label="Calendar mode navigation" th:attr="aria-label=#{ui.01586}">
+            <a href="/calendar?view=month" class="day-mode-segment__btn" th:text="#{ui.01587}">Month view</a>
+            <a href="/calendar?view=week" class="day-mode-segment__btn" th:text="#{ui.01588}">Week view</a>
+            <span class="day-mode-segment__btn is-active" aria-current="page" th:text="#{ui.01589}">Day view</span>
         </div>
         <div class="day-secondary-nav__actions">
             <a th:if="${!isToday}"
                th:href="@{'/calendar/day/' + ${todayDate}}"
                class="calendar-action-btn"
-               aria-label="Go to today">
+               aria-label="Go to today" th:attr="aria-label=#{ui.01590}" th:text="#{ui.00495}">
                 Today
             </a>
             <span th:if="${isToday}"
                   class="calendar-action-btn day-today-btn-active"
                   aria-current="date"
-                  aria-disabled="true">
+                  aria-disabled="true" th:text="#{ui.00495}">
                 Today
             </span>
             <button type="button"
                     id="time-theme-toggle-btn"
                     aria-pressed="true"
                     class="time-theme-toggle"
-                    title="Toggle time-of-day colour tinting">
+                    title="Toggle time-of-day colour tinting" th:title="#{ui.01591}">
                 <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m14.95 5.66l-.71-.71M6.34 6.34l-.71-.71m12.73 0l-.71.71M6.34 17.66l-.71.71M12 5a7 7 0 100 14A7 7 0 0012 5z"/>
                 </svg>
-                <span class="ttt-label">Time theme: on</span>
+                <span class="ttt-label" th:text="#{ui.01592}">Time theme: on</span>
             </button>
             <button type="button"
                     id="day-shortcuts-btn"
                     aria-label="Show keyboard shortcuts"
-                    class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100">
+                    class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-slate-100" th:attr="aria-label=#{ui.01593}">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -57,9 +57,9 @@
     <div data-main-progress
          class="day-main-progress mb-4"
          th:with="pct=${dayCompletionPercentage != null ? dayCompletionPercentage : 0}, tasksLeft=${dayCompletionRemainingTasks != null ? dayCompletionRemainingTasks : 0}, workoutsLeft=${dayCompletionRemainingWorkouts != null ? dayCompletionRemainingWorkouts : 0}, remain=${tasksLeft + workoutsLeft}"
-         th:attr="data-progress-pct=${pct}, data-progress-tasks-left=${tasksLeft}, data-progress-workouts-left=${workoutsLeft}, data-progress-remaining=${remain}">
+         th:attr="data-progress-pct=${pct}, data-progress-tasks-left=${tasksLeft}, data-progress-workouts-left=${workoutsLeft}, data-progress-remaining=${remain},data-empty-copy=#{ui.day.empty},data-complete-copy=#{ui.day.complete},data-remaining-copy=#{ui.day.remaining},data-breakdown-copy=#{ui.day.remainingBreakdown}">
         <div class="flex items-center justify-between gap-3">
-            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400">Day Completion</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400" th:text="#{ui.01594}">Day Completion</p>
             <p id="day-main-progress-label"
                class="text-sm font-semibold text-slate-700 dark:text-slate-200"
                th:text="${dayCompletionSummary != null ? dayCompletionSummary : '0/0 completed (0%)'}"></p>
@@ -71,15 +71,16 @@
                  th:classappend="${dayCompletionStatus != null ? (dayCompletionStatus.name() == 'GREEN' ? ' is-gold' : (dayCompletionStatus.name() == 'BLUE' ? ' is-blue' : (dayCompletionStatus.name() == 'ORANGE' ? ' is-emerald' : (dayCompletionStatus.name() == 'RED' ? ' is-red' : ' is-slate')))) : ' is-slate'}"></div>
         </div>
         <div class="day-main-progress-tooltip" role="status" aria-live="polite">
-            <p class="font-semibold" th:text="${remain > 0 ? remain + ' items left to complete today' : 'Completion reached for this day'}"></p>
-            <p class="text-xs mt-1" th:text="${tasksLeft + ' tasks left | ' + workoutsLeft + ' workouts left'}"></p>
+            <p class="font-semibold" data-progress-summary th:text="${dayCompletionTotalCount == null or dayCompletionTotalCount == 0} ? #{ui.day.empty} : (${remain > 0} ? #{ui.day.remaining(${remain})} : #{ui.day.complete})"></p>
+            <p class="text-xs mt-1" data-progress-breakdown th:text="#{ui.day.remainingBreakdown(${tasksLeft},${workoutsLeft})}"></p>
         </div>
     </div>
 
     <!-- ========== WEEK CONTEXT STRIP ========== -->
+    <p id="day-completion-feedback" class="hidden mb-4 text-sm font-semibold text-red-700 dark:text-red-300" role="status" aria-live="polite" th:attr="data-error-copy=#{ui.02728}"></p>
     <div class="day-week-strip mb-5 overflow-x-auto rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-950"
          aria-label="Week navigation"
-         th:with="weekStart=${date.minusDays(date.dayOfWeek.value - 1)}">
+         th:with="weekStart=${date.minusDays(date.dayOfWeek.value - 1)}" th:attr="aria-label=#{ui.01595}">
         <div class="flex min-w-max items-center justify-center gap-2">
             <a th:href="@{'/calendar/day/' + ${#temporals.format(weekStart, 'yyyy-MM-dd')}}"
                class="day-week-btn"
@@ -105,7 +106,7 @@
     <div class="calendar-nav-controls mb-4">
         <a th:href="@{'/calendar/day/' + ${prevDate}}"
            class="calendar-nav-btn"
-           aria-label="Previous day">
+           data-day-navigation="prev" aria-label="Previous day" th:attr="aria-label=#{ui.01596}" th:text="#{ui.01597}">
             &#8592; Prev
         </a>
         <div class="calendar-month-title" th:with="day=${date.dayOfMonth}, mod100=${day % 100}, mod10=${day % 10}, suffix=${(mod100 == 11 || mod100 == 12 || mod100 == 13) ? 'th' : ((mod10 == 1) ? 'st' : ((mod10 == 2) ? 'nd' : ((mod10 == 3) ? 'rd' : 'th')))}">
@@ -114,7 +115,7 @@
         </div>
         <a th:href="@{'/calendar/day/' + ${nextDate}}"
            class="calendar-nav-btn"
-           aria-label="Next day">
+           data-day-navigation="next" aria-label="Next day" th:attr="aria-label=#{ui.01598}" th:text="#{ui.01599}">
             Next &#8594;
         </a>
     </div>
@@ -128,7 +129,7 @@
             <!-- Left: Date + Focus cards -->
             <div class="day-hero-left">
                 <div id="time-greeting-slot" class="mb-3"></div>
-                <p class="sr-only">Day view: <span th:text="${date}"></span></p>
+                <p class="sr-only"><th:block th:text="#{ui.01600}">Day view:</th:block> <span th:text="${date}"></span></p>
 
                 <div th:with="day=${date.dayOfMonth}, mod100=${day % 100}, mod10=${day % 10}, suffix=${(mod100 == 11 || mod100 == 12 || mod100 == 13) ? 'th' : ((mod10 == 1) ? 'st' : ((mod10 == 2) ? 'nd' : ((mod10 == 3) ? 'rd' : 'th')))}">
                     <h1 class="text-2xl font-bold tracking-tight sm:text-3xl"
@@ -140,13 +141,13 @@
                     <div class="mt-2 flex flex-wrap items-center gap-2">
                         <span th:if="${isToday}"
                               data-testid="today-badge"
-                              class="today-badge inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+                              class="today-badge inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-950/30 dark:text-emerald-300" th:text="#{ui.00495}">
                             Today
                         </span>
                         <!-- Golden medal badge for fully completed day -->
                         <span th:if="${dayCompletionStatus != null && dayCompletionStatus.name() == 'GREEN'}"
                               data-testid="gold-medal-badge"
-                              class="day-gold-medal inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200">
+                              class="day-gold-medal inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:border-amber-700/50 dark:bg-amber-950/30 dark:text-amber-200" th:text="#{ui.01601}">
                             Perfect day!
                         </span>
                         <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
@@ -163,8 +164,8 @@
                              data-testid="timed-focus"
                              th:attr="data-selected-date=${date}, data-is-today=${isToday}">
                         <div class="flex items-center justify-between gap-2">
-                            <h2 class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Timed Focus</h2>
-                            <span id="timed-focus-chip" class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-600 dark:bg-emerald-900 dark:text-emerald-300">Auto</span>
+                            <h2 class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300" th:text="#{ui.01602}">Timed Focus</h2>
+                            <span id="timed-focus-chip" class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-600 dark:bg-emerald-900 dark:text-emerald-300" th:text="#{ui.00814}">Auto</span>
                         </div>
                         <div class="mt-2 flex items-baseline gap-3">
                             <div id="live-clock" class="text-3xl font-bold tracking-tight text-emerald-900 dark:text-emerald-100 tabular-nums">
@@ -175,7 +176,7 @@
                                  th:text="${timedFocus != null ? timedFocus.label : '-'}">
                             </div>
                         </div>
-                        <p id="timed-focus-support" class="mt-2 text-xs text-emerald-700/90 dark:text-emerald-300/90">Live selection based on your day timeline.</p>
+                        <p id="timed-focus-support" class="mt-2 text-xs text-emerald-700/90 dark:text-emerald-300/90" th:text="#{ui.01603}">Live selection based on your day timeline.</p>
                     </section>
 
                     <!-- Daily Focus -->
@@ -183,15 +184,14 @@
                              data-testid="daily-focus">
                         <div class="flex flex-col gap-2" data-testid="daily-focus-card">
                             <div class="flex items-center justify-between gap-2">
-                                <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Daily Focus</h2>
-                                <span class="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800 dark:text-slate-400">Auto-saves</span>
+                                <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{ui.01604}">Daily Focus</h2>
                             </div>
                             <form th:action="@{'/calendar/day/' + ${date} + '/daily-focus'}" method="post" class="flex w-full items-center gap-2" data-ajax-form>
                                 <input type="hidden" th:if="${_csrf != null}"
                                        th:name="${_csrf.parameterName}"
                                        th:value="${_csrf.token}"/>
 
-                                <label class="sr-only" for="daily-focus-select">Daily Focus</label>
+                                <label class="sr-only" for="daily-focus-select" th:text="#{ui.01604}">Daily Focus</label>
                                 <select id="daily-focus-select"
                                         name="dailyFocus"
                                         data-testid="daily-focus-select"
@@ -199,7 +199,7 @@
                                     th:disabled="${(hasAnyPreferences != null && !hasAnyPreferences) || isOptimised}"
                                     th:title="${isOptimised ? 'Locked by AI Optimise' : ''}"
                                     class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 sm:w-72">
-                                    <option value="" th:selected="${dailyFocus == null || #strings.isEmpty(dailyFocus)}">Select a focus...</option>
+                                    <option value="" th:selected="${dailyFocus == null || #strings.isEmpty(dailyFocus)}" th:text="#{ui.01606}">Select a focus...</option>
                                     <option th:if="${dailyFocus != null && !#strings.isEmpty(dailyFocus) && (dailyFocusOptions == null || !dailyFocusOptions.contains(dailyFocus))}"
                                             th:value="${dailyFocus}"
                                             th:text="${dailyFocus}"
@@ -210,7 +210,7 @@
                                             th:selected="${dailyFocus != null && dailyFocus == opt}"></option>
                                 </select>
 
-                                <button class="sr-only" data-testid="daily-focus-save">Save</button>
+                                <button class="day-action-btn day-action-btn--secondary" th:disabled="${!hasAnyPreferences or isOptimised}" data-testid="daily-focus-save" th:text="#{ui.00109}">Save</button>
                             </form>
 
                             <div class="mt-2 flex items-center gap-2" id="ai-optimise-container">
@@ -223,22 +223,22 @@
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.347.347a3.001 3.001 0 01-2.003.667H9.009a3.001 3.001 0 01-2.003-.667l-.347-.347z"/>
                                     </svg>
-                                    Optimise with AI
+                                    <th:block th:text="#{ui.01607}">Optimise with AI</th:block>
                                 </button>
                                 <span id="ai-optimised-badge"
                                       th:classappend="${!isOptimised} ? 'hidden' : ''"
                                       class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300"
-                                      title="AI has optimised your daily focus for this date">
+                                      title="AI has optimised your daily focus for this date" th:title="#{ui.01608}">
                                     <svg class="h-3 w-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                     </svg>
-                                    Optimised
+                                    <th:block th:text="#{ui.01609}">Optimised</th:block>
                                 </span>
                             </div>
 
                             <a th:if="${hasAnyPreferences != null && !hasAnyPreferences}"
                                href="/select-preferences#preferences"
-                               class="mt-1 inline-flex w-fit items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+                               class="mt-1 inline-flex w-fit items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" th:text="#{ui.01610}">
                                 Choose preferences
                             </a>
                             
@@ -247,7 +247,7 @@
                                 <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                 </svg>
-                                Preferences have been set
+                                <th:block th:text="#{ui.01611}">Preferences have been set</th:block>
                             </div>
                         </div>
                     </section>
@@ -259,7 +259,7 @@
                 <!-- Circular Progress Ring -->
                 <div class="day-progress-ring-wrap"
                      th:with="pct=${dayCompletionPercentage != null ? dayCompletionPercentage : 0}"
-                     th:attr="aria-label=${'Day is ' + (dayCompletionPercentage != null ? dayCompletionPercentage : 0) + '% complete'}">
+                     th:attr="aria-label=#{ui.history.summary(${dayCompletionCompletedCount ?: 0},${dayCompletionTotalCount ?: 0},${pct})},data-summary-copy=#{ui.history.summary},data-status-complete=#{ui.history.complete},data-status-active=#{ui.history.active},data-status-partial=#{ui.history.partial},data-status-unfinished=#{ui.history.unfinished},data-status-planned=#{ui.history.planned},data-status-empty=#{ui.history.empty}">
                     <svg class="day-progress-ring" viewBox="0 0 120 120" role="img" aria-hidden="true">
                         <circle class="ring-track" cx="60" cy="60" r="50"
                                 fill="none" stroke-width="10" stroke-linecap="round"/>
@@ -275,32 +275,32 @@
                         <p class="ring-pct"
                            th:text="${pct + '%'}">0%</p>
                         <p class="ring-label"
-                           th:text="${dayCompletionStatus != null ? (dayCompletionStatus.name() == 'GREEN' ? 'Done' : (dayCompletionStatus.name() == 'BLUE' ? 'Today' : (dayCompletionStatus.name() == 'ORANGE' ? 'Partial' : (dayCompletionStatus.name() == 'RED' ? 'Late' : 'Started')))) : 'Started'}">
+                           th:text="${dayCompletionTotalCount == null or dayCompletionTotalCount == 0 ? #messages.msg('ui.history.empty') : (dayCompletionStatus != null ? #messages.msg(dayCompletionStatus.name() == 'GREEN' ? 'ui.history.complete' : (dayCompletionStatus.name() == 'BLUE' ? 'ui.history.active' : (dayCompletionStatus.name() == 'ORANGE' ? 'ui.history.partial' : (dayCompletionStatus.name() == 'RED' ? 'ui.history.unfinished' : 'ui.history.planned')))) : #messages.msg('ui.history.planned'))}">
                         </p>
                     </div>
                 </div>
 
                 <!-- Quick stat pills -->
-                <div class="day-quick-stats mt-4" role="list" aria-label="Day statistics">
+                <div class="day-quick-stats mt-4" role="list" aria-label="Day statistics" th:attr="aria-label=#{ui.01612}">
                     <div class="day-stat-pill" role="listitem">
                         <p id="day-stat-done" class="stat-pill-val"
                              th:text="${dayCompletionCompletedCount != null ? dayCompletionCompletedCount : 0}">0</p>
-                        <p class="stat-pill-key">Done</p>
+                        <p class="stat-pill-key" th:text="#{ui.01613}">Done</p>
                     </div>
                     <div class="day-stat-pill" role="listitem">
                           <p id="day-stat-total" class="stat-pill-val"
                             th:text="${dayCompletionTotalCount != null ? dayCompletionTotalCount : 0}">0</p>
-                        <p class="stat-pill-key">Total</p>
+                        <p class="stat-pill-key" th:text="#{ui.01614}">Total</p>
                     </div>
-                    <button type="button" class="day-stat-pill cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/60 rounded-xl transition" role="listitem" data-stat-tab-target="tasks" aria-label="Go to tasks tab">
+                    <a href="#tab-panel-tasks" class="day-stat-pill cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/60 rounded-xl transition" role="listitem" data-stat-tab-target="tasks" aria-label="Go to tasks tab" th:attr="aria-label=#{ui.01615}">
                           <p id="day-stat-tasks-left" class="stat-pill-val"
                              th:text="${dayCompletionRemainingTasks != null ? dayCompletionRemainingTasks : 0}">0</p>
-                        <p class="stat-pill-key">Tasks left</p>
-                    </button>
+                        <p class="stat-pill-key" th:text="#{ui.01616}">Tasks left</p>
+                    </a>
                     <div class="day-stat-pill" role="listitem">
                           <p id="day-stat-workouts-left" class="stat-pill-val"
                              th:text="${dayCompletionRemainingWorkouts != null ? dayCompletionRemainingWorkouts : 0}">0</p>
-                        <p class="stat-pill-key">Workouts left</p>
+                        <p class="stat-pill-key" th:text="#{ui.01617}">Workouts left</p>
                     </div>
                 </div>
             </div>
@@ -312,111 +312,109 @@
 
     <!-- ========== SECTION TABS ========== -->
     <div class="day-tabs-container mt-5">
-        <nav class="day-tab-nav overflow-x-auto" role="tablist" aria-label="Day view sections">
+        <nav id="day-section-navigation" class="day-tab-nav overflow-x-auto" aria-label="Day view sections" th:attr="aria-label=#{ui.01618}">
             <div class="day-tab-pill" id="day-tab-pill" aria-hidden="true"></div>
-            <button role="tab" aria-selected="true" aria-controls="tab-panel-timeline"
-                    id="tab-btn-timeline" class="day-tab-btn is-active" data-tab-target="timeline" tabindex="0">
+            <a href="#tab-panel-timeline" aria-controls="tab-panel-timeline"
+                    id="tab-btn-timeline" class="day-tab-btn is-active" data-tab-target="timeline">
                 <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                <span>Timeline</span>
-            </button>
-            <button role="tab" aria-selected="false" aria-controls="tab-panel-tasks"
-                    id="tab-btn-tasks" class="day-tab-btn" data-tab-target="tasks" tabindex="-1">
+                <span th:text="#{ui.01619}">Timeline</span>
+            </a>
+            <a href="#tab-panel-tasks" aria-controls="tab-panel-tasks"
+                    id="tab-btn-tasks" class="day-tab-btn" data-tab-target="tasks">
                 <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                 </svg>
-                <span>Tasks</span>
+                <span th:text="#{ui.00497}">Tasks</span>
                 <span class="day-tab-badge" th:text="${tasks != null ? tasks.size() : 0}">0</span>
-            </button>
-            <button role="tab" aria-selected="false" aria-controls="tab-panel-workouts"
-                    id="tab-btn-workouts" class="day-tab-btn" data-tab-target="workouts" tabindex="-1">
+            </a>
+            <a href="#tab-panel-workouts" aria-controls="tab-panel-workouts"
+                    id="tab-btn-workouts" class="day-tab-btn" data-tab-target="workouts">
                 <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                 </svg>
-                <span>Workouts</span>
+                <span th:text="#{ui.00235}">Workouts</span>
                 <span class="day-tab-badge" th:text="${(workoutSessions != null ? workoutSessions.size() : 0) + (occurrences != null ? occurrences.size() : 0)}">0</span>
-            </button>
-            <button role="tab" aria-selected="false" aria-controls="tab-panel-overview"
-                    id="tab-btn-overview" class="day-tab-btn" data-tab-target="overview" tabindex="-1">
+            </a>
+            <a href="#tab-panel-overview" aria-controls="tab-panel-overview"
+                    id="tab-btn-overview" class="day-tab-btn" data-tab-target="overview">
                 <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
-                <span>Overview</span>
-            </button>
+                <span th:text="#{ui.01620}">Overview</span>
+            </a>
         </nav>
 
         <!-- ===== TIMELINE TAB PANEL ===== -->
-        <div id="tab-panel-timeline" role="tabpanel" aria-labelledby="tab-btn-timeline" class="day-tab-panel">
+        <div id="tab-panel-timeline" aria-labelledby="tab-btn-timeline" class="day-tab-panel">
             <div class="rounded-b-xl rounded-tr-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
                 <div class="flex items-start justify-between gap-3 border-b border-slate-200 p-4 dark:border-slate-800">
                     <div>
-                        <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Your Timeline for Today</h2>
-                        <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-300">Your tasks and workouts visualised across the day. Tasks with a set time appear in their time slots.</p>
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01621}">Your Timeline for Today</h2>
+                        <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01622}">Your tasks and workouts visualised across the day. Tasks with a set time appear in their time slots.</p>
                         <p id="timeline-save-status" class="mt-2 hidden text-xs font-semibold text-slate-500 dark:text-slate-400" aria-live="polite"></p>
                     </div>
-                    <a th:href="@{'/calendar/focus/' + ${date}}"
+                    <a data-enter-calendar-focus th:href="@{'/calendar/focus/' + ${date}}"
                        class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-900">
                         <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
                         </svg>
-                        <span>Focus mode</span>
+                        <span th:text="#{ui.01623}">Focus mode</span>
                     </a>
                 </div>
                 <div id="day-timeline"
                      class="day-timeline p-4 select-none"
                      aria-label="Daily timeline"
-                     th:attr="data-is-today=${isToday}, data-date=${date}">
+                     th:attr="data-is-today=${isToday}, data-date=${date},aria-label=#{ui.01624}">
                     <!-- Populated by day-enhancements.js buildTimeline() -->
-                    <noscript>
-                        <p class="py-4 text-sm text-slate-500 dark:text-slate-400">Enable JavaScript to see the timeline view.</p>
-                    </noscript>
+                    <p class="py-4 text-sm text-slate-500 dark:text-slate-400" th:text="#{ui.day.timelineFallback}">Your planned items are listed in Tasks and Workouts below.</p>
                 </div>
             </div>
         </div>
 
         <!-- ===== TASKS TAB PANEL ===== -->
-        <div id="tab-panel-tasks" role="tabpanel" aria-labelledby="tab-btn-tasks" class="day-tab-panel hidden">
+        <div id="tab-panel-tasks" aria-labelledby="tab-btn-tasks" class="day-tab-panel">
             <section class="rounded-b-xl rounded-tr-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" data-testid="tasks-panel">
                 <header class="flex flex-col gap-3 border-b border-slate-200 p-4 dark:border-slate-800 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Your Tasks for Today</h2>
-                        <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-300">Track and complete your personalized actions for the day.</p>
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01626}">Your Tasks for Today</h2>
+                        <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01627}">Track and complete your personalized actions for the day.</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button"
+                        <a href="#add-task-modal"
                                 id="open-add-task"
                                 data-testid="open-add-task"
                             class="day-action-btn day-action-btn--primary">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                             </svg>
-                            Add Task
-                        </button>
+                            <th:block th:text="#{ui.01628}">Add Task</th:block>
+                        </a>
                     </div>
                 </header>
 
                 <!-- Task filter/search bar -->
-                <div class="border-b border-slate-100 px-4 py-2.5 dark:border-slate-800/60">
+                <div data-task-filter-controls class="border-b border-slate-100 px-4 py-2.5 dark:border-slate-800/60">
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="relative min-w-[160px] flex-1">
                             <svg class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
                                  fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
-                            <label class="sr-only" for="task-filter-input">Filter tasks by name</label>
+                            <label class="sr-only" for="task-filter-input" th:text="#{ui.01629}">Filter tasks by name</label>
                             <input id="task-filter-input"
                                    type="text"
                                    placeholder="Filter tasks..."
                                    aria-label="Filter tasks by name"
-                                   class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500"/>
+                                   class="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500" th:placeholder="#{ui.01630}" th:attr="aria-label=#{ui.01629}"/>
                         </div>
-                        <div class="flex items-center gap-1" role="group" aria-label="Filter tasks by status">
-                            <button type="button" class="task-filter-chip is-active" data-filter="all" aria-pressed="true">All</button>
-                            <button type="button" class="task-filter-chip" data-filter="todo" aria-pressed="false">To do</button>
-                            <button type="button" class="task-filter-chip" data-filter="done" aria-pressed="false">Done</button>
-                            <button type="button" class="task-filter-chip" data-filter="late" aria-pressed="false">Late</button>
+                        <div class="flex items-center gap-1" role="group" aria-label="Filter tasks by status" th:attr="aria-label=#{ui.01631}">
+                            <button type="button" class="task-filter-chip is-active" data-filter="all" aria-pressed="true" th:text="#{ui.00485}">All</button>
+                            <button type="button" class="task-filter-chip" data-filter="todo" aria-pressed="false" th:text="#{ui.01632}">To do</button>
+                            <button type="button" class="task-filter-chip" data-filter="done" aria-pressed="false" th:text="#{ui.01613}">Done</button>
+                            <button type="button" class="task-filter-chip" data-filter="late" aria-pressed="false" th:text="#{ui.01633}">Late</button>
                         </div>
                     </div>
                 </div>
@@ -426,16 +424,16 @@
                         <svg class="mx-auto h-10 w-10 text-slate-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                         </svg>
-                        <p class="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">No tasks for this day</p>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Add a task to get started.</p>
-                        <button type="button"
+                        <p class="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300" th:text="#{ui.01634}">No tasks for this day</p>
+                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" th:text="#{ui.01635}">Add a task to get started.</p>
+                        <a href="#add-task-modal"
                                 data-open-add-task-alias
                             class="day-action-btn day-action-btn--primary mt-4">
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                             </svg>
-                            Add your first task
-                        </button>
+                            <th:block th:text="#{ui.01636}">Add your first task</th:block>
+                        </a>
                     </div>
 
         <div id="tasks-list-root" data-testid="tasks-list-root" class="mx-auto w-full max-w-3xl space-y-2.5">
@@ -443,10 +441,13 @@
                  class="day-task-row rounded-2xl border border-slate-200/90 bg-white/90 p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-950/80"
                  data-fade-in
                  data-task-item
-                 th:attr="data-task-id=${task.id}, data-task-title=${task.title}, data-task-time=${task.time != null ? #temporals.format(task.time, 'HH:mm') : ''}, data-task-exercise=${task.exercise}, data-task-status=${task.completed ? 'done' : (task.late ? 'late' : 'todo')}, data-task-completed=${task.completed ? 'true' : 'false'}"
+                 th:attr="data-task-id=${task.id}, data-task-title=${task.title}, data-task-time=${task.time != null ? #temporals.format(task.time, 'HH:mm') : ''}, data-task-exercise=${task.exercise}, data-task-status=${task.completed ? 'done' : (task.late ? 'late' : 'todo')}, data-task-completed=${task.completed ? 'true' : 'false'},data-task-requires-log=${task.requiresLog},data-task-has-log=${task.exerciseLog != null}"
                  th:classappend="(${task.exercise} ? ' border-l-4 border-l-purple-400 dark:border-l-purple-500' : '') + (${task.completed} ? ' bg-green-50 dark:bg-green-950/20' : '') + (${task.inGrace} ? ' ring-2 ring-orange-400/60' : '') + (${task.late} ? ' bg-red-50 dark:bg-red-950/20' : '')">
                 <div class="flex items-start justify-between gap-4" data-testid="task-list-item" th:attr="data-task-id=${task.id}">
-                    <button type="button"
+                    <form th:action="@{'/calendar/day/' + ${date} + '/toggle-complete'}" method="post" class="day-native-completion-form">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <input type="hidden" name="taskId" th:value="${task.id}"/>
+                    <button type="submit"
                             class="quick-complete-btn mt-0.5"
                             data-quick-complete
                             th:attr="data-task-id=${task.id}, data-task-date=${date}, aria-label=${'Mark task ' + task.title + (task.completed ? ' incomplete' : ' complete')}, aria-pressed=${task.completed ? 'true' : 'false'}, title=${task.completed ? 'Mark incomplete' : 'Mark complete'}"
@@ -455,6 +456,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                         </svg>
                     </button>
+                    </form>
                     <div class="min-w-0 flex-1">
                         <a class="block cursor-pointer text-base font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 transition hover:decoration-slate-500 dark:text-slate-100 dark:decoration-slate-700 dark:hover:decoration-slate-400"
                            data-open-task-drawer
@@ -489,15 +491,15 @@
                      th:with="warnings=${taskWarningsByTaskId != null ? taskWarningsByTaskId.get(task.id) : null}">
                     <div class="space-y-6">
                         <div class="rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/50">
-                            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Task</p>
+                            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{ui.01637}">Task</p>
                             <h2 data-testid="task-drawer-title" class="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100" th:text="${task.title}"></h2>
                             <div class="mt-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50" data-task-time-wrap>
                                 <div class="flex items-center justify-between gap-2">
-                                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Time</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{ui.00055}">Time</p>
                                     <button type="button"
                                             class="day-action-btn day-action-btn--ghost"
                                             data-task-adjust-toggle
-                                            th:attr="data-task-id=${task.id}">Adjust</button>
+                                            th:attr="data-task-id=${task.id}" th:text="#{ui.01638}">Adjust</button>
                                 </div>
                                 <div class="mt-1 flex items-center gap-2" data-task-time-display>
                                     <p data-testid="task-drawer-time" class="text-sm font-semibold text-slate-700 dark:text-slate-200"
@@ -508,41 +510,41 @@
                                            name="time"
                                            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                                            th:value="${task.time != null ? #temporals.format(task.time, 'HH:mm') : ''}"/>
-                                    <button type="submit" class="day-action-btn day-action-btn--primary">Save</button>
-                                    <button type="button" class="day-action-btn day-action-btn--secondary" data-task-adjust-cancel>Cancel</button>
+                                    <button type="submit" class="day-action-btn day-action-btn--primary" th:text="#{ui.00109}">Save</button>
+                                    <button type="button" class="day-action-btn day-action-btn--secondary" data-task-adjust-cancel th:text="#{ui.00125}">Cancel</button>
                                 </form>
                             </div>
                         </div>
 
                         <div class="rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/50">
-                            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Notes</p>
+                            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.00175}">Notes</p>
                             <p data-testid="task-drawer-notes" class="mt-1 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200"
                                th:text="${task.notes != null && !#strings.isEmpty(task.notes) ? task.notes : &#39;&#8212;&#39;}"></p>
                         </div>
 
                         <div class="rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/50">
-                            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Warnings</p>
+                            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01639}">Warnings</p>
                             <ul data-testid="task-drawer-warnings" class="mt-2 space-y-2">
-                                <li th:if="${warnings == null || warnings.isEmpty()}" class="text-sm text-slate-600 dark:text-slate-300">None</li>
+                                <li th:if="${warnings == null || warnings.isEmpty()}" class="text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01640}">None</li>
                                 <li th:each="w : ${warnings}" class="rounded-xl border border-slate-200 bg-white/70 p-3 text-sm text-slate-700 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-200">
                                     <span th:if="${w.triggerType != null && w.triggerType.name() == 'TIME'}">
-                                        Time warning at <span class="font-semibold" th:text="${w.triggerTime != null ? #temporals.format(w.triggerTime, &#39;HH:mm&#39;) : &#39;&#8212;&#39;}"></span>
+                                        <th:block th:text="#{ui.01641}">Time warning at</th:block> <span class="font-semibold" th:text="${w.triggerTime != null ? #temporals.format(w.triggerTime, &#39;HH:mm&#39;) : &#39;&#8212;&#39;}"></span>
                                     </span>
                                     <span th:if="${w.triggerType != null && w.triggerType.name() == 'ON_TASK_COMPLETE'}">
-                                        After completing <span class="font-semibold" th:text="${w.triggerTask != null ? w.triggerTask.title : 'another task'}"></span>
+                                        <th:block th:text="#{ui.01642}">After completing</th:block> <span class="font-semibold" th:text="${w.triggerTask != null ? w.triggerTask.title : 'another task'}"></span>
                                     </span>
-                                    <span th:if="${w.triggeredAt != null}" class="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-green-950/40 dark:text-green-200">Triggered</span>
+                                    <span th:if="${w.triggeredAt != null}" class="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-green-950/40 dark:text-green-200" th:text="#{ui.01643}">Triggered</span>
                                 </li>
                             </ul>
                         </div>
 
                         <div class="rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900/50">
-                            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Log status</p>
+                            <p class="text-sm font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01644}">Log status</p>
                             <p data-testid="task-drawer-log-status" class="mt-1 text-sm text-slate-700 dark:text-slate-200"
                                th:text="${task.requiresLog ? (task.exerciseLog == null ? 'Log needed' : 'Log completed') : 'No log required'}"></p>
                             <a th:if="${task.requiresLog && task.exerciseLog == null}"
                                th:href="@{'/exercise-log/add-calendar?taskId=' + ${task.id}}"
-                               class="mt-2 inline-block rounded-xl bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500">Complete exercise log</a>
+                               class="mt-2 inline-block rounded-xl bg-purple-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500" th:text="#{ui.01645}">Complete exercise log</a>
                         </div>
 
                         <div class="flex flex-wrap gap-2">
@@ -557,11 +559,11 @@
                                         th:text="${task.completed ? 'Mark incomplete' : 'Mark complete'}"></button>
                                 <span class="day-action-chip"
                                       data-task-drawer-completed-chip
-                                      th:classappend="${task.completed} ? '' : ' hidden'">Completed</span>
+                                      th:classappend="${task.completed} ? '' : ' hidden'" th:text="#{ui.01646}">Completed</span>
                             </form>
 
                             <a th:href="@{'/calendar/task/' + ${task.id}}"
-                               class="day-action-btn day-action-btn--secondary">Full details</a>
+                               class="day-action-btn day-action-btn--secondary" th:text="#{ui.01647}">Full details</a>
                         </div>
 
                                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400" data-task-drawer-completion-message
@@ -571,7 +573,7 @@
                             <input type="hidden" th:if="${_csrf != null}"
                                    th:name="${_csrf.parameterName}"
                                    th:value="${_csrf.token}"/>
-                            <button class="day-action-btn day-action-btn--danger">Delete task</button>
+                            <button class="day-action-btn day-action-btn--danger" th:text="#{ui.01648}">Delete task</button>
                         </form>
                     </div>
                 </div>
@@ -581,12 +583,12 @@
         </div>
 
         <!-- ===== WORKOUTS TAB PANEL ===== -->
-        <div id="tab-panel-workouts" role="tabpanel" aria-labelledby="tab-btn-workouts" class="day-tab-panel hidden">
+        <div id="tab-panel-workouts" aria-labelledby="tab-btn-workouts" class="day-tab-panel">
             <section class="rounded-b-xl rounded-tr-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" data-testid="workouts-panel">
                 <header class="flex flex-col gap-2 border-b border-slate-200 p-4 dark:border-slate-800 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                        <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">Your Workouts for Today</h2>
-                        <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-300">Sessions and scheduled workout occurrences in one focused list.</p>
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01649}">Your Workouts for Today</h2>
+                        <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01650}">Sessions and scheduled workout occurrences in one focused list.</p>
                     </div>
                 </header>
 
@@ -596,7 +598,7 @@
                         <svg class="mx-auto h-10 w-10 text-slate-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                         </svg>
-                        <p class="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300">No workouts scheduled for this day</p>
+                        <p class="mt-3 text-sm font-medium text-slate-700 dark:text-slate-300" th:text="#{ui.01651}">No workouts scheduled for this day</p>
                     </div>
 
                     <div id="workouts-list-root" class="mx-auto w-full max-w-3xl space-y-2.5" data-testid="workouts-list-root">
@@ -605,7 +607,7 @@
                                  data-workout-card
                                  data-fade-in
                                  th:attr="data-workout-id=${ws.id},data-workout-name=${ws.nameSnapshot != null ? ws.nameSnapshot : (ws.workout != null ? ws.workout.name : 'Workout')},data-workout-completed=${ws.completed ? 'true' : 'false'},data-workout-time=${timelineWorkoutSlots != null ? timelineWorkoutSlots['workout:' + ws.id] : ''},data-workout-kind='session',data-workout-url=${'/workout-session/launch/session/' + ws.id}">
-                            <button type="button"
+                            <a th:href="@{'/workout-session/launch/session/' + ${ws.id}}"
                                     class="flex w-full items-start justify-between gap-3 text-left"
                                     data-open-workout-drawer
                                     th:attr="data-workout-id=${ws.id}">
@@ -618,17 +620,17 @@
                                 <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold"
                                       th:classappend="${ws.completed} ? ' border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/40 dark:bg-emerald-950/30 dark:text-emerald-300' : ' border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800/40 dark:bg-blue-950/30 dark:text-blue-300'"
                                       th:text="${ws.completed ? 'Completed' : 'Ready'}">Ready</span>
-                            </button>
+                            </a>
 
                             <div class="hidden"
-                                 th:attr="id=${'workout-drawer-content-' + ws.id},data-workout-id=${ws.id},data-workout-completed=${ws.completed ? 'true' : 'false'},data-workout-url=${'/workout-session/launch/session/' + ws.id}">
+                                 th:attr="id=${'workout-drawer-content-session-' + ws.id},data-workout-id=${ws.id},data-workout-completed=${ws.completed ? 'true' : 'false'},data-workout-url=${'/workout-session/launch/session/' + ws.id}">
                                 <div class="space-y-5">
-                                    <p class="text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-300">Workout session</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-300" th:text="#{ui.01652}">Workout session</p>
                                     <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100"
                                         th:text="${ws.nameSnapshot != null ? ws.nameSnapshot : (ws.workout != null ? ws.workout.name : 'Workout session')}">Workout session</h3>
                                     <p class="text-sm text-slate-600 dark:text-slate-300" th:text="${(timelineWorkoutSlots != null && timelineWorkoutSlots['workout:' + ws.id] != null) ? 'Scheduled at ' + timelineWorkoutSlots['workout:' + ws.id] : 'No fixed time. Add structure by dropping it onto a timeline slot.'}"></p>
                                     <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 dark:border-emerald-800/40 dark:bg-emerald-950/30">
-                                        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Momentum</p>
+                                        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300" th:text="#{ui.01653}">Momentum</p>
                                         <p class="mt-1 text-sm font-medium text-emerald-900 dark:text-emerald-100" th:text="${ws.completed ? 'Completed and logged. Review to reinforce progress.' : 'Ready to train. Start now while energy is high.'}"></p>
                                     </div>
                                     <div class="flex flex-wrap gap-2">
@@ -646,28 +648,29 @@
                                  data-workout-card
                                  data-fade-in
                                  th:attr="data-workout-id=${occId},data-workout-name=${occTitle},data-workout-completed=${occ.completed ? 'true' : 'false'},data-workout-time=${timelineWorkoutSlots != null ? timelineWorkoutSlots['occurrence:' + occId] : ''},data-workout-kind='occurrence',data-workout-url=${'/workout-session/launch/occurrence/' + occ.id}">
-                            <button type="button"
+                            <a th:href="@{'/workout-session/launch/occurrence/' + ${occ.id}}"
                                     class="flex w-full items-start justify-between gap-3 text-left"
                                     data-open-workout-drawer
                                     th:attr="data-workout-id=${occId}">
                                 <div>
                                     <p class="text-base font-semibold text-slate-900 dark:text-slate-100" th:text="${occTitle}">Workout occurrence</p>
+                                    <p th:if="${occ.loggingRequested}" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300" th:text="#{ui.scheduleCentre.loggingRequested}">Logging requested</p>
                                     <p class="mt-1 text-xs text-slate-500 dark:text-slate-400"
                                        th:text="${(timelineWorkoutSlots != null && timelineWorkoutSlots['occurrence:' + occId] != null) ? timelineWorkoutSlots['occurrence:' + occId] : 'No fixed time'}">No fixed time</p>
                                 </div>
                                 <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold"
                                       th:classappend="${occ.completed} ? ' border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/40 dark:bg-emerald-950/30 dark:text-emerald-300' : ' border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/40 dark:bg-amber-950/30 dark:text-amber-300'"
                                       th:text="${occ.completed ? 'Logged' : 'Pending'}">Pending</span>
-                            </button>
+                            </a>
 
                             <div class="hidden"
-                                 th:attr="id=${'workout-drawer-content-' + occId},data-workout-id=${occId},data-workout-completed=${occ.completed ? 'true' : 'false'},data-workout-url=${'/workout-session/launch/occurrence/' + occ.id}">
+                                 th:attr="id=${'workout-drawer-content-occurrence-' + occId},data-workout-id=${occId},data-workout-completed=${occ.completed ? 'true' : 'false'},data-workout-url=${'/workout-session/launch/occurrence/' + occ.id}">
                                 <div class="space-y-5">
-                                    <p class="text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-300">Workout occurrence</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-300" th:text="#{ui.01654}">Workout occurrence</p>
                                     <h3 class="text-xl font-semibold text-slate-900 dark:text-slate-100" th:text="${occTitle}">Workout occurrence</h3>
                                     <p class="text-sm text-slate-600 dark:text-slate-300" th:text="${(timelineWorkoutSlots != null && timelineWorkoutSlots['occurrence:' + occId] != null) ? 'Scheduled at ' + timelineWorkoutSlots['occurrence:' + occId] : 'No fixed time. Drop into your timeline to schedule.'}"></p>
                                     <div class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 dark:border-emerald-800/40 dark:bg-emerald-950/30">
-                                        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Push</p>
+                                        <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300" th:text="#{ui.01655}">Push</p>
                                         <p class="mt-1 text-sm font-medium text-emerald-900 dark:text-emerald-100" th:text="${occ.completed ? 'Logged and complete. Great consistency.' : 'Log this workout to close the loop on today.'}"></p>
                                     </div>
                                     <div class="flex flex-wrap gap-2">
@@ -696,25 +699,25 @@
         </div>
 
         <!-- ===== OVERVIEW TAB PANEL ===== -->
-        <div id="tab-panel-overview" role="tabpanel" aria-labelledby="tab-btn-overview" class="day-tab-panel hidden">
+        <div id="tab-panel-overview" aria-labelledby="tab-btn-overview" class="day-tab-panel">
             <div class="rounded-b-xl rounded-tr-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
                 <div class="day-overview-scroll divide-y divide-slate-100 dark:divide-slate-800">
 
                     <section class="p-4" th:with="tasksLeft=${dayCompletionRemainingTasks != null ? dayCompletionRemainingTasks : 0},workoutsLeft=${dayCompletionRemainingWorkouts != null ? dayCompletionRemainingWorkouts : 0},remaining=${tasksLeft + workoutsLeft}">
                         <div class="grid gap-3 md:grid-cols-3">
                             <article class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
-                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Progress</p>
+                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{ui.01656}">Progress</p>
                                 <p id="overview-progress-copy" class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100" th:text="${dayCompletionSummary != null ? dayCompletionSummary : '0/0 completed (0%)'}">0/0 completed (0%)</p>
                             </article>
                             <article class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
-                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Remaining actions</p>
+                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{ui.01657}">Remaining actions</p>
                                 <p id="overview-remaining-total" class="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100" th:text="${remaining} + ' left'">0 left</p>
                                 <p id="overview-remaining-breakdown" class="mt-1 text-xs text-slate-600 dark:text-slate-300" th:text="${tasksLeft + ' tasks | ' + workoutsLeft + ' workouts'}">0 tasks | 0 workouts</p>
                             </article>
                             <article class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/50">
-                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Next priority</p>
+                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{ui.01658}">Next priority</p>
                                 <p id="overview-next-priority" class="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100"
-                                   th:text="${tasksLeft > 0 ? 'Clear your next task block.' : (workoutsLeft > 0 ? 'Complete your next workout block.' : 'Everything planned is complete.')}">Clear your next task block.</p>
+                                   th:text="${dayCompletionTotalCount == null or dayCompletionTotalCount == 0} ? #{ui.day.empty} : (${tasksLeft > 0} ? 'Clear your next task block.' : (${workoutsLeft > 0} ? 'Complete your next workout block.' : #{ui.day.complete}))">Clear your next task block.</p>
                             </article>
                         </div>
                         <div id="day-insights-output" class="mt-3"></div>
@@ -722,18 +725,18 @@
 
                     <section data-testid="day-overview"
                          class="day-overview-section p-4"
-                         th:with="isComplete=${dayCompletionStatus == T(uk.ac.cf._5.group14.One_To_One.CalendarData.DailyCompletionStatus).GREEN}">
+                         th:with="isComplete=${dayCompletionStatus != null and dayCompletionStatus.name() == 'GREEN'}">
                         <!-- Premium gate: show lock if not premium -->
                         <div th:if="${!isPremium}"
                              class="flex flex-col items-center gap-3 rounded-xl border border-amber-200 bg-amber-50/60 p-6 text-center dark:border-amber-900/40 dark:bg-amber-950/15"
                              data-testid="overview-premium-gate">
                             <span class="text-3xl font-semibold" aria-hidden="true">!</span>
                             <div>
-                                <p class="text-sm font-semibold text-amber-900 dark:text-amber-100">Overview is a Premium feature</p>
-                                <p class="mt-1 text-xs text-amber-900/70 dark:text-amber-100/70">Upgrade to unlock AI reflection, performance insights, and streak tracking.</p>
+                                <p class="text-sm font-semibold text-amber-900 dark:text-amber-100" th:text="#{ui.01659}">Overview is a Premium feature</p>
+                                <p class="mt-1 text-xs text-amber-900/70 dark:text-amber-100/70" th:text="#{ui.01660}">Upgrade to unlock AI reflection, performance insights, and streak tracking.</p>
                             </div>
                             <a href="/subscription"
-                                         class="day-action-btn day-action-btn--primary">
+                                         class="day-action-btn day-action-btn--primary" th:text="#{ui.01661}">
                                 Upgrade to Premium
                             </a>
                         </div>
@@ -742,7 +745,7 @@
                              class="rounded-xl border border-amber-200 bg-amber-50/50 p-4 ring-2 ring-amber-400/70 dark:border-amber-900/40 dark:bg-amber-950/15 dark:ring-amber-300/50">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div>
-                                <h2 class="text-sm font-semibold text-amber-900 dark:text-amber-100">Day overview</h2>
+                                <h2 class="text-sm font-semibold text-amber-900 dark:text-amber-100" th:text="#{ui.01662}">Day overview</h2>
                                 <p class="mt-0.5 text-sm text-amber-900/80 dark:text-amber-100/80"
                                    th:text="${isComplete} ? 'Unlocked - reflect and ask your coach about the day.' : 'Locked - complete all tasks &amp; workouts to unlock.'"></p>
                             </div>
@@ -775,18 +778,18 @@
                                           th:disabled="${!isComplete}"
                                           th:attr="required=${isComplete}"
                                           placeholder="Write a quick overview of the day..."
-                                          class="mt-1 w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:border-amber-900/40 dark:bg-slate-950 dark:text-slate-100 dark:disabled:bg-slate-900 dark:disabled:text-slate-500"></textarea>
+                                          class="mt-1 w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 dark:border-amber-900/40 dark:bg-slate-950 dark:text-slate-100 dark:disabled:bg-slate-900 dark:disabled:text-slate-500" th:placeholder="#{ui.01663}"></textarea>
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2">
                                 <button th:if="${isComplete}"
-                                        class="day-action-btn day-action-btn--primary">
+                                        class="day-action-btn day-action-btn--primary" th:text="#{ui.01664}">
                                     Generate coach reflection
                                 </button>
 
                                 <a th:if="${isComplete}"
-                                   th:href="@{/chat}"
-                                   class="day-action-btn day-action-btn--secondary">
+                                   th:href="@{/faq(ask=true)}"
+                                   class="day-action-btn day-action-btn--secondary" th:text="#{ui.01393}">
                                     Open Coach
                                 </a>
                             </div>
@@ -795,11 +798,11 @@
                         <div class="mt-4 space-y-3"
                              th:if="${isComplete && reflectionPerformanceSummary != null && !#strings.isEmpty(reflectionPerformanceSummary)}">
                             <div>
-                                <p class="text-sm font-semibold text-amber-900 dark:text-amber-100">Performance summary</p>
+                                <p class="text-sm font-semibold text-amber-900 dark:text-amber-100" th:text="#{ui.01665}">Performance summary</p>
                                 <p class="mt-1 text-sm text-amber-900/90 dark:text-amber-100/90" th:text="${reflectionPerformanceSummary}"></p>
                             </div>
                             <div th:if="${reflectionImprovementSuggestions != null && !#strings.isEmpty(reflectionImprovementSuggestions)}">
-                                <p class="text-sm font-semibold text-amber-900 dark:text-amber-100">Improvement suggestions</p>
+                                <p class="text-sm font-semibold text-amber-900 dark:text-amber-100" th:text="#{ui.01666}">Improvement suggestions</p>
                                 <p class="mt-1 whitespace-pre-line text-sm text-amber-900/90 dark:text-amber-100/90" th:text="${reflectionImprovementSuggestions}"></p>
                             </div>
                         </div>
@@ -809,13 +812,13 @@
                     <section class="day-health-section p-5"
                  data-testid="day-health">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="text-lg font-semibold text-emerald-900 dark:text-emerald-100">Your Day Health</h2>
-                <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700/80 dark:text-emerald-200/80">Personalized Insights</p>
+                <h2 class="text-lg font-semibold text-emerald-900 dark:text-emerald-100" th:text="#{ui.01667}">Your Day Health</h2>
+                <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700/80 dark:text-emerald-200/80" th:text="#{ui.01668}">Personalized Insights</p>
             </div>
 
             <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                  th:if="${dayHealthPrimary == null || #strings.isEmpty(dayHealthPrimary)}">
-                <p class="text-sm text-emerald-900/90 dark:text-emerald-100/90">
+                <p class="text-sm text-emerald-900/90 dark:text-emerald-100/90" th:text="#{ui.01669}">
                     Generate a one-time health check for this day.
                 </p>
                 <form th:action="@{'/calendar/day/' + ${date} + '/day-health/generate'}" method="post">
@@ -823,7 +826,7 @@
                            th:name="${_csrf.parameterName}"
                            th:value="${_csrf.token}"/>
                         <button class="day-action-btn day-action-btn--primary"
-                            data-testid="day-health-generate">
+                            data-testid="day-health-generate" th:text="#{ui.01670}">
                         Generate
                     </button>
                 </form>
@@ -841,7 +844,7 @@
 
                 <div th:if="${dayHealthSuggestions != null && dayHealthSuggestions.size() == 2}"
                      class="mt-3 rounded-xl bg-emerald-50/50 border border-emerald-100 p-4 dark:bg-emerald-950/20 dark:border-emerald-800/30">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 mb-2">Suggestions</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 mb-2" th:text="#{ui.01671}">Suggestions</p>
                     <ul class="space-y-2" data-testid="day-health-suggestions">
                         <li th:each="s : ${dayHealthSuggestions}" 
                             class="flex items-start gap-2 text-sm text-emerald-900/90 dark:text-emerald-100/90">
@@ -861,7 +864,7 @@
                             <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
                         </svg>
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300 mb-1">Watch Out</p>
+                            <p class="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300 mb-1" th:text="#{ui.01672}">Watch Out</p>
                             <p class="text-sm text-amber-900/90 dark:text-amber-100/90" th:text="${dayHealthWatchOut}"></p>
                         </div>
                     </div>
@@ -875,16 +878,16 @@
 
     </div><!-- /day-tabs-container -->
 
-    <div id="add-task-modal" class="fixed inset-0 z-[60] hidden overflow-y-auto" aria-hidden="true" data-testid="add-task-modal">
+    <div id="add-task-modal" class="fixed inset-0 z-[60] overflow-y-auto" data-testid="add-task-modal">
         <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm" data-modal-backdrop></div>
         <div class="relative flex min-h-full items-end justify-center p-4 sm:items-center">
-            <div class="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-950" role="dialog" aria-modal="true" aria-labelledby="addTaskTitle">
+            <div class="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-950" data-add-task-dialog aria-labelledby="addTaskTitle">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <h2 id="addTaskTitle" class="text-lg font-semibold text-slate-900 dark:text-slate-100">Add task</h2>
-                        <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Create a task for <span th:text="${date}"></span>.</p>
+                        <h2 id="addTaskTitle" class="text-lg font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01673}">Add task</h2>
+                        <p class="mt-1 text-sm text-slate-600 dark:text-slate-300"><th:block th:text="#{ui.01674}">Create a task for</th:block> <span th:text="${date}"></span>.</p>
                     </div>
-                    <button type="button" id="close-add-task" class="rounded-lg bg-slate-100 px-3 py-1 text-sm font-medium text-slate-900 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">Close</button>
+                    <button type="button" id="close-add-task" class="rounded-lg bg-slate-100 px-3 py-1 text-sm font-medium text-slate-900 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700" th:text="#{ui.00857}">Close</button>
                 </div>
 
                 <form th:action="@{'/calendar/day/' + ${date} + '/add-task-ai'}" method="post" class="mt-5 space-y-3">
@@ -892,16 +895,16 @@
                            th:name="${_csrf.parameterName}"
                            th:value="${_csrf.token}"/>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-200">AI task</label>
-                        <input type="text"
+                        <label for="add-task-prompt" class="block text-sm font-medium text-slate-700 dark:text-slate-200" th:text="#{ui.01675}">AI task</label>
+                        <input id="add-task-prompt" type="text"
                                name="prompt"
                                required
                                data-testid="ai-task-input"
                                placeholder='I need to make my bed today'
-                               class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
-                        <p class="mt-1 text-xs text-slate-600 dark:text-slate-300">Describe what you want to do and we'll generate a task.</p>
+                               class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" th:placeholder="#{ui.01676}">
+                        <p class="mt-1 text-xs text-slate-600 dark:text-slate-300" th:text="#{ui.01677}">Describe what you want to do and we'll generate a task.</p>
                     </div>
-                    <button class="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">
+                    <button class="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white" th:text="#{ui.01678}">
                         Generate and add task
                     </button>
                 </form>
@@ -913,72 +916,72 @@
                            th:name="${_csrf.parameterName}"
                            th:value="${_csrf.token}"/>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-200">Task title</label>
-                        <input type="text" name="title" required
+                        <label for="add-task-title" class="block text-sm font-medium text-slate-700 dark:text-slate-200" th:text="#{ui.01679}">Task title</label>
+                        <input id="add-task-title" type="text" name="title" required
                                class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
                     </div>
 
                     <div>
-                        <p class="text-sm font-medium text-slate-700 dark:text-slate-200">Templates</p>
+                        <p data-task-template-heading class="text-sm font-medium text-slate-700 dark:text-slate-200" th:text="#{ui.00826}">Templates</p>
                         <div class="mt-2 space-y-3">
                             <div>
-                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Recents</p>
-                                <div th:if="${#lists.isEmpty(taskTemplateRecents)}" class="mt-1 text-sm text-slate-600 dark:text-slate-300">No recent templates yet.</div>
+                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{ui.01680}">Recents</p>
+                                <div th:if="${#lists.isEmpty(taskTemplateRecents)}" class="mt-1 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01681}">No recent templates yet.</div>
                                 <div th:each="tpl : ${taskTemplateRecents}" class="mt-2">
                                     <button type="button"
                                             class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-900 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-900"
                                             data-template
                                             th:attr="data-title=${tpl.title},data-notes=${tpl.notes},data-exercise=${tpl.exercise}">
                                         <span class="font-semibold" th:text="${tpl.title}"></span>
-                                        <span th:if="${tpl.exercise}" class="ml-2 inline-flex rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-800 dark:bg-purple-950/40 dark:text-purple-200">Exercise</span>
+                                        <span th:if="${tpl.exercise}" class="ml-2 inline-flex rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-800 dark:bg-purple-950/40 dark:text-purple-200" th:text="#{ui.01682}">Exercise</span>
                                     </button>
                                 </div>
                             </div>
 
                             <div>
-                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Favourites</p>
-                                <div th:if="${#lists.isEmpty(taskTemplateFavourites)}" class="mt-1 text-sm text-slate-600 dark:text-slate-300">No favourites yet.</div>
+                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{ui.01683}">Favourites</p>
+                                <div th:if="${#lists.isEmpty(taskTemplateFavourites)}" class="mt-1 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01684}">No favourites yet.</div>
                                 <div th:each="tpl : ${taskTemplateFavourites}" class="mt-2">
                                     <button type="button"
                                             class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-900 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-900"
                                             data-template
                                             th:attr="data-title=${tpl.title},data-notes=${tpl.notes},data-exercise=${tpl.exercise}">
                                         <span class="font-semibold" th:text="${tpl.title}"></span>
-                                        <span th:if="${tpl.exercise}" class="ml-2 inline-flex rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-800 dark:bg-purple-950/40 dark:text-purple-200">Exercise</span>
+                                        <span th:if="${tpl.exercise}" class="ml-2 inline-flex rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-800 dark:bg-purple-950/40 dark:text-purple-200" th:text="#{ui.01682}">Exercise</span>
                                     </button>
                                 </div>
                             </div>
 
                             <div>
-                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">All</p>
-                                <div th:if="${#lists.isEmpty(taskTemplateAll)}" class="mt-1 text-sm text-slate-600 dark:text-slate-300">No templates yet.</div>
+                                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{ui.00485}">All</p>
+                                <div th:if="${#lists.isEmpty(taskTemplateAll)}" class="mt-1 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01685}">No templates yet.</div>
                                 <div th:each="tpl : ${taskTemplateAll}" class="mt-2">
                                     <button type="button"
                                             class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-900 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-900"
                                             data-template
                                             th:attr="data-title=${tpl.title},data-notes=${tpl.notes},data-exercise=${tpl.exercise}">
                                         <span class="font-semibold" th:text="${tpl.title}"></span>
-                                        <span th:if="${tpl.exercise}" class="ml-2 inline-flex rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-800 dark:bg-purple-950/40 dark:text-purple-200">Exercise</span>
+                                        <span th:if="${tpl.exercise}" class="ml-2 inline-flex rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-800 dark:bg-purple-950/40 dark:text-purple-200" th:text="#{ui.01682}">Exercise</span>
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-200">Time</label>
-                        <input type="time" name="time"
+                        <label for="add-task-time" class="block text-sm font-medium text-slate-700 dark:text-slate-200" th:text="#{ui.00055}">Time</label>
+                        <input id="add-task-time" type="time" name="time"
                                class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-200">Notes</label>
-                        <textarea name="notes" rows="4"
+                        <label for="add-task-notes" class="block text-sm font-medium text-slate-700 dark:text-slate-200" th:text="#{ui.00175}">Notes</label>
+                        <textarea id="add-task-notes" name="notes" rows="4"
                                   class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"></textarea>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-200" for="add-task-activity-type">Activity Type</label>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-200" for="add-task-activity-type" th:text="#{ui.01686}">Activity Type</label>
                         <select id="add-task-activity-type" name="activityType"
                                 class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
-                            <option value="">None (non-exercise)</option>
+                            <option value="" th:text="#{ui.01687}">None (non-exercise)</option>
                             <option th:each="at : ${activityTypes}"
                                     th:value="${at.name()}"
                                     th:text="${at.icon + ' ' + at.label}"></option>
@@ -987,9 +990,9 @@
                     <label class="flex items-center gap-3">
                         <input type="checkbox" name="completed"
                                class="h-4 w-4 rounded border-slate-300 text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-700">
-                        <span class="text-sm text-slate-700 dark:text-slate-200">Mark completed</span>
+                        <span class="text-sm text-slate-700 dark:text-slate-200" th:text="#{ui.01688}">Mark completed</span>
                     </label>
-                    <button class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                    <button class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" th:text="#{ui.01673}">
                         Add task
                     </button>
                 </form>
@@ -1010,20 +1013,20 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 id="ai-optimise-modal-title" class="text-base font-semibold text-slate-900 dark:text-slate-100">Optimise with AI?</h2>
-                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">This is a one-time action for this date. AI will:</p>
+                    <h2 id="ai-optimise-modal-title" class="text-base font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01689}">Optimise with AI?</h2>
+                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01690}">This is a one-time action for this date. AI will:</p>
                     <ul class="mt-2 space-y-1 text-sm text-slate-600 dark:text-slate-300">
                         <li class="flex items-start gap-1.5">
                             <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            Lock your Daily Focus for this date
+                            <th:block th:text="#{ui.01691}">Lock your Daily Focus for this date</th:block>
                         </li>
                         <li class="flex items-start gap-1.5">
                             <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                            Apply a focus theme to align your tasks
+                            <th:block th:text="#{ui.01692}">Apply a focus theme to align your tasks</th:block>
                         </li>
                         <li class="flex items-start gap-1.5">
                             <svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-                            Cannot be undone for this date
+                            <th:block th:text="#{ui.01693}">Cannot be undone for this date</th:block>
                         </li>
                     </ul>
                 </div>
@@ -1033,15 +1036,15 @@
                 <span class="custom-cb-box" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
                 </span>
-                <span class="custom-cb-label day-inherit-color">Don't show this warning again</span>
+                <span class="custom-cb-label day-inherit-color" th:text="#{ui.01694}">Don't show this warning again</span>
             </label>
             <div class="mt-5 flex items-center justify-end gap-3">
                 <button type="button" id="ai-optimise-cancel"
-                        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-900">
+                        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-900" th:text="#{ui.00125}">
                     Cancel
                 </button>
                 <button type="button" id="ai-optimise-confirm"
-                        class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                        class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" th:text="#{ui.01695}">
                     Optimise
                 </button>
             </div>
@@ -1052,36 +1055,37 @@
 
 <div th:fragment="pageScripts">
     <div id="task-drawer" data-testid="task-drawer" class="fixed inset-0 z-50 hidden" aria-hidden="true">
-        <button type="button" data-testid="task-drawer-backdrop" aria-label="Close task details" class="absolute inset-0 bg-slate-950/40"></button>
+        <button type="button" data-testid="task-drawer-backdrop" aria-label="Close task details" class="absolute inset-0 bg-slate-950/40" th:attr="aria-label=#{ui.01696}"></button>
 
         <div class="absolute inset-x-0 bottom-0 flex h-[90dvh] max-h-[90dvh] w-full flex-col rounded-t-2xl border border-slate-200 bg-white/90 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/70 sm:inset-y-0 sm:right-0 sm:left-auto sm:h-full sm:max-h-none sm:w-96 sm:rounded-none sm:rounded-l-2xl">
             <div class="flex items-center justify-between border-b border-slate-200 p-4 dark:border-slate-800">
-                <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Task details</p>
-                <button type="button" data-testid="task-drawer-close" class="rounded-lg bg-slate-100 px-3 py-1 text-sm font-medium text-slate-900 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">Close</button>
+                <p class="text-sm font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01697}">Task details</p>
+                <button type="button" data-testid="task-drawer-close" class="rounded-lg bg-slate-100 px-3 py-1 text-sm font-medium text-slate-900 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700" th:text="#{ui.00857}">Close</button>
             </div>
             <div id="task-drawer-body" data-testid="task-drawer-body" class="flex-1 overflow-y-auto p-4">
-                <p class="text-sm text-slate-600 dark:text-slate-300">Select a task to view details.</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01698}">Select a task to view details.</p>
             </div>
         </div>
     </div>
 
     <div id="workout-drawer" data-testid="workout-drawer" class="fixed inset-0 z-50 hidden" aria-hidden="true">
-        <button type="button" data-testid="workout-drawer-backdrop" aria-label="Close workout details" class="absolute inset-0 bg-slate-950/45"></button>
+        <button type="button" data-testid="workout-drawer-backdrop" aria-label="Close workout details" class="absolute inset-0 bg-slate-950/45" th:attr="aria-label=#{ui.01699}"></button>
 
-        <div class="absolute inset-x-0 bottom-0 flex h-[90dvh] max-h-[90dvh] w-full flex-col rounded-t-2xl border border-slate-200 bg-white/95 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/80 sm:inset-y-0 sm:right-0 sm:left-auto sm:h-full sm:max-h-none sm:w-[28rem] sm:rounded-none sm:rounded-l-2xl">
+        <dialog data-workout-dialog role="dialog" aria-modal="true" aria-labelledby="workout-drawer-heading" tabindex="-1" class="fixed inset-x-0 bottom-0 flex h-[90dvh] max-h-[90dvh] w-full flex-col rounded-t-2xl border border-slate-200 bg-white/95 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/80 sm:inset-y-0 sm:right-0 sm:left-auto sm:h-full sm:max-h-none sm:w-[28rem] sm:rounded-none sm:rounded-l-2xl">
             <div class="flex items-center justify-between border-b border-slate-200 p-4 dark:border-slate-800">
-                <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Workout boost</p>
-                <button type="button" data-testid="workout-drawer-close" class="rounded-lg bg-slate-100 px-3 py-1 text-sm font-medium text-slate-900 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">Close</button>
+                <h2 id="workout-drawer-heading" class="text-sm font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.focus.workoutDetails}">Workout details</h2>
+                <button type="button" data-testid="workout-drawer-close" class="rounded-lg bg-slate-100 px-3 py-1 text-sm font-medium text-slate-900 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700" th:text="#{ui.00857}">Close</button>
             </div>
             <div id="workout-drawer-body" class="flex-1 overflow-y-auto p-4">
-                <p class="text-sm text-slate-600 dark:text-slate-300">Select a workout to view details.</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01701}">Select a workout to view details.</p>
             </div>
-        </div>
+        </dialog>
     </div>
 
-    <script src="/js/calendar/day.js"></script>
-    <script src="/js/calendar/day-navigation.js"></script>
-    <script src="/js/calendar/day-enhancements.js"></script>
+    <script src="/js/calendar/day.js" th:src="@{/js/calendar/day.js(v=${uiCssVersion})}"></script>
+    <script src="/js/calendar/day-navigation.js" th:src="@{/js/calendar/day-navigation.js(v=${uiCssVersion})}"></script>
+    <script src="/js/calendar/completion-history.js" th:src="@{/js/calendar/completion-history.js(v=${uiCssVersion})}"></script>
+    <script src="/js/calendar/day-enhancements.js" th:src="@{/js/calendar/day-enhancements.js(v=${uiCssVersion})}"></script>
 </div>
 
 

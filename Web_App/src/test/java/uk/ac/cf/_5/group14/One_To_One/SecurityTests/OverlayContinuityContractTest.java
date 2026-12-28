@@ -36,7 +36,7 @@ class OverlayContinuityContractTest {
         String platformPanel = read("src/main/resources/static/js/core/platform-panel.js");
 
         assertThat(navbar).contains("register('site-navigation'");
-        assertThat(chat).contains("register(\"charlie\"")
+        assertThat(chat).doesNotContain("register(\"charlie\"")
                 .contains("register(\"charlie-media\"")
                 .contains("group: \"modal\"");
         assertThat(quickActions).contains("register(\"quick-actions\"");
@@ -93,11 +93,21 @@ class OverlayContinuityContractTest {
     @Test
     void closedGlobalPanelsAreInertBeforeJavascriptInitialises() throws IOException {
         String chat = read("src/main/resources/templates/universal-fragments/chat/chat-widget.html");
+        String chatScript = read("src/main/resources/static/js/chat/chat.js");
+        String chatStyles = read("src/main/resources/static/css/components/chat/chat-widget.css");
         String quickActions = read("src/main/resources/templates/universal-fragments/layout/quick-actions.html");
         String platformPanel = read("src/main/resources/templates/universal-fragments/layout/platform-panel.html");
 
-        assertThat(chat).contains("id=\"chatPanel\" aria-hidden=\"true\" inert")
-                .contains("id=\"chatMediaLightbox\" class=\"chat-media-lightbox\" aria-hidden=\"true\" inert");
+        assertThat(chat).contains("id=\"chatPanel\" class=\"chat-panel-premium\"")
+                .contains("id=\"chatMediaLightbox\" class=\"chat-media-lightbox\" aria-hidden=\"true\" inert")
+                .doesNotContain("chatFab", "charlieWelcome");
+        assertThat(chatScript)
+                .contains("panel.setAttribute(\"inert\", \"\")")
+                .contains("panel.removeAttribute(\"inert\")")
+                .doesNotContain("window.toggleChatPanel");
+        assertThat(chatStyles)
+                .contains(".help-centre", "prefers-reduced-motion: reduce")
+                .doesNotContain("chat-fab");
         assertThat(quickActions).contains("aria-hidden=\"true\"\n           inert");
         assertThat(platformPanel).contains("aria-hidden=\"true\"\n             inert");
     }

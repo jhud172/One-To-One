@@ -1,123 +1,68 @@
-﻿<th:block xmlns:th="http://www.thymeleaf.org"
-          th:replace="~{base :: layout('One To One Store', null, ~{::content}, ~{::pageScripts})}">
+<th:block xmlns:th="http://www.thymeleaf.org"
+          xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+          th:replace="~{base :: layout(#{ui.02052}, null, ~{::content}, ~{::pageScripts})}">
 
-    <div th:fragment="content" class="store-page">
+    <div th:fragment="content"
+         class="store-page merch-workspace-v2">
 
         <!-- STORE HERO -->
-        <section class="store-hero">
+        <section class="store-hero guest-store__hero">
             <div class="store-hero-grid" aria-hidden="true"></div>
-            <div class="relative z-10 max-w-2xl mx-auto">
+            <div class="guest-store__hero-copy relative z-10 max-w-2xl mx-auto">
                 <span class="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full border border-neon-cyan/40 bg-neon-cyan/10 text-neon-cyan text-xs font-semibold">
                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                    Official Store
+                    <th:block th:text="#{ui.02051}">Official Store</th:block>
                 </span>
-                <h1 class="text-4xl sm:text-5xl font-extrabold gradient-text mb-3 leading-tight">One To One Store</h1>
-                <p class="text-slate-400 text-base leading-relaxed">Premium gear, accessories, and equipment hand-picked for serious athletes. Built to perform, designed to impress.</p>
+                <h1 class="text-4xl sm:text-5xl font-extrabold gradient-text mb-3 leading-tight" th:text="#{ui.02052}">One To One Store</h1>
+                <p class="text-slate-400 text-base leading-relaxed" th:text="#{ui.02053}">Premium gear, accessories, and equipment hand-picked for serious athletes. Built to perform, designed to impress.</p>
             </div>
         </section>
 
-        <div class="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div class="guest-store__shell mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+
+            <p th:if="${shopError}" role="alert" class="merch-feedback" th:text="${shopError}"></p>
 
             <!-- Demo mode notice -->
-            <div th:if="${demoMode}" class="demo-banner mb-8 flex items-start gap-3">
-                <svg class="h-5 w-5 text-neon-purple flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div th:if="${demoMode}" class="demo-banner guest-store__demo mb-8 flex items-start gap-3">
+                <svg aria-hidden="true" class="h-5 w-5 text-neon-purple flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <div>
-                    <p class="text-sm font-semibold text-neon-purple">Store Preview Mode</p>
-                    <p class="text-xs text-slate-400 mt-0.5">These are sample products for demonstration. An admin can add real products via the store admin panel.</p>
+                    <p class="text-sm font-semibold text-neon-purple" th:text="#{ui.02054}">Store Preview Mode</p>
+                    <p class="text-xs text-slate-400 mt-0.5" th:text="#{ui.02055}">These are sample products for demonstration. An admin can add real products via the store admin panel.</p>
                 </div>
             </div>
 
-            <!-- FEATURED PROMO STRIP -->
-            <div class="featured-strip mb-10 p-6 flex flex-col sm:flex-row items-center gap-6">
-                <div class="flex-1">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-neon-cyan mb-2">
-                        <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                        New Season Drop
-                    </span>
-                    <h2 class="text-xl font-bold text-slate-900 mb-1">Train Harder. Look Better.</h2>
-                    <p class="text-sm text-slate-400">Explore our latest performance apparel, recovery tools, and premium accessories - all built around your active lifestyle.</p>
-                </div>
-                <div class="flex flex-wrap gap-3 flex-shrink-0">
-                    <div class="store-surface-highlight text-center px-5 py-3 rounded-xl">
-                        <div class="text-2xl font-extrabold text-neon-cyan">100%</div>
-                        <div class="text-xs text-slate-400 mt-0.5">Premium Quality</div>
-                    </div>
-                    <div class="store-surface-highlight-soft text-center px-5 py-3 rounded-xl">
-                        <div class="text-2xl font-extrabold text-neon-purple">Free</div>
-                        <div class="text-xs text-slate-400 mt-0.5">UK Delivery &#163;50+</div>
-                    </div>
-                    <div class="store-surface-highlight-soft text-center px-5 py-3 rounded-xl">
-                        <div class="text-2xl font-extrabold text-neon-green">30</div>
-                        <div class="text-xs text-slate-400 mt-0.5">Day Returns</div>
-                    </div>
-                </div>
-            </div>
+            <p class="merch-feedback" role="alert" th:if="${catalogueFilterError}" th:text="#{ui.merch.catalogueFiltersInvalid}"></p>
+            <p class="merch-feedback" th:if="${demoMode}" th:text="#{ui.merch.demoCatalogue}"></p>
+            <form class="merch-native-filters" method="get" th:action="@{/merch#results-count}">
+                <div><label for="product-search" th:text="#{ui.02062}"></label><input type="search" id="product-search" name="search" maxlength="120" th:value="${searchQuery}"></div>
+                <div><label for="product-category" th:text="#{ui.00623}"></label><select id="product-category" name="category"><option value="" th:text="#{ui.00485}"></option><option th:if="${unknownCategory}" th:value="${selectedCategory}" selected th:text="${selectedCategory}"></option><option th:each="category : ${categories}" th:value="${category}" th:selected="${category == selectedCategory}" th:text="${category}"></option></select></div>
+                <label class="merch-stock-filter"><input type="checkbox" name="inStock" value="true" th:checked="${inStock}"><span th:text="#{ui.02066}"></span></label>
+                <button type="submit" class="btn btn--secondary" th:text="#{ui.00554}"></button><a class="btn btn--secondary" th:href="@{/merch}" th:text="#{ui.00563}"></a>
+            </form>
 
-            <!-- SEARCH + FILTERS -->
-            <div class="flex flex-col sm:flex-row gap-4 mb-8 items-start sm:items-center">
-                <!-- Search -->
-                <div class="relative flex-1 max-w-sm">
-                    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-                    </svg>
-                    <input type="text" id="product-search"
-                           placeholder="Search products..."
-                           class="input-field w-full pl-9" />
-                </div>
-                <!-- Category filters -->
-                <div id="category-filters" class="flex flex-wrap gap-2">
-                    <button class="cat-pill all active" data-cat="all">All</button>
-                    <button class="cat-pill" data-cat="Apparel">
-                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
-                        Apparel
-                    </button>
-                    <button class="cat-pill" data-cat="Accessories">
-                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                        Accessories
-                    </button>
-                    <button class="cat-pill" data-cat="Equipment">
-                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l7.5-7.5 7.5 7.5m-15 6l7.5-7.5 7.5 7.5"/></svg>
-                        Equipment
-                    </button>
-                    <button class="cat-pill" data-cat="in-stock">
-                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        In Stock
-                    </button>
-                </div>
-            </div>
+            <p id="results-count" tabindex="-1" class="guest-store__results-count text-xs text-slate-500 mb-5" aria-live="polite"
+               th:text="#{ui.library.resultsRange(${firstProduct},${lastProduct},${cataloguePage.totalElements})}"></p>
 
-            <!-- Results count -->
-            <p id="results-count" class="text-xs text-slate-500 mb-5">
-                Showing <span id="count-num" th:text="${products != null} ? ${#lists.size(products)} : 0">0</span> products
-            </p>
-
-            <!-- NO RESULTS STATE -->
-            <div id="no-results" class="hidden text-center py-16">
-                <svg class="h-12 w-12 text-slate-600 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <p class="text-slate-400 font-medium">No products match your search.</p>
-                <button id="clear-search" class="mt-3 text-emerald-700 text-sm underline">Clear filters</button>
-            </div>
-
-            <!-- TRULY EMPTY STORE -->
-            <div th:if="${#lists.isEmpty(products) and !demoMode}"
-                 class="store-surface-panel py-20 text-center rounded-2xl">
+            <!-- Filtered catalogue empty state -->
+            <div th:if="${#lists.isEmpty(products)}"
+                 class="store-surface-panel guest-store__empty py-20 text-center rounded-2xl">
                 <svg class="h-16 w-16 text-slate-600 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                <p class="text-slate-300 font-semibold text-lg">Store Coming Soon</p>
-                <p class="text-slate-500 text-sm mt-1">Our gear is on its way. Check back soon!</p>
+                <p class="text-slate-300 font-semibold text-lg" th:text="#{ui.merch.noProducts}">No products match your filters</p>
+                <p class="text-slate-500 text-sm mt-1" th:text="#{ui.merch.noProductsHint}">Try another search, select all types or clear the filters.</p>
             </div>
 
             <!-- PRODUCT GRID -->
             <div th:if="${!#lists.isEmpty(products)}"
                  id="product-grid"
-                 class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                 class="guest-store__product-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 
                 <div th:each="product : ${products}"
-                     class="product-card"
+                     class="product-card guest-store__product"
+
                      th:classappend="${product.stockQuantity == 0} ? ' out-of-stock' : ''"
                      th:attr="data-search=${product.name + ' ' + (product.description != null ? product.description : '') + ' ' + (product.category != null ? product.category : '')},
                               data-cat=${product.category != null ? product.category : ''},
-                              data-in-stock=${product.stockQuantity > 0 ? 'true' : 'false'}">
+                              data-in-stock=${!demoMode and product.stockQuantity > 0 ? 'true' : 'false'}">
 
                     <!-- Image -->
                     <div class="product-img-wrap">
@@ -127,47 +72,59 @@
                              th:classappend="${product.secondaryImageUrl != null} ? ' img-front' : ''"
                              loading="lazy" />
                         <img th:if="${product.secondaryImageUrl != null}"
-                             th:src="${product.secondaryImageUrl}"
-                             th:alt="${product.name + ' back'}"
+                             th:attr="data-secondary-src=${product.secondaryImageUrl}"
+                             alt=""
+                             aria-hidden="true"
                              class="img-back"
                              loading="lazy" />
-                        <div th:if="${product.imageUrl == null}" class="img-placeholder">
-                            <svg class="h-16 w-16 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div th:attr="hidden=${product.imageUrl != null},aria-label=#{ui.merch.imageUnavailable}" role="img" class="img-placeholder">
+                            <svg aria-hidden="true" class="h-16 w-16 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                             </svg>
                         </div>
                         <!-- Category tag overlay -->
                         <span th:if="${product.category != null}" class="cat-tag" th:text="${product.category}">Category</span>
                         <!-- Stock warning -->
-                        <span th:if="${product.stockQuantity == 0}"
-                              class="stock-badge bg-red-900/80 border border-red-500/50 text-red-300">
+                        <span th:if="${!demoMode and product.stockQuantity == 0}"
+                              class="stock-badge bg-red-900/80 border border-red-500/50 text-red-300" th:text="#{ui.02071}">
                             Out of Stock
                         </span>
-                        <span th:if="${product.stockQuantity > 0 and product.stockQuantity <= 5}"
-                              class="stock-badge bg-amber-900/80 border border-amber-500/50 text-amber-300"
-                              th:text="${product.stockQuantity} + ' left'">3 left</span>
+                        <span th:if="${!demoMode and product.stockQuantity > 0 and product.stockQuantity <= 5}"
+                              class="stock-badge bg-amber-900/80 border border-amber-500/50 text-amber-300">
+                            <th:block th:text="#{ui.00133}">Stock</th:block><span aria-hidden="true">:</span>
+                            <span th:text="${product.stockQuantity}">3</span>
+                        </span>
                     </div>
 
                     <!-- Product info -->
                     <div class="flex flex-1 flex-col p-4 gap-2">
-                        <h2 class="text-sm font-bold text-slate-900 leading-snug" th:text="${product.name}">Product Name</h2>
+                        <h2 dir="auto" class="text-sm font-bold text-slate-900 leading-snug" th:text="${product.name}">Product Name</h2>
                         <p th:if="${product.description != null}"
-                           class="text-xs text-slate-400 leading-relaxed line-clamp-2 flex-1"
+                           dir="auto" class="text-xs text-slate-400 leading-relaxed line-clamp-2 flex-1"
                            th:text="${product.description}">Description</p>
 
                         <div class="flex items-center justify-between mt-auto pt-3 border-t border-emerald-100">
                             <span class="text-lg font-extrabold text-neon-cyan"
                                   th:text="'&#163;' + ${#numbers.formatDecimal(product.price, 1, 2)}">&#163;0.00</span>
                             <div>
-                                <a th:if="${product.stockQuantity > 0}"
-                                   th:href="@{/merch/{id}/buy(id=${product.id})}"
+                                <a sec:authorize="isAuthenticated()"
+                                   th:if="${!demoMode and product.stockQuantity > 0}"
+                                   th:href="@{/merch/{id}/buy(id=${product.id},returnTo=${shopReturnUrl})}"
                                    class="inline-flex items-center gap-1.5 btn btn--primary text-xs px-3 py-1.5">
-                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                                    Buy Now
+                                    <svg aria-hidden="true" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                                    <th:block th:text="#{ui.02072}">Buy Now</th:block>
                                 </a>
-                                <button th:if="${product.stockQuantity == 0}"
+                                <a sec:authorize="!isAuthenticated()"
+                                   th:if="${!demoMode and product.stockQuantity > 0}"
+                                   th:href="@{/login}"
+                                   class="inline-flex items-center gap-1.5 btn btn--primary text-xs px-3 py-1.5">
+                                    <svg aria-hidden="true" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5M15 12H3"/></svg>
+                                    <th:block th:text="#{ui.01126}">Sign In</th:block>
+                                </a>
+                                <span th:if="${demoMode}" class="merch-sample-label" th:text="#{ui.merch.sample}"></span>
+                                <button th:if="${!demoMode and product.stockQuantity == 0}"
                                         disabled
-                                        class="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-slate-600 text-slate-500 cursor-not-allowed">
+                                        class="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-slate-600 text-slate-500 cursor-not-allowed" th:text="#{ui.02073}">
                                     Sold Out
                                 </button>
                             </div>
@@ -177,44 +134,19 @@
                 </div>
             </div><!-- end grid -->
 
-            <!-- TRUST / INFO STRIP -->
-            <div class="mt-16 grid gap-4 sm:grid-cols-3">
-                <div class="card-neon card--cyan p-5 flex items-center gap-4">
-                    <div class="store-feature-icon-surface p-2.5 rounded-xl flex-shrink-0">
-                        <svg class="h-6 w-6 text-neon-cyan" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-semibold text-slate-900">Fast Dispatch</p>
-                        <p class="text-xs text-slate-400 mt-0.5">Orders dispatched within 1-2 business days.</p>
-                    </div>
-                </div>
-                <div class="card-neon card--purple p-5 flex items-center gap-4">
-                    <div class="store-feature-icon-surface p-2.5 rounded-xl flex-shrink-0">
-                        <svg class="h-6 w-6 text-neon-purple" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-semibold text-slate-900">Quality Guarantee</p>
-                        <p class="text-xs text-slate-400 mt-0.5">All products are tested and approved by our team.</p>
-                    </div>
-                </div>
-                <div class="card-neon card--green p-5 flex items-center gap-4">
-                    <div class="store-feature-icon-surface p-2.5 rounded-xl flex-shrink-0">
-                        <svg class="h-6 w-6 text-neon-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                    </div>
-                    <div>
-                        <p class="text-sm font-semibold text-slate-900">Easy Returns</p>
-                        <p class="text-xs text-slate-400 mt-0.5">30-day hassle-free returns on all unused items.</p>
-                    </div>
-                </div>
-            </div>
+            <nav th:if="${cataloguePage.totalPages > 1}" class="merch-pagination" th:attr="aria-label=#{ui.merch.cataloguePages}">
+                <p th:text="#{ui.library.pageNumber(${cataloguePage.number + 1},${cataloguePage.totalPages})}"></p>
+                <a th:if="${cataloguePage.hasPrevious()}" class="btn btn--secondary"
+                   th:href="@{/merch(search=${searchQuery},category=${selectedCategory},inStock=${inStock},page=${cataloguePage.number})}" th:text="#{ui.library.previousPage}"></a>
+                <a th:if="${cataloguePage.hasNext()}" class="btn btn--secondary"
+                   th:href="@{/merch(search=${searchQuery},category=${selectedCategory},inStock=${inStock},page=${cataloguePage.number + 2})}" th:text="#{ui.library.nextPage}"></a>
+            </nav>
 
         </div><!-- end max-w-7xl -->
     </div><!-- end content -->
 
     <div th:fragment="pageScripts">
-        <script th:src="@{/js/merch/merch-shop-page.js}"></script>
+        <script th:src="@{/js/merch/merch-shop-page.js(v=${uiCssVersion})}"></script>
     </div>
 
 </th:block>
-
-

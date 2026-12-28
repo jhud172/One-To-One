@@ -1,9 +1,9 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
-          th:replace="~{base :: layout('Charlie — Command Centre', null, ~{::content}, ~{::scripts})}">
+          th:replace="~{base :: layout(#{ui.01929}, null, ~{::content}, ~{::scripts})}">
     <div th:fragment="content">
         <div id="coachChatPage"
              th:attr="data-chat-time=${chatTimeTheme != null ? chatTimeTheme : 'midday'}"
-             class="relative overflow-hidden">
+             class="coach-workspace-v2 relative overflow-hidden">
 
             <!-- Ambient glow orbs -->
             <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-violet-500/10 via-sky-400/10 to-indigo-500/10"></div>
@@ -11,26 +11,29 @@
             <div class="pointer-events-none absolute -bottom-16 left-12 h-72 w-72 rounded-full bg-indigo-500/10 blur-3xl"></div>
 
                 <div id="coachChat"
-                     th:attr="data-premium=${isPremium}, data-limit=${dailyLimit}, data-used=${dailyUsed}, data-remaining=${dailyRemaining}"
+                     th:attr="data-premium=${isPremium}, data-limit=${dailyLimit}, data-used=${dailyUsed}, data-remaining=${dailyRemaining}, data-days=#{ui.00539}, data-tasks=#{ui.01908}, data-workouts=#{ui.01909}, data-missed=#{ui.charlie.missed}, data-left-today=#{ui.01875}, data-loading=#{ui.02551}, data-no-messages=#{ui.02005}, data-new-chat=#{ui.01868}, data-error=#{ui.charlie.error}"
                      class="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)_260px]">
 
                     <!-- Left sidebar: Conversations -->
                     <aside class="chat-sidebar-left rounded-2xl border border-slate-200/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800/60 dark:bg-slate-950/70">
                         <div class="flex items-center justify-between">
-                            <div class="text-sm font-semibold text-slate-900 dark:text-slate-100">Conversations</div>
-                            <span class="text-[11px] uppercase tracking-widest text-slate-400">Coach</span>
+                            <div class="text-sm font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01866}">Conversations</div>
+                            <span class="text-[11px] uppercase tracking-widest text-slate-400" th:text="#{ui.02943}">Charlie</span>
                         </div>
                         <div class="mt-3">
+                            <label for="coachSearch" class="sr-only" th:text="#{ui.01867}">Search chats</label>
                             <input id="coachSearch" type="text" placeholder="Search chats"
-                                   class="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-100 dark:placeholder:text-slate-500" />
+                                   class="w-full rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-100 dark:placeholder:text-slate-500"  th:placeholder="#{ui.01867}"/>
                         </div>
+                        <a class="assistant-history-action" th:href="@{/chatv2/history}" th:text="#{ui.charlie.history}"></a>
+                        <button id="coachRetry" type="button" class="coach-retry" th:text="#{ui.charlie.reload}">Reload conversations</button>
                         <button id="coachNewChat" type="button"
-                                class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-900 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:border-slate-700 dark:bg-slate-100 dark:text-slate-900">
+                                class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-900 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:border-slate-700 dark:bg-slate-100 dark:text-slate-900" th:text="#{ui.01868}">
                             ✨ New chat
                         </button>
 
                         <div class="mt-4 max-h-[60vh] space-y-2 overflow-auto pr-1" id="coachConversationList">
-                            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+                            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400" th:text="#{ui.01869}">
                                 Loading conversations…
                             </div>
                         </div>
@@ -39,37 +42,37 @@
                     <!-- Centre: Chat panel -->
                     <section class="chat-main rounded-2xl border border-slate-200/70 bg-white/90 shadow-lg backdrop-blur dark:border-slate-800/60 dark:bg-slate-950/80"
                              th:classappend="${isPremium} ? ' ring-1 ring-emerald-500/20 shadow-emerald-500/10' : ''">
-                        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 px-6 py-4 dark:border-slate-800/60" data-site-tour="charlie">
+                        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 px-6 py-4 dark:border-slate-800/60">
                             <div>
-                                <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Charlie — Pro Command Centre</h1>
-                                <p class="text-sm text-slate-500 dark:text-slate-400">Context-aware assistant, always on.</p>
+                                <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01870}">Charlie — Pro Command Centre</h1>
+                                <p class="text-sm text-slate-500 dark:text-slate-400" th:text="#{ui.01871}">Context-aware assistant, always on.</p>
                             </div>
                             <div class="flex items-center gap-3">
-                                <button id="focusModeBtn" type="button" class="chat-focus-btn" title="Toggle focus mode">
+                                <button id="focusModeBtn" type="button" class="chat-focus-btn" title="Toggle focus mode" th:title="#{ui.01872}">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
                                     </svg>
-                                    Focus
+                                    <th:block th:text="#{ui.01873}">Focus</th:block>
                                 </button>
                                 <span th:if="${isPremium}"
-                                      class="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 ring-1 ring-emerald-500/30">
+                                      class="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 ring-1 ring-emerald-500/30" th:text="#{ui.01874}">
                                     Premium · Unlimited
                                 </span>
                                 <span th:if="${!isPremium}"
                                       id="coachUsageBadge"
                                       class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">
-                                    <span th:text="${dailyRemaining}">3</span> left today
+                                    <span th:text="${dailyRemaining}">3</span> <th:block th:text="#{ui.01875}">left today</th:block>
                                 </span>
                             </div>
                         </header>
 
                         <div class="px-6 pt-4">
                             <div th:if="${!aiAvailable}"
-                                 class="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+                                 class="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-100" th:text="#{ui.01876}">
                                 AI is currently unavailable, so Coach will fall back to rule-based guidance until the provider comes back.
                             </div>
                             <div class="mt-3 rounded-2xl border border-slate-200/70 bg-slate-50/90 px-4 py-3 text-xs text-slate-600 dark:border-slate-800/60 dark:bg-slate-900/50 dark:text-slate-300">
-                                <span class="font-semibold text-slate-900 dark:text-slate-100">Data use notice:</span>
+                                <span class="font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01877}">Data use notice:</span>
                                 <span th:text="${aiDisclosure}">Coach responses may use your recent training, schedule, and progress data to generate a reply.</span>
                             </div>
                         </div>
@@ -80,76 +83,75 @@
                                 <div class="absolute right-16 top-20 h-28 w-28 rounded-full bg-sky-400/10 blur-2xl"></div>
                             </div>
                             <div class="relative flex min-h-[60vh] flex-col">
-                                <div id="coachMessages" class="flex-1 space-y-4 overflow-auto px-6 py-6 text-sm">
-                                    <!-- Personalised zero-blank greeting (server-rendered) -->
-                                    <div th:if="${chatSummary != null}" id="chatGreetingCard" class="chat-greeting-card">
-                                        <div class="chat-greeting-card__title" th:text="${chatSummary.greeting()}">Good morning</div>
+                                <div id="coachMessages" role="log" aria-live="polite" aria-relevant="additions text" th:attr="aria-label=#{ui.01866}" class="flex-1 space-y-4 overflow-auto px-6 py-6 text-sm">
+                                    <!-- Current training summary -->
+                                    <div th:if="${chatSummary != null}" id="chatTrainingSummary" class="chat-greeting-card">
                                         <div class="chat-greeting-card__stats">
                                             <span class="chat-stat-pill">
-                                                ✓ Tasks
+                                                <th:block th:text="#{ui.01878}">✓ Tasks</th:block>
                                                 <strong th:text="${chatSummary.tasksDone()} + '/' + ${chatSummary.tasksTotal()}">0/0</strong>
                                             </span>
                                             <span class="chat-stat-pill">
-                                                🏋 Workouts
+                                                <th:block th:text="#{ui.01879}">🏋 Workouts</th:block>
                                                 <strong th:text="${chatSummary.workoutsDone()} + '/' + ${chatSummary.workoutsTotal()}">0/0</strong>
                                             </span>
                                             <span th:if="${chatSummary.streakDays() > 0}" class="chat-stat-pill">
-                                                🔥 <strong th:text="${chatSummary.streakDays()}">0</strong>&nbsp;day streak
+                                                🔥 <strong th:text="${chatSummary.streakDays()}">0</strong><th:block th:text="#{ui.01880}">day streak</th:block>
                                             </span>
                                             <span th:if="${chatSummary.nextWorkoutName() != null}" class="chat-stat-pill">
-                                                ⚡ Next: <strong th:text="${chatSummary.nextWorkoutName()}">Workout</strong>
+                                                <th:block th:text="#{ui.01881}">⚡ Next:</th:block> <strong th:text="${chatSummary.nextWorkoutName()}">Workout</strong>
                                                 <span th:if="${chatSummary.nextWorkoutDate() != null}"
                                                       th:text="'(' + ${chatSummary.nextWorkoutDate()} + ')'"></span>
                                             </span>
-                                            <span th:if="${chatSummary.streakDays() == 0}" class="chat-stat-pill chat-stat-pill--muted">
+                                            <span th:if="${chatSummary.streakDays() == 0}" class="chat-stat-pill chat-stat-pill--muted" th:text="#{ui.01882}">
                                                 Start your streak today!
                                             </span>
                                         </div>
-                                    </div>
-                                    <!-- Fallback if no summary -->
-                                    <div th:if="${chatSummary == null}"
-                                         class="rounded-2xl border border-slate-200/70 bg-slate-50 px-4 py-3 text-slate-700 shadow-sm dark:border-slate-800/60 dark:bg-slate-900/60 dark:text-slate-200">
-                                        Ask about workouts, planning, or tomorrow's momentum.
                                     </div>
                                 </div>
 
                                 <div class="border-t border-slate-200/70 px-6 py-4 dark:border-slate-800/60">
                                     <!-- Action chips -->
-                                    <div id="actionChips" class="flex flex-wrap gap-2 mb-3">
-                                        <button type="button" class="chat-action-chip" data-chip-text="Plan my day for tomorrow">
+                                    <div id="actionChips" class="coach-primary-actions flex flex-wrap gap-2 mb-3">
+                                        <button type="button" class="chat-action-chip" data-chip-text="Plan my day for tomorrow" th:text="#{ui.01884}">
                                             📅 Plan tomorrow
                                         </button>
-                                        <button type="button" class="chat-action-chip" data-chip-text="Optimise my training schedule for this week">
+                                        <button type="button" class="chat-action-chip" data-chip-text="Optimise my training schedule for this week" th:text="#{ui.01885}">
                                             ⚡ Optimise this week
                                         </button>
-                                        <button type="button" class="chat-action-chip" data-chip-text="Suggest adjustments to today's workout">
+                                        <button type="button" class="chat-action-chip" data-chip-text="Suggest adjustments to today's workout" th:text="#{ui.01886}">
                                             🏋 Adjust today's workout
                                         </button>
-                                        <button type="button" class="chat-action-chip" data-chip-text="Summarise my last 7 days: tasks completed, workouts completed, and missed sessions">
+                                        <button type="button" class="chat-action-chip" data-chip-text="Summarise my last 7 days: tasks completed, workouts completed, and missed sessions" th:text="#{ui.01887}">
                                             📊 7-day summary
                                         </button>
-                                        <button type="button" class="chat-action-chip" data-chip-text="Summarise my last 30 days of training and provide trend insights">
+                                    </div>
+                                    <details class="coach-more-actions">
+                                        <summary th:text="#{ui.01922}">Quick Actions</summary>
+                                        <div class="flex flex-wrap gap-2 mb-3">
+                                        <button type="button" class="chat-action-chip" data-chip-text="Summarise my last 30 days of training and provide trend insights" th:text="#{ui.01888}">
                                             📈 30-day insights
                                         </button>
-                                        <button type="button" class="chat-action-chip" data-chip-text="Suggest chest exercises with demo guidance">
+                                        <button type="button" class="chat-action-chip" data-chip-text="Suggest chest exercises with demo guidance" th:text="#{ui.01889}">
                                             💪 Chest exercises
                                         </button>
-                                        <button type="button" class="chat-action-chip" data-chip-text="Suggest leg exercises with demo guidance">
+                                        <button type="button" class="chat-action-chip" data-chip-text="Suggest leg exercises with demo guidance" th:text="#{ui.01890}">
                                             🦵 Leg exercises
                                         </button>
-                                        <button type="button" class="chat-action-chip" data-chip-text="Suggest workout variations and alternatives to avoid repeating the same exercises">
+                                        <button type="button" class="chat-action-chip" data-chip-text="Suggest workout variations and alternatives to avoid repeating the same exercises" th:text="#{ui.01891}">
                                             🔄 Workout variations
                                         </button>
-                                        <button type="button" class="chat-action-chip" data-chip-text="What should I know about creatine loading and maintenance dosing?">
+                                        <button type="button" class="chat-action-chip" data-chip-text="What should I know about creatine loading and maintenance dosing?" th:text="#{ui.01892}">
                                             💊 Creatine guide
                                         </button>
-                                        <button type="button" class="chat-action-chip" data-chip-text="Explain BCAAs: when to take them and whether I need them">
+                                        <button type="button" class="chat-action-chip" data-chip-text="Explain BCAAs: when to take them and whether I need them" th:text="#{ui.01893}">
                                             🧬 BCAA advice
                                         </button>
-                                        <button type="button" class="chat-action-chip" data-chip-text="Help me reduce my workload for today without losing progress">
+                                        <button type="button" class="chat-action-chip" data-chip-text="Help me reduce my workload for today without losing progress" th:text="#{ui.01894}">
                                             🎯 Reduce workload today
                                         </button>
-                                    </div>
+                                        </div>
+                                    </details>
 
                                     <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-3">
                                         <span class="rounded-full bg-slate-100 px-2 py-1 dark:bg-slate-900">/plan</span>
@@ -157,16 +159,18 @@
                                         <span class="rounded-full bg-slate-100 px-2 py-1 dark:bg-slate-900">/next</span>
                                         <span class="rounded-full bg-slate-100 px-2 py-1 dark:bg-slate-900">/7days</span>
                                         <span class="rounded-full bg-slate-100 px-2 py-1 dark:bg-slate-900">/exercises</span>
-                                        <span class="text-slate-400">Shift + Enter for new line</span>
+                                        <span class="text-slate-400" th:text="#{ui.01895}">Shift + Enter for new line</span>
                                     </div>
                                     <div class="flex flex-col gap-3 sm:flex-row">
+                                        <label for="coachInput" class="sr-only" th:text="#{ui.02962}">Message Charlie</label>
                                         <textarea id="coachInput" rows="3" placeholder="Ask about workouts, supplements, exercises, or your progress…"
-                                                  class="flex-1 resize-none rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-sm text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-100"></textarea>
+                                                  class="flex-1 resize-none rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-sm text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-100" th:placeholder="#{ui.01896}"></textarea>
                                         <button id="coachSend" type="button"
-                                                class="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-slate-900 px-6 text-sm font-semibold text-white shadow-lg transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:bg-slate-100 dark:text-slate-900">
+                                                class="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-slate-900 px-6 text-sm font-semibold text-white shadow-lg transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:bg-slate-100 dark:text-slate-900" th:text="#{ui.01897}">
                                             Send ✨
                                         </button>
                                     </div>
+                                    <p id="coachStatus" class="coach-status" role="status" aria-live="polite"></p>
                                 </div>
                             </div>
                         </div>
@@ -174,13 +178,13 @@
 
                     <!-- Right sidebar: Live Metrics -->
                     <aside th:if="${isPremium}"
-                           class="chat-sidebar-right hidden rounded-2xl border border-slate-200/70 bg-white/80 p-4 shadow-sm backdrop-blur lg:block dark:border-slate-800/60 dark:bg-slate-950/70">
+                           class="chat-sidebar-right rounded-2xl border border-slate-200/70 bg-white/80 p-4 shadow-sm backdrop-blur dark:border-slate-800/60 dark:bg-slate-950/70">
 
                         <div class="flex items-center justify-between">
-                            <div class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Live Metrics</div>
+                            <div class="text-sm font-semibold text-emerald-600 dark:text-emerald-400" th:text="#{ui.01898}">Live Metrics</div>
                             <button id="metricsRefreshBtn" type="button"
                                     class="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
-                                    title="Refresh metrics">
+                                    title="Refresh metrics" th:title="#{ui.01899}">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                 </svg>
@@ -202,7 +206,7 @@
                                       th:text="${chatSummary != null ? chatSummary.completionPct() : 0} + '%'">0%</span>
                             </div>
                             <div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400">Today's completion</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400" th:text="#{ui.01900}">Today's completion</div>
                                 <div class="text-lg font-bold text-slate-900 dark:text-slate-100" id="metricsCompletionPct"
                                      th:text="${chatSummary != null ? chatSummary.completionPct() : 0} + '%'">0%</div>
                             </div>
@@ -211,22 +215,22 @@
                         <!-- Metric rows -->
                         <div class="mt-4 space-y-2" id="metricsPanel">
                             <div class="metric-row">
-                                <span class="metric-row__label">Tasks left</span>
+                                <span class="metric-row__label" th:text="#{ui.01616}">Tasks left</span>
                                 <span class="metric-row__value" id="metricsTasksLeft"
                                       th:text="${chatSummary != null ? (chatSummary.tasksTotal() - chatSummary.tasksDone()) : '—'}">—</span>
                             </div>
                             <div class="metric-row">
-                                <span class="metric-row__label">Workouts left</span>
+                                <span class="metric-row__label" th:text="#{ui.01617}">Workouts left</span>
                                 <span class="metric-row__value" id="metricsWorkoutsLeft"
                                       th:text="${chatSummary != null ? (chatSummary.workoutsTotal() - chatSummary.workoutsDone()) : '—'}">—</span>
                             </div>
                             <div class="metric-row">
-                                <span class="metric-row__label">Streak</span>
+                                <span class="metric-row__label" th:text="#{ui.00691}">Streak</span>
                                 <span class="metric-row__value" id="metricsStreak"
                                       th:text="${chatSummary != null and chatSummary.streakDays() > 0 ? chatSummary.streakDays() + ' days 🔥' : '—'}">—</span>
                             </div>
                             <div class="metric-row">
-                                <span class="metric-row__label">Next workout</span>
+                                <span class="metric-row__label" th:text="#{ui.01901}">Next workout</span>
                                 <span class="metric-row__value text-[0.7rem] leading-tight text-right" id="metricsNextWorkout"
                                       th:text="${chatSummary != null and chatSummary.nextWorkoutName() != null ? chatSummary.nextWorkoutName() + ' · ' + chatSummary.nextWorkoutDate() : '—'}">—</span>
                             </div>
@@ -234,71 +238,67 @@
 
                         <!-- Insights (driven by real data) -->
                         <div class="mt-4">
-                            <div class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2">Insights</div>
+                            <div class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2" th:text="#{ui.01902}">Insights</div>
                             <div class="space-y-2">
                                 <details class="rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-emerald-700 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300">
-                                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium select-none">✦ Weekly completion</summary>
+                                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium select-none" th:text="#{ui.01903}">✦ Weekly completion</summary>
                                     <div class="px-3 pb-3 pt-1 text-xs text-emerald-600 dark:text-emerald-400">
                                         <span th:if="${chatSummary != null}">
-                                            Today you've completed
+                                            <th:block th:text="#{ui.01904}">Today you've completed</th:block>
                                             <strong th:text="${chatSummary.completionPct()} + '%'">0%</strong>
-                                            of your goals. Keep the momentum to close the week strong.
+                                            <th:block th:text="#{ui.01905}">of your goals. Keep the momentum to close the week strong.</th:block>
                                         </span>
-                                        <span th:if="${chatSummary == null}">Completion data will appear once your day loads.</span>
+                                        <span th:if="${chatSummary == null}" th:text="#{ui.01906}">Completion data will appear once your day loads.</span>
                                     </div>
                                 </details>
 
                                 <details class="rounded-xl border border-violet-500/30 bg-violet-500/5 text-violet-700 dark:border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-300">
-                                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium select-none">✦ 7-day summary</summary>
+                                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium select-none" th:text="#{ui.01907}">✦ 7-day summary</summary>
                                     <div class="px-3 pb-3 pt-1 text-xs text-violet-600 dark:text-violet-400" id="insights7DayPanel">
                                         <span th:if="${chatSummary != null and chatSummary.sevenDayTasksTotal() > 0}">
-                                            Tasks: <strong th:text="${chatSummary.sevenDayTasksCompleted()} + '/' + ${chatSummary.sevenDayTasksTotal()}">0/0</strong> ·
-                                            Workouts: <strong th:text="${chatSummary.sevenDayWorkoutsCompleted()} + '/' + ${chatSummary.sevenDayWorkoutsTotal()}">0/0</strong>
+                                            <th:block th:text="#{ui.01908}">Tasks:</th:block> <strong th:text="${chatSummary.sevenDayTasksCompleted()} + '/' + ${chatSummary.sevenDayTasksTotal()}">0/0</strong> <th:block th:text="#{ui.01909}">· Workouts:</th:block> <strong th:text="${chatSummary.sevenDayWorkoutsCompleted()} + '/' + ${chatSummary.sevenDayWorkoutsTotal()}">0/0</strong>
                                             <span th:if="${chatSummary.sevenDayMissedSessions() > 0}">
                                                 · <span class="text-amber-600 dark:text-amber-400" th:text="${chatSummary.sevenDayMissedSessions()} + ' missed'">0 missed</span>
                                             </span>
                                         </span>
-                                        <span th:if="${chatSummary == null or chatSummary.sevenDayTasksTotal() == 0}">No activity data for the last 7 days.</span>
+                                        <span th:if="${chatSummary == null or chatSummary.sevenDayTasksTotal() == 0}" th:text="#{ui.01910}">No activity data for the last 7 days.</span>
                                         <div th:if="${chatSummary != null and chatSummary.trendNote() != null}" class="mt-1 font-medium" th:text="${chatSummary.trendNote()}"></div>
                                     </div>
                                 </details>
 
                                 <details class="rounded-xl border border-orange-500/30 bg-orange-500/5 text-orange-700 dark:border-orange-500/20 dark:bg-orange-500/10 dark:text-orange-300">
-                                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium select-none">✦ 30-day summary</summary>
+                                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium select-none" th:text="#{ui.01911}">✦ 30-day summary</summary>
                                     <div class="px-3 pb-3 pt-1 text-xs text-orange-600 dark:text-orange-400" id="insights30DayPanel">
                                         <span th:if="${chatSummary != null and chatSummary.thirtyDayTasksTotal() > 0}">
-                                            Tasks: <strong th:text="${chatSummary.thirtyDayTasksCompleted()} + '/' + ${chatSummary.thirtyDayTasksTotal()}">0/0</strong> ·
-                                            Workouts: <strong th:text="${chatSummary.thirtyDayWorkoutsCompleted()} + '/' + ${chatSummary.thirtyDayWorkoutsTotal()}">0/0</strong>
+                                            <th:block th:text="#{ui.01908}">Tasks:</th:block> <strong th:text="${chatSummary.thirtyDayTasksCompleted()} + '/' + ${chatSummary.thirtyDayTasksTotal()}">0/0</strong> <th:block th:text="#{ui.01909}">· Workouts:</th:block> <strong th:text="${chatSummary.thirtyDayWorkoutsCompleted()} + '/' + ${chatSummary.thirtyDayWorkoutsTotal()}">0/0</strong>
                                             <span th:if="${chatSummary.thirtyDayMissedSessions() > 0}">
                                                 · <span class="text-red-600 dark:text-red-400" th:text="${chatSummary.thirtyDayMissedSessions()} + ' missed'">0 missed</span>
                                             </span>
                                         </span>
-                                        <span th:if="${chatSummary == null or chatSummary.thirtyDayTasksTotal() == 0}">No activity data for the last 30 days.</span>
+                                        <span th:if="${chatSummary == null or chatSummary.thirtyDayTasksTotal() == 0}" th:text="#{ui.01912}">No activity data for the last 30 days.</span>
                                     </div>
                                 </details>
 
                                 <details class="rounded-xl border border-sky-500/30 bg-sky-500/5 text-sky-700 dark:border-sky-500/20 dark:bg-sky-500/10 dark:text-sky-300">
-                                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium select-none">✦ Activity streak</summary>
+                                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium select-none" th:text="#{ui.01913}">✦ Activity streak</summary>
                                     <div class="px-3 pb-3 pt-1 text-xs text-sky-600 dark:text-sky-400">
                                         <span th:if="${chatSummary != null and chatSummary.streakDays() > 0}">
-                                            You're on a <strong th:text="${chatSummary.streakDays()}">0</strong>-day streak.
-                                            Complete at least one item today to keep it going!
+                                            <th:block th:text="#{ui.01914}">You're on a</th:block> <strong th:text="${chatSummary.streakDays()}">0</strong><th:block th:text="#{ui.01915}">-day streak. Complete at least one item today to keep it going!</th:block>
                                         </span>
-                                        <span th:if="${chatSummary == null or chatSummary.streakDays() == 0}">
+                                        <span th:if="${chatSummary == null or chatSummary.streakDays() == 0}" th:text="#{ui.01916}">
                                             No active streak yet. Complete today's tasks to start one!
                                         </span>
                                     </div>
                                 </details>
 
                                 <details class="rounded-xl border border-indigo-500/30 bg-indigo-500/5 text-indigo-700 dark:border-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-300">
-                                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium select-none">✦ Next session</summary>
+                                    <summary class="cursor-pointer px-3 py-2 text-xs font-medium select-none" th:text="#{ui.01917}">✦ Next session</summary>
                                     <div class="px-3 pb-3 pt-1 text-xs text-indigo-600 dark:text-indigo-400">
                                         <span th:if="${chatSummary != null and chatSummary.nextWorkoutName() != null}">
-                                            Next: <strong th:text="${chatSummary.nextWorkoutName()}">Workout</strong>
-                                            on <strong th:text="${chatSummary.nextWorkoutDate()}">—</strong>.
-                                            Ask the AI to help you prepare!
+                                            <th:block th:text="#{ui.01918}">Next:</th:block> <strong th:text="${chatSummary.nextWorkoutName()}">Workout</strong>
+                                            <th:block th:text="#{ui.01919}">on</th:block> <strong th:text="${chatSummary.nextWorkoutDate()}">—</strong><th:block th:text="#{ui.01920}">. Ask the AI to help you prepare!</th:block>
                                         </span>
-                                        <span th:if="${chatSummary == null or chatSummary.nextWorkoutName() == null}">
+                                        <span th:if="${chatSummary == null or chatSummary.nextWorkoutName() == null}" th:text="#{ui.01921}">
                                             No upcoming workouts found. Schedule one from the Calendar.
                                         </span>
                                     </div>
@@ -306,18 +306,18 @@
 
                                 <!-- Quick knowledge actions -->
                                 <div class="mt-3 border-t border-slate-200 pt-3 dark:border-slate-800">
-                                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2">Quick Actions</div>
+                                    <div class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-2" th:text="#{ui.01922}">Quick Actions</div>
                                     <div class="space-y-1.5">
                                         <button type="button" class="chat-action-chip w-full justify-start text-left text-[11px]"
-                                                data-chip-text="Suggest exercises for chest muscles with demo links">
+                                                data-chip-text="Suggest exercises for chest muscles with demo links" th:text="#{ui.01923}">
                                             💪 Chest exercises + demos
                                         </button>
                                         <button type="button" class="chat-action-chip w-full justify-start text-left text-[11px]"
-                                                data-chip-text="What should I know about creatine loading and maintenance dosing?">
+                                                data-chip-text="What should I know about creatine loading and maintenance dosing?" th:text="#{ui.01892}">
                                             💊 Creatine guide
                                         </button>
                                         <button type="button" class="chat-action-chip w-full justify-start text-left text-[11px]"
-                                                data-chip-text="Suggest workout variations to avoid repeating the same exercises">
+                                                data-chip-text="Suggest workout variations to avoid repeating the same exercises" th:text="#{ui.01924}">
                                             🔄 Mix up my workouts
                                         </button>
                                     </div>
@@ -329,17 +329,17 @@
             </div>
 
             <!-- Daily limit modal -->
-            <div id="limitModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 px-4">
+            <dialog id="limitModal" class="coach-limit-dialog" aria-labelledby="coachLimitTitle" aria-describedby="coachLimitDescription">
                 <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl dark:border-slate-800 dark:bg-slate-950">
                     <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">✦</div>
-                    <h2 class="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100">Daily limit reached</h2>
-                    <p class="mt-2 text-sm text-slate-500">Unlock unlimited Coach Bot messages with Platform Premium.</p>
+                    <h2 id="coachLimitTitle" class="mt-4 text-lg font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01925}">Daily limit reached</h2>
+                    <p id="coachLimitDescription" class="mt-2 text-sm text-slate-500" th:text="#{ui.01926}">Unlock unlimited Coach Bot messages with Platform Premium.</p>
                     <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
-                        <a href="/pricing" class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900">See pricing</a>
-                        <button id="limitModalClose" class="inline-flex items-center justify-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200">Not now</button>
+                        <a href="/pricing" class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900" th:text="#{ui.01927}">See pricing</a>
+                        <button id="limitModalClose" type="button" autofocus class="inline-flex items-center justify-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200" th:text="#{ui.01928}">Not now</button>
                     </div>
                 </div>
-            </div>
+            </dialog>
 
             <input type="hidden" id="chat_csrf" th:value="${_csrf != null ? _csrf.token : ''}" />
             <input type="hidden" id="chat_csrf_header" th:value="${_csrf != null ? _csrf.headerName : ''}" />
@@ -347,6 +347,6 @@
     </div>
 
     <th:block th:fragment="scripts">
-        <script src="/js/chat/coach-chat.js" defer></script>
+        <script th:src="@{/js/chat/coach-chat.js(v=${uiCssVersion})}" defer></script>
     </th:block>
 </th:block>

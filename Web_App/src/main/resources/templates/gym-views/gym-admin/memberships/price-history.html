@@ -1,18 +1,18 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
           xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
-          th:replace="~{base :: layout(${pageTitle} ?: 'Gym · Price Change History', null, ~{::content}, null)}">
+          th:replace="~{base :: layout(${pageTitle} ?: #{ui.01043}, null, ~{::content}, null)}">
 
-    <div th:fragment="content" class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+    <div th:fragment="content" class="gym-operations-v2 mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
         <div class="rounded-xl bg-white/5 dark:bg-slate-900/40 ring-1 ring-white/10 shadow-sm p-6">
             <div class="flex items-start justify-between gap-4 mb-6">
                 <div>
-                    <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Price Change History</h1>
+                    <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01025}">Price Change History</h1>
                     <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
-                        Complete audit trail of all price changes for <span class="font-semibold" th:text="${product.name}">this product</span>
+                        <th:block th:text="#{ui.01026}">Complete audit trail of all price changes for</th:block> <span class="font-semibold" th:text="${product.name}">this product</span>
                     </p>
                 </div>
                 <a th:href="@{/gym/admin/memberships}"
-                   class="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70">
+                   class="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70" th:text="#{ui.01027}">
                     Back to Products
                 </a>
             </div>
@@ -25,9 +25,9 @@
                         <p class="mt-1 text-sm text-blue-800 dark:text-blue-200" th:text="${product.description}">Full access to all facilities</p>
                     </div>
                     <div class="text-right">
-                        <div class="text-sm text-blue-700 dark:text-blue-300">Current Price</div>
+                        <div class="text-sm text-blue-700 dark:text-blue-300" th:text="#{ui.00966}">Current Price</div>
                         <div class="text-3xl font-bold text-blue-900 dark:text-blue-100">
-                            $<span th:text="${#numbers.formatDecimal(product.priceDollars, 1, 2)}">49.99</span>
+                            $<span th:text="${#numbers.formatDecimal(product.priceDollars, 1, 2)}">49.99</span> <span class="text-sm" th:text="#{ui.gymPrice.currency}">USD</span>
                         </div>
                         <div class="text-xs text-blue-700 dark:text-blue-300" th:text="${product.billingPeriod}">MONTHLY</div>
                     </div>
@@ -39,20 +39,22 @@
                 <svg class="mx-auto h-12 w-12 text-slate-400 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                 </svg>
-                <h2 class="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100">No price changes yet</h2>
-                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                <h2 class="mt-2 text-sm font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01028}">No price changes yet</h2>
+                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01029}">
                     This product has not had any price changes. The current price was set when the product was created.
                 </p>
             </div>
 
             <!-- Price Change Timeline -->
             <div th:if="${!#lists.isEmpty(priceChanges)}" class="mt-6 space-y-4">
+                <p class="text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.gymPrice.effectiveHint}"></p>
+                <p class="text-sm text-slate-600 dark:text-slate-300" th:text="#{ui.01991}">Newest First</p>
                 <div class="flex items-center gap-2 mb-4">
                     <svg class="h-5 w-5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <h2 class="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wide">
-                        Change History (<span th:text="${priceChangesPage != null ? priceChangesPage.totalElements : #lists.size(priceChanges)}">0</span>)
+                        <th:block th:text="#{ui.01030}">Change History (</th:block><span th:text="${priceChangesPage != null ? priceChangesPage.totalElements : #lists.size(priceChanges)}">0</span>)
                     </h2>
                 </div>
 
@@ -75,14 +77,14 @@
                                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
                                         </svg>
-                                        <span class="text-xs font-bold">INCREASE</span>
+                                        <span class="text-xs font-bold" th:text="#{ui.01031}">INCREASE</span>
                                     </div>
                                     <div th:if="${change.newPriceCents} < ${change.oldPriceCents}"
                                          class="flex items-center gap-1 text-green-600 dark:text-green-400">
                                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                         </svg>
-                                        <span class="text-xs font-bold">DECREASE</span>
+                                        <span class="text-xs font-bold" th:text="#{ui.01032}">DECREASE</span>
                                     </div>
                                     
                                     <!-- Price Display -->
@@ -94,7 +96,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                         </svg>
                                         <span class="text-lg font-bold text-slate-900 dark:text-slate-100">
-                                            $<span th:text="${#numbers.formatDecimal(change.newPriceCents / 100.0, 1, 2)}">49.99</span>
+                                            $<span th:text="${#numbers.formatDecimal(change.newPriceCents / 100.0, 1, 2)}">49.99</span> <th:block th:text="#{ui.gymPrice.currency}">USD</th:block>
                                         </span>
                                     </div>
                                 </div>
@@ -105,13 +107,15 @@
                                     <svg class="h-3 w-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                                     </svg>
-                                    <span th:text="${change.affectedMemberCount}">12</span> member<span th:if="${change.affectedMemberCount} != 1">s</span> notified
+                                    <span th:text="${change.affectedMemberCount}">12</span> <th:block th:text="#{ui.01033}">member</th:block><span th:if="${change.affectedMemberCount} != 1" th:text="#{ui.00999}">s</span> <th:block th:text="#{ui.gym.affected}">notified</th:block>
                                 </span>
                             </div>
 
                             <!-- Reason -->
+                            <p th:if="${change.effectiveAt.isAfter(historyNow)}" class="mb-3 text-sm font-semibold text-blue-700 dark:text-blue-300"
+                               th:text="#{ui.player.scheduled(${#temporals.format(change.effectiveAt, 'dd MMM yyyy HH:mm', 'Europe/London') + ' ' + #messages.msg('ui.gymPrice.timezone')})}">Scheduled for a future date</p>
                             <div class="mb-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
-                                <h4 class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">Reason</h4>
+                                <h4 class="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1" th:text="#{ui.01035}">Reason</h4>
                                 <p class="text-sm text-slate-800 dark:text-slate-200" th:text="${change.reason}">
                                     Annual rate adjustment to reflect increased facility costs
                                 </p>
@@ -120,21 +124,21 @@
                             <!-- Metadata -->
                             <div class="grid grid-cols-2 gap-4 text-xs text-slate-600 dark:text-slate-400">
                                 <div>
-                                    <span class="font-semibold">Effective Date:</span>
-                                    <span th:text="${#temporals.format(change.effectiveAt, 'MMM dd, yyyy')}">Jan 1, 2024</span>
+                                    <span class="font-semibold" th:text="#{ui.01036}">Effective Date:</span>
+                                    <span th:text="${#temporals.format(change.effectiveAt, 'dd MMM yyyy HH:mm', 'Europe/London')}">Jan 1, 2024 00:00</span> <th:block th:text="#{ui.gymPrice.timezone}">Europe/London</th:block>
                                 </div>
                                 <div>
-                                    <span class="font-semibold">Changed On:</span>
-                                    <span th:text="${#temporals.format(change.createdAt, 'MMM dd, yyyy HH:mm')}">Dec 1, 2023 14:30</span>
+                                    <span class="font-semibold" th:text="#{ui.01037}">Changed On:</span>
+                                    <span th:text="${#temporals.format(change.createdAt, 'dd MMM yyyy HH:mm', 'Europe/London')}">Dec 1, 2023 14:30</span> <th:block th:text="#{ui.gymPrice.timezone}">Europe/London</th:block>
                                 </div>
-                                <div class="col-span-2" th:if="${changedByUsers} != null and ${changedByUsers[change.changedByUserId]} != null">
-                                    <span class="font-semibold">Changed By:</span>
+                                <div class="col-span-full" th:if="${changedByUsers} != null and ${changedByUsers[change.changedByUserId]} != null">
+                                    <span class="font-semibold" th:text="#{ui.01038}">Changed By:</span>
                                     <span th:text="${changedByUsers[change.changedByUserId].firstName + ' ' + changedByUsers[change.changedByUserId].lastName}">Admin Name</span>
                                     <span class="text-slate-500">(<span th:text="${changedByUsers[change.changedByUserId].email}">admin@gym.com</span>)</span>
                                 </div>
-                                <div class="col-span-2" th:if="${changedByUsers} == null or ${changedByUsers[change.changedByUserId]} == null">
-                                    <span class="font-semibold">Changed By:</span>
-                                    <span class="text-slate-500">Unknown</span>
+                                <div class="col-span-full" th:if="${changedByUsers} == null or ${changedByUsers[change.changedByUserId]} == null">
+                                    <span class="font-semibold" th:text="#{ui.01038}">Changed By:</span>
+                                    <span class="text-slate-500" th:text="#{ui.01039}">Unknown</span>
                                 </div>
                             </div>
                         </div>
@@ -145,44 +149,44 @@
             <!-- Summary Statistics -->
             <div th:if="${!#lists.isEmpty(priceChanges)}" class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3 border-t border-white/10 pt-6">
                 <div class="rounded-lg bg-white/5 dark:bg-slate-800/40 p-4 text-center">
-                    <dt class="text-sm font-medium text-slate-600 dark:text-slate-400">Total Changes</dt>
+                    <dt class="text-sm font-medium text-slate-600 dark:text-slate-400" th:text="#{ui.01040}">Total Changes</dt>
                     <dd class="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-100" th:text="${priceChangesPage != null ? priceChangesPage.totalElements : #lists.size(priceChanges)}">5</dd>
                 </div>
                 <div class="rounded-lg bg-white/5 dark:bg-slate-800/40 p-4 text-center">
-                    <dt class="text-sm font-medium text-slate-600 dark:text-slate-400">Price Increases</dt>
+                    <dt class="text-sm font-medium text-slate-600 dark:text-slate-400" th:text="#{ui.gym.pageIncreases}">Price Increases</dt>
                     <dd class="mt-1 text-2xl font-semibold text-red-600 dark:text-red-400" th:text="${increaseCount}">3</dd>
                 </div>
                 <div class="rounded-lg bg-white/5 dark:bg-slate-800/40 p-4 text-center">
-                    <dt class="text-sm font-medium text-slate-600 dark:text-slate-400">Price Decreases</dt>
+                    <dt class="text-sm font-medium text-slate-600 dark:text-slate-400" th:text="#{ui.gym.pageDecreases}">Price Decreases</dt>
                     <dd class="mt-1 text-2xl font-semibold text-green-600 dark:text-green-400" th:text="${decreaseCount}">2</dd>
                 </div>
             </div>
 
             <div th:if="${priceChangesPage != null and priceChangesPage.totalPages > 1}" class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
                 <div class="text-slate-600 dark:text-slate-300">
-                    <span>Showing</span>
+                    <span th:text="#{ui.00982}">Showing</span>
                     <span th:text="${priceChangesPage.number * priceChangesPage.size + 1}">1</span>
                     <span>-</span>
                     <span th:text="${priceChangesPage.number * priceChangesPage.size + priceChangesPage.numberOfElements}">10</span>
-                    <span>of</span>
+                    <span th:text="#{ui.00983}">of</span>
                     <span th:text="${priceChangesPage.totalElements}">0</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <a th:if="${priceChangesPage.hasPrevious()}"
                        th:href="@{/gym/admin/memberships/{id}/price-history(id=${product.id}, page=${priceChangesPage.number - 1}, size=${pageSize})}"
-                       class="rounded-lg border border-white/20 px-3 py-1.5 text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70">
+                       class="rounded-lg border border-white/20 px-3 py-1.5 text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70" th:text="#{ui.00984}">
                         Prev
                     </a>
-                    <span th:if="${!priceChangesPage.hasPrevious()}" class="rounded-lg border border-white/10 px-3 py-1.5 text-slate-400">Prev</span>
+                    <span th:if="${!priceChangesPage.hasPrevious()}" class="rounded-lg border border-white/10 px-3 py-1.5 text-slate-400" th:text="#{ui.00984}">Prev</span>
                     <span class="text-slate-600 dark:text-slate-300">
-                        Page <span th:text="${priceChangesPage.number + 1}">1</span> of <span th:text="${priceChangesPage.totalPages}">1</span>
+                        <th:block th:text="#{ui.00105}">Page</th:block> <span th:text="${priceChangesPage.number + 1}">1</span> <th:block th:text="#{ui.00983}">of</th:block> <span th:text="${priceChangesPage.totalPages}">1</span>
                     </span>
                     <a th:if="${priceChangesPage.hasNext()}"
                        th:href="@{/gym/admin/memberships/{id}/price-history(id=${product.id}, page=${priceChangesPage.number + 1}, size=${pageSize})}"
-                       class="rounded-lg border border-white/20 px-3 py-1.5 text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70">
+                       class="rounded-lg border border-white/20 px-3 py-1.5 text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800/70" th:text="#{ui.00985}">
                         Next
                     </a>
-                    <span th:if="${!priceChangesPage.hasNext()}" class="rounded-lg border border-white/10 px-3 py-1.5 text-slate-400">Next</span>
+                    <span th:if="${!priceChangesPage.hasNext()}" class="rounded-lg border border-white/10 px-3 py-1.5 text-slate-400" th:text="#{ui.00985}">Next</span>
                 </div>
             </div>
         </div>

@@ -1,7 +1,8 @@
 <!-- fragments/navbar.html -->
 <th:block xmlns:th="http://www.thymeleaf.org"
           xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
-          th:fragment="navLinks">
+          th:fragment="navLinks"
+          th:with="navPath=${currentRequestPath != null ? currentRequestPath : ''}">
 
     <!-- ============================================== -->
     <!-- NON-AUTHENTICATED USER NAVIGATION -->
@@ -9,37 +10,43 @@
     <th:block sec:authorize="!isAuthenticated()">
         <a th:href="@{/}"
            class="navlink group"
-           th:classappend="${pageTitle != null and pageTitle.contains('Home')} ? ' navlink-active' : ''">
+           th:classappend="${navPath == '/'} ? ' navlink-active' : ''"
+           th:attr="aria-current=${navPath == '/'} ? 'page' : null">
             <span th:text="#{nav.home}">Home</span>
         </a>
 
         <a th:href="@{/about}"
            class="navlink group"
-           th:classappend="${pageTitle != null and pageTitle.contains('About')} ? ' navlink-active' : ''">
+           th:classappend="${navPath == '/about'} ? ' navlink-active' : ''"
+           th:attr="aria-current=${navPath == '/about'} ? 'page' : null">
             <span th:text="#{nav.about}">About</span>
         </a>
 
         <a th:href="@{/pricing}"
            class="navlink group"
-           th:classappend="${pageTitle != null and pageTitle.contains('Pricing')} ? ' navlink-active' : ''">
+           th:classappend="${navPath.startsWith('/pricing')} ? ' navlink-active' : ''"
+           th:attr="aria-current=${navPath.startsWith('/pricing')} ? 'page' : null">
             <span th:text="#{nav.pricing}">Pricing</span>
         </a>
 
           <a th:href="@{/faq}"
               class="navlink group"
-              th:classappend="${pageTitle != null and pageTitle.contains('FAQ')} ? ' navlink-active' : ''">
+              th:classappend="${navPath == '/faq'} ? ' navlink-active' : ''"
+              th:attr="aria-current=${navPath == '/faq'} ? 'page' : null">
                 <span th:text="#{nav.faq}">FAQ</span>
           </a>
 
         <a th:href="@{/explore}"
            class="navlink group"
-           th:classappend="${pageTitle != null and pageTitle.contains('Explore')} ? ' navlink-active' : ''">
+           th:classappend="${navPath == '/explore' or navPath.startsWith('/u/')} ? ' navlink-active' : ''"
+           th:attr="aria-current=${navPath == '/explore' or navPath.startsWith('/u/')} ? 'page' : null">
             <span th:text="#{nav.trainers}">Trainers</span>
         </a>
 
         <a th:href="@{/merch}"
            class="navlink group"
-           th:classappend="${pageTitle != null and pageTitle == 'Merch Shop'} ? ' navlink-active' : ''">
+           th:classappend="${navPath == '/merch'} ? ' navlink-active' : ''"
+           th:attr="aria-current=${navPath == '/merch'} ? 'page' : null">
             <span th:text="#{nav.shop}">Shop</span>
         </a>
     </th:block>
@@ -66,7 +73,7 @@
                 <path d="M14 14h7v7h-7z" />
                 <path d="M3 14h7v7H3z" />
             </svg>
-            <span>Dashboard</span>
+            <span th:text="#{ui.00308}">Dashboard</span>
         </a>
 
         <!-- Calendar -->
@@ -82,27 +89,6 @@
                 <path d="M3 10h18" />
             </svg>
             <span th:text="#{nav.calendar}">Calendar</span>
-        </a>
-
-        <!-- Charlie -->
-        <a th:href="@{/chat}"
-           class="navlink group"
-           th:classappend="${pageTitle != null and (pageTitle.contains('Charlie') or pageTitle.contains('Coach') or pageTitle.contains('Command Centre'))} ? ' navlink-active' : ''">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 class="navicon"
-                  th:classappend="${pageTitle != null and (pageTitle.contains('Charlie') or pageTitle.contains('Coach') or pageTitle.contains('Command Centre'))} ? ' navicon-active' : ''">
-                <path d="M12 3v4" />
-                <path d="M12 17v4" />
-                <path d="M4.93 4.93l2.83 2.83" />
-                <path d="M16.24 16.24l2.83 2.83" />
-                <path d="M3 12h4" />
-                <path d="M17 12h4" />
-                <path d="M4.93 19.07l2.83-2.83" />
-                <path d="M16.24 7.76l2.83-2.83" />
-                <circle cx="12" cy="12" r="3" />
-            </svg>
-            <span>Charlie</span>
         </a>
 
         <!-- Leaderboard -->
@@ -134,7 +120,7 @@
                 <path d="M20 21a8 8 0 0 0-16 0" />
                 <circle cx="12" cy="8" r="4" />
             </svg>
-            <span>Trainers</span>
+            <span th:text="#{ui.00269}">Trainers</span>
         </a>
 
         <!-- Shop -->
@@ -149,7 +135,7 @@
                 <line x1="3" y1="6" x2="21" y2="6"/>
                 <path d="M16 10a4 4 0 0 1-8 0"/>
             </svg>
-            <span>Shop</span>
+            <span th:text="#{ui.02984}">Shop</span>
         </a>
 
         <!-- Profile -->
@@ -233,7 +219,7 @@
                 <path d="M20 8v6" />
                 <path d="M23 11h-6" />
             </svg>
-            <span>Clients</span>
+            <span th:text="#{ui.02985}">Clients</span>
         </a>
 
         <!-- Messages -->
@@ -299,7 +285,7 @@
                 <path d="M20 8v6" />
                 <path d="M23 11h-6" />
             </svg>
-            <span>Trainers</span>
+            <span th:text="#{ui.00269}">Trainers</span>
         </a>
 
         <!-- Memberships -->
@@ -317,7 +303,7 @@
                 <path d="M7 14h10" />
                 <path d="M7 18h6" />
             </svg>
-            <span>Memberships</span>
+            <span th:text="#{ui.00948}">Memberships</span>
         </a>
 
         <!-- Support -->
@@ -330,7 +316,7 @@
                  th:classappend="${pageTitle != null and pageTitle.contains('Support')} ? ' navicon-active' : ''">
                 <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
             </svg>
-            <span>Support</span>
+            <span th:text="#{ui.00950}">Support</span>
         </a>
 
         <!-- Profile -->
@@ -378,7 +364,7 @@
                  th:classappend="${pageTitle != null and pageTitle.contains('Feedback')} ? ' navicon-active' : ''">
                 <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
             </svg>
-            <span>Feedback</span>
+            <span th:text="#{ui.00264}">Feedback</span>
         </a>
 
         <!-- Merch Admin -->
@@ -393,7 +379,7 @@
                 <line x1="3" y1="6" x2="21" y2="6"/>
                 <path d="M16 10a4 4 0 0 1-8 0"/>
             </svg>
-            <span>Merch</span>
+            <span th:text="#{ui.02986}">Merch</span>
         </a>
 
         <!-- Profile -->
@@ -442,7 +428,7 @@
                 <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z" />
                 <path d="m9.5 12 1.8 1.8L15 10" />
             </svg>
-            <span>Verification</span>
+            <span th:text="#{ui.02987}">Verification</span>
         </a>
 
         <!-- Feedback -->
@@ -455,7 +441,7 @@
                  th:classappend="${pageTitle != null and pageTitle.contains('Feedback')} ? ' navicon-active' : ''">
                 <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />
             </svg>
-            <span>Feedback</span>
+            <span th:text="#{ui.00264}">Feedback</span>
         </a>
 
         <!-- Merch Admin -->
@@ -470,7 +456,7 @@
                 <line x1="3" y1="6" x2="21" y2="6"/>
                 <path d="M16 10a4 4 0 0 1-8 0"/>
             </svg>
-            <span>Merch</span>
+            <span th:text="#{ui.02986}">Merch</span>
         </a>
 
         <!-- Profile -->
@@ -504,8 +490,8 @@
             <div class="navheader__brand-slot">
                 <a th:href="@{/}"
                    class="nav-brand-link focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30">
-                    <img alt="One To One Logo" th:src="@{/img/brand/logo.png}" class="nav-brand-logo"/>
-                    <span class="nav-brand-name hidden sm:inline">One To One</span>
+                    <img alt="One To One Logo" th:src="@{/img/brand/logo.png}" class="nav-brand-logo" th:alt="#{ui.02988}"/>
+                    <span class="nav-brand-name hidden sm:inline" th:text="#{ui.01376}">One To One</span>
                 </a>
             </div>
 
@@ -524,7 +510,7 @@
                                         <path d="M14 14h7v7h-7z" />
                                         <path d="M3 14h7v7H3z" />
                                     </svg>
-                                    <span>Dashboard</span>
+                                    <span th:text="#{ui.00308}">Dashboard</span>
                                 </a>
 
                                 <a th:href="@{/calendar}" class="navlink group"
@@ -537,29 +523,13 @@
                                     <span th:text="#{nav.calendar}">Calendar</span>
                                 </a>
 
-                                <a th:href="@{/chat}" class="navlink group"
-                                           th:classappend="${pageTitle != null and (pageTitle.contains('Charlie') or pageTitle.contains('Coach') or pageTitle.contains('Command Centre'))} ? ' navlink-active' : ''">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="navicon" th:classappend="${pageTitle != null and (pageTitle.contains('Charlie') or pageTitle.contains('Coach') or pageTitle.contains('Command Centre'))} ? ' navicon-active' : ''">
-                                        <path d="M12 3v4" />
-                                        <path d="M12 17v4" />
-                                        <path d="M4.93 4.93l2.83 2.83" />
-                                        <path d="M16.24 16.24l2.83 2.83" />
-                                        <path d="M3 12h4" />
-                                        <path d="M17 12h4" />
-                                        <path d="M4.93 19.07l2.83-2.83" />
-                                        <path d="M16.24 7.76l2.83-2.83" />
-                                        <circle cx="12" cy="12" r="3" />
-                                    </svg>
-                                    <span>Charlie</span>
-                                </a>
-
                                 <a th:href="@{/client/trainers}" class="navlink group"
                                            th:classappend="${pageTitle != null and pageTitle.contains('Trainers')} ? ' navlink-active' : ''">
                                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="navicon" th:classappend="${pageTitle != null and pageTitle.contains('Trainers')} ? ' navicon-active' : ''">
                                         <path d="M20 21a8 8 0 0 0-16 0" />
                                         <circle cx="12" cy="8" r="4" />
                                     </svg>
-                                    <span>Trainers</span>
+                                    <span th:text="#{ui.00269}">Trainers</span>
                                 </a>
 
                                 <a th:href="@{/merch}" class="navlink group"
@@ -635,6 +605,23 @@
         </div>
     </div>
 
+    <noscript>
+        <details class="nav-fallback">
+            <summary th:text="#{nav.menu.title}">Browse One To One</summary>
+            <nav th:attr="aria-label=#{nav.primary}" class="nav-fallback__links">
+                <th:block th:replace="~{universal-fragments/layout/navbar :: navLinks}"></th:block>
+            </nav>
+            <div sec:authorize="isAuthenticated()" class="nav-fallback__account">
+                <a th:href="@{/preferences/edit}" th:text="#{ui.00298}">Preferences</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" th:text="#{nav.menu.logout}">Log out</button>
+                </form>
+            </div>
+            <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="nav-fallback__login"
+               th:text="#{auth.login.submit}">Log in</a>
+        </details>
+    </noscript>
+
     <!-- Collapsed navigation menu -->
     <nav th:attr="aria-label=#{nav.primary}" id="siteNavMenu" class="nav-dropdown" aria-hidden="true">
         <div class="mx-auto w-full px-4 sm:px-6 lg:px-8">
@@ -668,37 +655,13 @@
                             <span th:text="#{nav.menu.quickActions}">Quick actions</span>
                         </button>
 
-                        <a th:href="@{/tutorial(restart=true)}"
-                           class="nav-mobile-action"
-                           data-site-tour-replay
-                           th:attr="aria-label=#{nav.menu.replayTour}">
+                        <a th:href="@{/faq(ask=true)}" class="nav-mobile-action">
                             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                 class="navicon">
-                                <path d="M3 12a9 9 0 1 0 3-6.7" />
-                                <path d="M3 4v6h6" />
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="navicon">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M9 9a3 3 0 1 1 4 2.83 1.5 1.5 0 0 0-1 1.42V14m0 3h.01" />
                             </svg>
-                            <span th:text="#{nav.menu.replayTour}">Replay website tour</span>
-                        </a>
-
-                        <a sec:authorize="hasAnyRole('CLIENT','USER') and !hasAnyRole('TRAINER','GYM_ADMIN','PLATFORM_ADMIN','SUPER_ADMIN')"
-                           th:href="@{/chat}"
-                           class="nav-mobile-action"
-                           aria-label="Charlie">
-                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                 class="navicon">
-                                <path d="M12 3v4" />
-                                <path d="M12 17v4" />
-                                <path d="M4.93 4.93l2.83 2.83" />
-                                <path d="M16.24 16.24l2.83 2.83" />
-                                <path d="M3 12h4" />
-                                <path d="M17 12h4" />
-                                <path d="M4.93 19.07l2.83-2.83" />
-                                <path d="M16.24 7.76l2.83-2.83" />
-                                <circle cx="12" cy="12" r="3" />
-                            </svg>
-                            <span>Charlie</span>
+                            <span th:text="#{ui.01546}">Help centre</span>
                         </a>
                     </div>
                 </div>
@@ -709,7 +672,7 @@
                     <div sec:authorize="isAuthenticated()" class="nav-dropdown__account-card">
                         <div class="nav-dropdown__account-meta">
                             <span class="nav-dropdown__account-label" th:text="#{nav.menu.signedInAs}">Signed in as</span>
-                            <a th:href="@{/profile}" class="nav-dropdown__account-name" sec:authentication="name">user</a>
+                            <a th:href="@{/profile}" class="nav-dropdown__account-name" sec:authentication="name" th:text="#{ui.02989}">user</a>
                         </div>
                         <form th:action="@{/logout}" method="post" class="m-0">
                             <input type="hidden" th:if="${_csrf != null}"
@@ -732,5 +695,5 @@
     </nav>
 
     <!-- Toggle behaviour -->
-    <script th:src="@{/js/core/navbar-page.js(v='20260730a')}"></script>
+    <script th:src="@{/js/core/navbar-page.js(v=${assetVersion})}"></script>
 </header>

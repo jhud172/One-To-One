@@ -54,7 +54,7 @@ class ShellPerformanceContractTest {
 
         for (String bundle : List.of(
                 "assistant.css", "authenticated-shell.css", "auth.css", "profile.css",
-                "calendar.css", "dashboard.css", "training.css", "content.css")) {
+                "calendar.css", "dashboard.css", "training.css", "content.css", "guest.css")) {
             assertThat(Path.of("src/main/resources/static/css/bundles", bundle)).exists();
         }
     }
@@ -64,10 +64,26 @@ class ShellPerformanceContractTest {
         String base = read("src/main/resources/templates/base.html");
 
         assertThat(base)
-                .contains("/css/bundles/assistant.css")
+                .doesNotContain("/css/bundles/assistant.css", "tutorial.css", "site-tour.js", "chat/chat.js")
                 .contains("/css/bundles/authenticated-shell.css")
                 .contains("th:each=\"styleBundle : ${uiStyleBundles}\"")
+                .contains("/js/public/guest-experience.js")
                 .contains("has-quick-actions has-platform-panel");
+    }
+
+    @Test
+    void navigationLanguageControlKeepsStableHoverGeometry() throws IOException {
+        String languageSelector = read("src/main/resources/static/css/components/core/language-selector.css");
+
+        assertThat(languageSelector)
+                .contains("background-color 0.24s var(--motion-ease-enter)")
+                .contains(".language-selector__code {")
+                .contains("line-height: 1;")
+                .contains("transform: rotate(45deg);")
+                .contains("transform: rotate(225deg);")
+                .doesNotContain("transform: scale(1.025)")
+                .doesNotContain("translateY(-0.1rem) rotate(45deg)")
+                .doesNotContain("translateY(0.1rem) rotate(225deg)");
     }
 
     @Test
@@ -84,6 +100,18 @@ class ShellPerformanceContractTest {
                 .containsExactly("/css/bundles/profile.css");
         assertThat(bundlesFor("/pricing/checkout"))
                 .containsExactly("/css/bundles/content.css");
+        assertThat(bundlesFor("/pricing"))
+                .containsExactly("/css/bundles/content.css", "/css/bundles/guest.css");
+        assertThat(bundlesFor("/login"))
+                .containsExactly("/css/bundles/auth.css", "/css/bundles/guest.css");
+        assertThat(bundlesFor("/signup/trainer"))
+                .containsExactly("/css/bundles/auth.css", "/css/bundles/guest.css");
+        assertThat(bundlesFor("/explore"))
+                .containsExactly("/css/bundles/guest.css");
+        assertThat(bundlesFor("/dashboard/public"))
+                .containsExactly("/css/bundles/dashboard.css", "/css/bundles/guest.css");
+        assertThat(bundlesFor("/access-denied"))
+                .containsExactly("/css/bundles/guest.css");
     }
 
     @Test
@@ -99,10 +127,10 @@ class ShellPerformanceContractTest {
                 .contains("--shell-floating-control-gap")
                 .contains("--shell-floating-control-clearance")
                 .contains("padding-bottom: calc(var(--shell-platform-panel-height) + var(--shell-local-dock-height) + var(--shell-floating-control-clearance))");
-        assertThat(chat).contains("bottom: calc(var(--shell-platform-panel-height");
+        assertThat(chat).contains(".help-centre", ".chat-panel-premium").doesNotContain(".chat-fab-premium");
         assertThat(quickActions).contains("bottom: calc(var(--shell-platform-panel-height");
         assertThat(dashboard)
-                .contains("bottom: calc(var(--shell-platform-panel-height) + 0.75rem)")
+                .contains("bottom: calc(var(--shell-platform-panel-height) + var(--shell-local-dock-height) + 0.35rem)")
                 .contains("padding-bottom: calc(var(--shell-platform-panel-height) + var(--shell-local-dock-height))");
     }
 

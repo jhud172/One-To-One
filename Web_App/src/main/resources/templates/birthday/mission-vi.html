@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en-GB" xmlns:th="http://www.thymeleaf.org" data-localisation="fixed" data-birthday-experience>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#09071c">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="description" th:content="${pageDescription}" content="A private birthday mission and a promise for the launch of Grand Theft Auto VI.">
+    <title th:text="${pageTitle}">Mission VI - Happy Birthday Dad</title>
+    <link rel="preload" th:href="@{/img/birthday/neon-coast-wide.webp}" href="/img/birthday/neon-coast-wide.webp" as="image" type="image/webp">
+    <link rel="stylesheet" th:href="@{/css/birthday/mission-vi.css(v='20261001v2a')}" href="/css/birthday/mission-vi.css?v=20261001v2a">
+    <script defer th:src="@{/js/birthday/mission-vi.js(v='20261001v2a')}" src="/js/birthday/mission-vi.js?v=20261001v2a"></script>
+</head>
+<body>
+<a class="birthday-skip-link" href="#birthday-main">Skip to your birthday mission</a>
+
+<div class="birthday-intro" data-birthday-intro aria-hidden="true" hidden>
+    <div class="birthday-intro__shutter birthday-intro__shutter--top"></div>
+    <div class="birthday-intro__shutter birthday-intro__shutter--bottom"></div>
+    <div class="birthday-intro__signal">
+        <span class="birthday-intro__eyebrow">Private transmission</span>
+        <strong>MISSION <i>VI</i></strong>
+        <span class="birthday-intro__loading"><b></b></span>
+    </div>
+</div>
+
+<div class="birthday-unlock-takeover" data-birthday-takeover aria-hidden="true" hidden>
+    <div class="birthday-unlock-takeover__rings" aria-hidden="true">
+        <i></i><i></i><i></i>
+    </div>
+    <div class="birthday-unlock-takeover__content">
+        <span>Mission accepted</span>
+        <strong>Gift<br><em>unlocked.</em></strong>
+        <p>GTA VI <i></i> One copy <i></i> For Dad</p>
+    </div>
+    <div class="birthday-unlock-takeover__ticker" aria-hidden="true">
+        <span>IOU verified / No expiry / Launch day / Dad only /</span>
+        <span>IOU verified / No expiry / Launch day / Dad only /</span>
+    </div>
+</div>
+
+<main id="birthday-main" class="birthday-experience is-unlocked" data-birthday-main data-state="open">
+    <nav class="birthday-chapter-rail" data-birthday-chapter-rail aria-label="Birthday mission chapters">
+        <a href="#birthday-opening" data-chapter-link="opening" aria-current="true"><span>Opening</span></a>
+        <a href="#birthday-promise" data-chapter-link="promise"><span>The promise</span></a>
+        <a href="#birthday-countdown" data-chapter-link="countdown"><span>Countdown</span></a>
+        <a href="#birthday-finale" data-chapter-link="finale"><span>Birthday message</span></a>
+    </nav>
+
+    <section id="birthday-opening" class="birthday-hero" data-birthday-chapter="opening" aria-labelledby="birthday-title">
+        <div class="birthday-hero__art" data-birthday-depth aria-hidden="true"></div>
+        <div class="birthday-hero__wash" aria-hidden="true"></div>
+        <div class="birthday-hero__grain" aria-hidden="true"></div>
+        <div class="birthday-hero__aurora" aria-hidden="true"></div>
+
+        <header class="birthday-masthead">
+            <span class="birthday-masthead__mark" aria-hidden="true">VI</span>
+            <p>For Dad <span></span> Birthday transmission</p>
+            <span class="birthday-masthead__status"><i></i> Gift secured</span>
+        </header>
+
+        <div class="birthday-hero__content">
+            <p class="birthday-kicker">Your next big adventure is secured.</p>
+            <h1 id="birthday-title">
+                <span>Mission</span>
+                <em>VI</em>
+            </h1>
+            <p class="birthday-hero__lead">Happy Birthday, Dad. This is your official IOU for <strong>Grand Theft Auto VI.</strong></p>
+
+            <div class="birthday-unlock" data-birthday-unlock>
+                <button class="birthday-hold-button" type="button" data-birthday-hold aria-describedby="hold-help" hidden>
+                    <span class="birthday-hold-button__progress" data-birthday-hold-progress aria-hidden="true"></span>
+                    <span class="birthday-hold-button__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3M6.5 11.5h11v9h-11z"/></svg>
+                    </span>
+                    <span class="birthday-hold-button__copy">
+                        <strong>Hold to unlock</strong>
+                        <small data-birthday-hold-caption>Press and hold your birthday mission</small>
+                    </span>
+                    <span class="birthday-hold-button__chevron" aria-hidden="true"></span>
+                </button>
+                <p id="hold-help" class="birthday-unlock__help" data-birthday-enhancement hidden>Hold the button for a moment. Keyboard: hold Enter or Space. You can also open without holding.</p>
+                <button class="birthday-open-button" type="button" data-birthday-open hidden>Open without holding</button>
+            </div>
+        </div>
+
+        <div class="birthday-hero__release">
+            <span>Current official launch</span>
+            <strong>19.11.2026</strong>
+        </div>
+
+        <a class="birthday-scroll-cue" href="#birthday-promise" data-birthday-scroll aria-label="Continue to the birthday promise">
+            <span>Open the promise</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </a>
+    </section>
+
+    <section id="birthday-promise" class="birthday-promise" data-birthday-promise data-birthday-chapter="promise" aria-labelledby="promise-title">
+        <div class="birthday-promise__glow" aria-hidden="true"></div>
+        <div class="birthday-promise__layout">
+            <div class="birthday-promise__ticket-meta" aria-hidden="true">
+                <span>Mission pass / 006</span>
+                <span>Non-expiring</span>
+            </div>
+            <div class="birthday-promise__number" aria-hidden="true">
+                <span>0</span><span>6</span>
+            </div>
+
+            <div class="birthday-promise__copy">
+                <p class="birthday-kicker birthday-kicker--dark">IOU verified <span aria-hidden="true">✓</span></p>
+                <h2 id="promise-title">One copy.<br><em>All yours.</em></h2>
+                <p>When GTA VI releases, we will buy your copy in the best format for you - a download code or a direct purchase, whichever works best.</p>
+            </div>
+
+            <dl class="birthday-terms" aria-label="Your birthday gift details">
+                <div>
+                    <dt>The gift</dt>
+                    <dd>Grand Theft Auto VI</dd>
+                </div>
+                <div>
+                    <dt>How you receive it</dt>
+                    <dd>Code or direct purchase</dd>
+                </div>
+                <div>
+                    <dt>When</dt>
+                    <dd>From launch day</dd>
+                </div>
+                <div>
+                    <dt>Fine print</dt>
+                    <dd>No chores. No expiry. Dad only.</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <section id="birthday-countdown" class="birthday-countdown" data-birthday-countdown data-birthday-chapter="countdown" data-release-date="2026-11-19T00:00:00Z" aria-labelledby="countdown-title">
+        <div class="birthday-countdown__line" aria-hidden="true"></div>
+        <div class="birthday-countdown__intro">
+            <p class="birthday-kicker">Until the adventure begins</p>
+            <h2 id="countdown-title">The wait is part of the mission.</h2>
+        </div>
+
+        <div class="birthday-countdown__clock" role="timer" aria-label="Time remaining until the birthday mission launch" aria-live="off">
+            <div><strong data-countdown-days>--</strong><span>Days</span></div>
+            <div><strong data-countdown-hours>--</strong><span>Hours</span></div>
+            <div><strong data-countdown-minutes>--</strong><span>Mins</span></div>
+            <div><strong data-countdown-seconds>--</strong><span>Secs</span></div>
+        </div>
+        <p class="birthday-countdown__note" data-countdown-note>Based on the current official release date: 19 November 2026.</p>
+    </section>
+
+    <section id="birthday-finale" class="birthday-finale" data-birthday-chapter="finale" aria-labelledby="finale-title">
+        <div class="birthday-finale__art" aria-hidden="true"></div>
+        <div class="birthday-finale__fireworks" data-birthday-fireworks-layer aria-hidden="true"></div>
+        <div class="birthday-finale__content">
+            <p class="birthday-kicker">A message from us</p>
+            <h2 id="finale-title">Happy Birthday,<br><em>Dad.</em></h2>
+            <p>We wanted to give you something worth waiting for. Your copy is promised, your mission is active, and the first drive is yours.</p>
+            <div class="birthday-finale__actions">
+                <button class="birthday-fireworks-button" type="button" data-birthday-fireworks hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M4.9 4.9l2.8 2.8M2 12h4m10 0h6M4.9 19.1l2.8-2.8M19.1 4.9l-2.8 2.8M12 12l2.7 8.3L12 18.7l-2.7 1.6z"/></svg>
+                    Light up the sky
+                </button>
+                <button class="birthday-replay" type="button" data-birthday-replay hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6M4 4v4.6h4.6"/></svg>
+                    Replay
+                </button>
+            </div>
+        </div>
+        <footer class="birthday-footer">
+            <span>Mission VI</span>
+            <span>Made especially for Dad</span>
+        </footer>
+    </section>
+
+    <div class="birthday-live-region" data-birthday-live aria-live="assertive" aria-atomic="true"></div>
+    <div class="birthday-confetti" data-birthday-confetti aria-hidden="true"></div>
+</main>
+
+<noscript>
+    <div class="birthday-noscript">Happy Birthday, Dad! Your GTA VI copy is promised for launch day. Please enable JavaScript to play the animated reveal.</div>
+</noscript>
+</body>
+</html>

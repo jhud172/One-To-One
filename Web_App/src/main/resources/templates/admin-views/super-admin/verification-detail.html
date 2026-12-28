@@ -1,71 +1,73 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
           xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
-          th:replace="~{base :: layout(${pageTitle} ?: 'Super Admin · Verification Detail', null, ~{::content}, null)}">
+          th:replace="~{base :: layout(${pageTitle} ?: #{ui.00165}, null, ~{::content}, null)}">
 
-    <div th:fragment="content" class="detail-container">
+    <div th:fragment="content" class="detail-container verification-operations-v2">
         <!-- Header with key metadata at top -->
         <div class="detail-header">
             <div class="detail-header-content">
                 <div class="detail-header-meta">
-                    <p class="detail-label">Super Admin</p>
-                    <h1 class="detail-title">Verification Request</h1>
-                    <p class="detail-subtitle">Review trainer verification details and take action.</p>
+                    <p class="detail-label" th:text="#{ui.00142}">Super Admin</p>
+                    <h1 class="detail-title" th:text="#{ui.00143}">Verification Request</h1>
+                    <p class="detail-subtitle" th:text="#{ui.00144}">Review trainer verification details and take action.</p>
                 </div>
                 <!-- Primary actions - sticky on larger screens -->
                 <div class="detail-actions-sticky">
-                    <a th:href="@{/super-admin/verification/queue}" class="detail-btn-secondary">Back to Queue</a>
+                    <a th:href="@{/super-admin/verification/queue}" class="detail-btn-secondary" th:text="#{ui.00145}">Back to Queue</a>
                 </div>
             </div>
         </div>
 
+        <p th:if="${successMessage}" class="operations-review-feedback" role="status" th:text="${successMessage}"></p>
+        <p th:if="${errorMessage}" class="operations-review-feedback" role="alert" th:text="${errorMessage}"></p>
         <!-- Structured content sections -->
         <div class="detail-sections">
 
             <div class="detail-grid-sidebar">
                 <!-- Request Details Section -->
                 <section class="detail-section">
-                    <h2 class="detail-section-title">Request Details</h2>
+                    <h2 class="detail-section-title" th:text="#{ui.00146}">Request Details</h2>
 
                     <div class="detail-section-content">
                         <div class="space-y-4">
                             <div>
                                 <div class="text-sm font-semibold text-slate-900 dark:text-slate-100" th:text="${trainer.firstName + ' ' + trainer.lastName}">Trainer Name</div>
                                 <div class="text-xs text-slate-600 dark:text-slate-400" th:text="${trainer.email}">trainer@example.com</div>
-                                <div class="text-xs text-slate-500 dark:text-slate-500">Trainer ID: <span th:text="${request.trainerUserId}">0</span></div>
+                                <div class="text-xs text-slate-500 dark:text-slate-500"><th:block th:text="#{ui.00147}">Trainer ID:</th:block> <span th:text="${request.trainerUserId}">0</span></div>
                             </div>
 
                             <div class="detail-metadata">
                                 <div class="detail-metadata-item">
-                                    <p class="detail-metadata-label">Gym</p>
+                                    <p class="detail-metadata-label" th:text="#{ui.00148}">Gym</p>
                                     <p class="detail-metadata-value">
-                                        <span th:if="${request.gymId} != null">Gym ID <span th:text="${request.gymId}">0</span></span>
-                                        <span th:if="${request.gymId} == null">Independent</span>
+                                        <span th:if="${request.gymId} != null"><th:block th:text="#{ui.00149}">Gym ID</th:block> <span th:text="${request.gymId}">0</span></span>
+                                        <span th:if="${request.gymId} == null" th:text="#{ui.00150}">Independent</span>
                                     </p>
                                 </div>
                                 <div class="detail-metadata-item">
-                                    <p class="detail-metadata-label">Status</p>
+                                    <p class="detail-metadata-label" th:text="#{ui.00006}">Status</p>
                                     <p class="detail-metadata-value">
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                                               th:classappend="${request.status.name()} == 'PENDING' ? ' bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400' :
                                               (${request.status.name()} == 'NEEDS_INFO' ? ' bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400' :
                                               (${request.status.name()} == 'APPROVED' ? ' bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
                                               ' bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'))"
-                                              th:text="${request.status.name().replace('_', ' ')}">PENDING</span>
+                                              th:text="${request.status.name() == 'PENDING'} ? #{ui.00168} : (${request.status.name() == 'NEEDS_INFO'} ? #{ui.00169} : (${request.status.name() == 'APPROVED'} ? #{ui.00170} : #{ui.00171}))">PENDING</span>
                                     </p>
                                 </div>
                                 <div class="detail-metadata-item">
-                                    <p class="detail-metadata-label">Submitted</p>
-                                    <p class="detail-metadata-value" th:text="${#temporals.format(request.submittedAt, 'MMM dd, yyyy HH:mm')}">Jan 1, 2024 12:00</p>
+                                    <p class="detail-metadata-label" th:text="#{ui.00151}">Submitted</p>
+                                    <p class="detail-metadata-value" th:text="${#temporals.format(request.submittedAt.atZone(T(java.time.ZoneId).of('Europe/London')), 'd MMM yyyy HH:mm')}">Jan 1, 2024 12:00</p>
                                 </div>
                                 <div class="detail-metadata-item">
-                                    <p class="detail-metadata-label">Reviewed</p>
+                                    <p class="detail-metadata-label" th:text="#{ui.00152}">Reviewed</p>
                                     <p class="detail-metadata-value">
-                                        <span th:if="${request.reviewedAt != null}" th:text="${#temporals.format(request.reviewedAt, 'MMM dd, yyyy HH:mm')}">Jan 2, 2024 08:00</span>
+                                        <span th:if="${request.reviewedAt != null}" th:text="${#temporals.format(request.reviewedAt.atZone(T(java.time.ZoneId).of('Europe/London')), 'd MMM yyyy HH:mm')}">Jan 2, 2024 08:00</span>
                                         <span th:if="${request.reviewedAt == null}">—</span>
                                     </p>
                                 </div>
                                 <div class="detail-metadata-item">
-                                    <p class="detail-metadata-label">Reviewer</p>
+                                    <p class="detail-metadata-label" th:text="#{ui.00153}">Reviewer</p>
                                     <p class="detail-metadata-value">
                                         <span th:if="${reviewer != null}" th:text="${reviewer.firstName + ' ' + reviewer.lastName}">Reviewer</span>
                                         <span th:if="${reviewer == null}">—</span>
@@ -74,58 +76,63 @@
                             </div>
 
                             <div>
-                                <div class="detail-metadata-label">Trainer Notes</div>
+                                <div class="detail-metadata-label" th:text="#{ui.00154}">Trainer Notes</div>
                                 <p class="mt-1 text-sm text-slate-700 dark:text-slate-300" th:text="${request.notes} ?: '—'">Notes</p>
                             </div>
                             <div>
-                                <div class="detail-metadata-label">Admin Notes</div>
+                                <div class="detail-metadata-label" th:text="#{ui.00155}">Admin Notes</div>
                                 <p class="mt-1 text-sm text-slate-700 dark:text-slate-300" th:text="${request.adminNotes} ?: '—'">Admin notes</p>
                             </div>
                         </div>
                     </div>
+                    <div class="detail-section-content">
+                        <div th:replace="~{universal-fragments/verification/evidence :: documents(${reviewDocuments[request.id]}, ${request.id}, false)}"></div>
+                        <div th:replace="~{universal-fragments/verification/evidence :: timeline(${reviewEvents[request.id]})}"></div>
+                    </div>
                 </section>
 
                 <!-- Actions Section -->
-                <section class="detail-section">
-                    <h2 class="detail-section-title">Actions</h2>
+                <section class="detail-section" th:if="${!reviewClosed}">
+                    <h2 class="detail-section-title" th:text="#{ui.00135}">Actions</h2>
 
                     <div class="detail-section-content">
                         <div class="space-y-4">
-                            <form th:action="@{/super-admin/verification/{id}/approve(id=${request.id})}" method="post" class="space-y-3">
+                            <form th:action="@{/super-admin/verification/{id}/approve(id=${request.id})}" method="post" th:attr="data-confirm=#{ui.00158}" class="space-y-3">
                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                                 <div>
-                                    <label for="approveAdminNotes" class="detail-metadata-label">Approval Notes (Optional)</label>
-                                    <textarea id="approveAdminNotes" name="adminNotes" rows="3" maxlength="1000"
+                                    <label for="approveAdminNotes" class="detail-metadata-label" th:text="#{ui.00156}">Approval Notes (Optional)</label>
+                                    <textarea id="approveAdminNotes" name="adminNotes" th:text="${verificationDraftAction == 'approve'} ? ${verificationDraftNotes} : ''" rows="3" maxlength="1000"
                                               class="mt-2 block w-full rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-2.5 text-slate-700 dark:text-slate-200 placeholder-slate-500 dark:placeholder-slate-400"
-                                              placeholder="Optional note to include in the approval email..."></textarea>
+                                              placeholder="Optional note to include in the approval email..." th:placeholder="#{ui.00157}"></textarea>
                                 </div>
-                                <button type="submit" class="inline-flex w-full min-h-11 items-center justify-center rounded-xl bg-green-600 px-6 py-2 text-sm font-semibold text-white hover:bg-green-700">
+                                <label class="operations-qualification-check"><input type="checkbox" name="qualificationsChecked" value="true" required><span th:text="#{ui.operations.qualifications}"></span></label>
+                                <button type="submit" class="inline-flex w-full min-h-11 items-center justify-center rounded-xl bg-green-600 px-6 py-2 text-sm font-semibold text-white hover:bg-green-700" th:text="#{ui.00158}">
                                     Approve Trainer
                                 </button>
                             </form>
 
-                            <form th:action="@{/super-admin/verification/{id}/reject(id=${request.id})}" method="post" class="space-y-3">
+                            <form th:action="@{/super-admin/verification/{id}/reject(id=${request.id})}" method="post" th:attr="data-confirm=#{ui.00161}" class="space-y-3">
                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                                 <div>
-                                    <label for="rejectAdminNotes" class="detail-metadata-label">Rejection Reason <span class="text-red-500">*</span></label>
-                                    <textarea id="rejectAdminNotes" name="adminNotes" rows="3" required maxlength="1000"
+                                    <label for="rejectAdminNotes" class="detail-metadata-label"><th:block th:text="#{ui.00159}">Rejection Reason</th:block> <span class="text-red-500">*</span></label>
+                                    <textarea id="rejectAdminNotes" name="adminNotes" th:text="${verificationDraftAction == 'reject'} ? ${verificationDraftNotes} : ''" rows="3" required maxlength="1000"
                                               class="mt-2 block w-full rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-2.5 text-slate-700 dark:text-slate-200 placeholder-slate-500 dark:placeholder-slate-400"
-                                              placeholder="Explain why this trainer is being rejected..."></textarea>
+                                              placeholder="Explain why this trainer is being rejected..." th:placeholder="#{ui.00160}"></textarea>
                                 </div>
-                                <button type="submit" class="inline-flex w-full min-h-11 items-center justify-center rounded-xl bg-red-600 px-6 py-2 text-sm font-semibold text-white hover:bg-red-700">
+                                <button type="submit" class="inline-flex w-full min-h-11 items-center justify-center rounded-xl bg-red-600 px-6 py-2 text-sm font-semibold text-white hover:bg-red-700" th:text="#{ui.00161}">
                                     Reject Trainer
                                 </button>
                             </form>
 
-                            <form th:action="@{/super-admin/verification/{id}/request-info(id=${request.id})}" method="post" class="space-y-3">
+                            <form th:action="@{/super-admin/verification/{id}/request-info(id=${request.id})}" method="post" th:attr="data-confirm=#{ui.00164}" class="space-y-3">
                                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                                 <div>
-                                    <label for="requestInfoAdminNotes" class="detail-metadata-label">Request Information <span class="text-red-500">*</span></label>
-                                    <textarea id="requestInfoAdminNotes" name="adminNotes" rows="3" required maxlength="1000"
+                                    <label for="requestInfoAdminNotes" class="detail-metadata-label"><th:block th:text="#{ui.00162}">Request Information</th:block> <span class="text-red-500">*</span></label>
+                                    <textarea id="requestInfoAdminNotes" name="adminNotes" th:text="${verificationDraftAction == 'request-info'} ? ${verificationDraftNotes} : ''" rows="3" required maxlength="1000"
                                               class="mt-2 block w-full rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 px-4 py-2.5 text-slate-700 dark:text-slate-200 placeholder-slate-500 dark:placeholder-slate-400"
-                                              placeholder="Describe what additional information is needed..."></textarea>
+                                              placeholder="Describe what additional information is needed..." th:placeholder="#{ui.00163}"></textarea>
                                 </div>
-                                <button type="submit" class="inline-flex w-full min-h-11 items-center justify-center rounded-xl bg-orange-600 px-6 py-2 text-sm font-semibold text-white hover:bg-orange-700">
+                                <button type="submit" class="inline-flex w-full min-h-11 items-center justify-center rounded-xl bg-orange-600 px-6 py-2 text-sm font-semibold text-white hover:bg-orange-700" th:text="#{ui.00164}">
                                     Request Info
                                 </button>
                             </form>

@@ -1,34 +1,35 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
-          th:replace="~{base :: layout('404 - Page Not Found', null, ~{::content}, null)}">
+          th:replace="~{base :: layout(#{ui.02381}, null, ~{::content}, null)}">
 
-<div th:fragment="content">
+<div th:fragment="content" class="guest-experience guest-experience--error guest-error" data-guest-scene>
+    <div class="guest-error__trace" aria-hidden="true"></div>
     <section class="error-page" aria-labelledby="error-title">
-        <div class="error-card error-card--not-found">
+        <div class="error-card error-card--not-found guest-panel" data-guest-reveal>
             <div class="error-status">
                 <span class="error-status__code">404</span>
-                <span class="error-status__label">Not found</span>
+                <span class="error-status__label" th:text="#{ui.02375}">Not found</span>
             </div>
 
             <div class="error-card__body">
-                <p class="error-eyebrow">Missing page</p>
-                <h1 id="error-title" class="error-title">Page not found</h1>
-                <p class="error-copy">The page you requested does not exist or has moved.</p>
+                <p class="error-eyebrow" th:text="#{ui.02376}">Missing page</p>
+                <h1 id="error-title" class="error-title" th:text="#{ui.02377}">Page not found</h1>
+                <p class="error-copy" th:text="#{ui.02378}">The page you requested does not exist or has moved.</p>
 
                 <div th:if="${requestPath}" class="error-mini-panel">
-                    <span>Attempted path</span>
+                    <span th:text="#{ui.02379}">Attempted path</span>
                     <code th:text="${requestPath}">/missing-page</code>
                 </div>
 
                 <div class="error-actions">
-                    <a th:href="@{/dashboard}" class="error-button error-button--primary">Dashboard</a>
-                    <a th:href="@{/}" class="error-button error-button--secondary">Home</a>
-                    <button type="button" data-history-back data-history-fallback="/" class="error-button error-button--ghost">Go back</button>
+                    <a th:href="@{/explore}" class="error-button error-button--primary" th:text="#{ui.00432}">Explore trainers</a>
+                    <a th:href="@{/}" class="error-button error-button--secondary" th:text="#{ui.01401}">Home</a>
+                    <button type="button" hidden data-history-back data-history-fallback="/" class="error-button error-button--ghost" th:text="#{ui.02373}">Go back</button>
                 </div>
 
-                <div class="error-link-grid" aria-label="Helpful links">
-                    <a th:href="@{/calendar}" class="error-link">Calendar</a>
-                    <a th:href="@{/profile}" class="error-link">Profile</a>
-                    <a th:href="@{/workouts}" class="error-link">Workouts</a>
+                <div class="error-link-grid" aria-label="Helpful links" th:attr="aria-label=#{ui.02380}">
+                    <a th:href="@{/faq}" class="error-link" th:text="#{ui.00530}">FAQ</a>
+                    <a th:href="@{/pricing}" class="error-link" th:text="#{ui.01471}">Pricing</a>
+                    <a th:href="@{/support}" class="error-link" th:text="#{ui.01470}">Contact support</a>
                 </div>
             </div>
         </div>

@@ -2,55 +2,57 @@
 <footer xmlns:th="http://www.thymeleaf.org"
         xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
         th:fragment="footer"
-        sec:authorize="!isAuthenticated()"
-        class="footer-redesign mt-12">
+        class="footer-redesign mt-12"
+        th:classappend="${#authorization.expression('isAuthenticated()')} ? 'footer-redesign--account' : ''">
 
     <div class="footer-container">
-        <div class="footer-main">
+        <div class="footer-main" sec:authorize="!isAuthenticated()">
             <div class="footer-brand">
                 <a th:href="@{/}" class="footer-brand-link">
                     <img th:src="@{/img/brand/logo.png}" alt="" class="footer-logo-img" />
                     <span class="footer-brand-copy">
-                        <span class="footer-brand-name">One To One</span>
-                        <span class="footer-brand-tagline">Train with purpose. Coach with clarity.</span>
+                        <span class="footer-brand-name" th:text="#{ui.01376}">One To One</span>
+                        <span class="footer-brand-tagline" th:text="#{ui.02975}">Train with purpose. Coach with clarity.</span>
                     </span>
                 </a>
-                <p class="footer-brand-note">Verified coaching. Structured progress. One trusted platform.</p>
+                <p class="footer-brand-note" th:text="#{ui.02976}">Verified coaching. Structured progress. One trusted platform.</p>
             </div>
 
-            <nav class="footer-navigation" aria-label="Footer navigation">
-                <p class="footer-label">Explore</p>
+            <nav class="footer-navigation" aria-label="Footer navigation" th:attr="aria-label=#{ui.02977}">
+                <p class="footer-label" th:text="#{ui.00396}">Explore</p>
                 <ul role="list" class="footer-link-list">
-                    <li><a th:href="@{/about}" class="footer-link">About</a></li>
-                    <li><a th:href="@{/explore}" class="footer-link">Trainers</a></li>
-                    <li><a th:href="@{/pricing}" class="footer-link">Pricing</a></li>
-                    <li><a th:href="@{/faq}" class="footer-link">FAQ</a></li>
-                    <li><a th:href="@{/login}" class="footer-link">Log in</a></li>
+                    <li><a th:href="@{/about}" class="footer-link" th:text="#{ui.01545}">About</a></li>
+                    <li><a th:href="@{/explore}" class="footer-link" th:text="#{ui.00269}">Trainers</a></li>
+                    <li><a th:href="@{/pricing}" class="footer-link" th:text="#{ui.01471}">Pricing</a></li>
+                    <li><a th:href="@{/faq}" class="footer-link" th:text="#{ui.00530}">FAQ</a></li>
+                    <li><a th:href="@{/login}" class="footer-link" th:text="#{ui.01204}">Log in</a></li>
                 </ul>
             </nav>
 
             <div class="footer-conversion">
-                <p class="footer-label">Ready when you are</p>
-                <p class="footer-conversion-title">Find your fit.</p>
+                <p class="footer-label" th:text="#{ui.01541}">Ready when you are</p>
+                <p class="footer-conversion-title" th:text="#{ui.02978}">Find your fit.</p>
                 <a th:href="@{/signup}" class="footer-cta">
-                    <span>Get started</span>
+                    <span th:text="#{ui.01275}">Get started</span>
                     <span class="footer-cta-arrow" aria-hidden="true">&rarr;</span>
                 </a>
             </div>
         </div>
 
         <div class="footer-lower">
-            <p class="footer-copyright">&copy; 2026 Crystal Productions. One To One.</p>
+            <p class="footer-copyright" th:text="#{ui.footer.copyright(${#temporals.format(#temporals.createNow(), 'yyyy')})}">&copy; Crystal Productions. One To One.</p>
 
-            <p class="footer-trust">
+            <p class="footer-trust" sec:authorize="!isAuthenticated()">
                 <span class="footer-trust-dot" aria-hidden="true"></span>
-                Verified trainers &middot; Secure platform payments
+                <th:block th:text="#{ui.02980}">Verified trainers · Secure platform payments</th:block>
             </p>
 
-            <nav class="footer-legal-links" aria-label="Legal">
-                <a th:href="@{/policies/privacy}" class="footer-legal-link">Privacy</a>
-                <a th:href="@{/policies/terms}" class="footer-legal-link">Terms</a>
-                <a th:href="@{/policies/payments}" class="footer-legal-link">Payments</a>
+            <nav class="footer-legal-links" aria-label="Legal" th:attr="aria-label=#{ui.02981}">
+                <a th:href="@{/faq(ask=true)}" class="footer-legal-link" th:text="#{ui.01546}">Help centre</a>
+                <a sec:authorize="isAuthenticated()" th:href="@{/support}" class="footer-legal-link" th:text="#{ui.00950}">Support</a>
+                <a th:href="@{/policies/privacy}" class="footer-legal-link" th:text="#{ui.02982}">Privacy</a>
+                <a th:href="@{/policies/terms}" class="footer-legal-link" th:text="#{ui.01519}">Terms</a>
+                <a th:href="@{/policies/payments}" class="footer-legal-link" th:text="#{ui.00830}">Payments</a>
             </nav>
         </div>
     </div>

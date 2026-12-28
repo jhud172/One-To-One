@@ -65,7 +65,7 @@ class LoginPageAccessibilityContractTest {
                 .contains(".nav-login-cta__icon::before")
                 .contains("transform-origin: left center")
                 .contains(".nav-login-cta:hover .nav-login-cta__icon::before")
-                .contains("transition-duration: 1.5s")
+                .contains("transition-duration: 1s")
                 .contains("transition-timing-function: linear");
     }
 
@@ -82,7 +82,7 @@ class LoginPageAccessibilityContractTest {
                 .contains("transform: scale(1.025)")
                 .doesNotContain(".dev-mode-pill--navbar:hover {\n        border-color: rgba(180, 83, 9, 0.42)")
                 .contains(".dev-mode-pill--navbar:hover .dev-mode-pill__icon::before")
-                .contains("transition-duration: 3s")
+                .contains("transition-duration: 1s")
                 .contains("transition-timing-function: linear");
     }
 
@@ -119,5 +119,53 @@ class LoginPageAccessibilityContractTest {
                 .contains("descriptionIds.add(\"loginValidationError\")")
                 .doesNotContain("reportValidity()")
                 .doesNotContain("setCustomValidity(");
+    }
+
+    @Test
+    void authenticationJourneysStayProgressiveAccessibleAndMotionAware() throws IOException {
+        String base = Files.readString(Path.of("src/main/resources/templates/base.html"));
+        String client = Files.readString(Path.of("src/main/resources/templates/public-views/auth/signup-client.html"));
+        String trainer = Files.readString(Path.of("src/main/resources/templates/public-views/auth/signup-trainer.html"));
+        String gym = Files.readString(Path.of("src/main/resources/templates/public-views/auth/signup-gym.html"));
+        String trainerSuccess = Files.readString(Path.of("src/main/resources/templates/public-views/auth/signup-trainer-success.html"));
+        String gymApplication = Files.readString(Path.of("src/main/resources/templates/public-views/auth/signup-gym-application.html"));
+        String emailVerification = Files.readString(Path.of("src/main/resources/templates/public-views/verify/email-code.html"));
+        String script = Files.readString(Path.of("src/main/resources/static/js/auth/auth-experience.js"));
+        String stylesheet = Files.readString(Path.of("src/main/resources/static/css/components/public/auth-journey.css"));
+
+        assertThat(base)
+                .contains("authPageLayout == true")
+                .contains("/js/auth/auth-experience.js(v=${assetVersion})");
+        assertThat(client)
+                .contains("data-auth-wizard")
+                .contains("auth-wizard__nav--two")
+                .contains("data-password-strength=\"password\"")
+                .doesNotContain("style=");
+        assertThat(trainer)
+                .contains("data-auth-wizard")
+                .contains("auth-wizard__nav--three")
+                .doesNotContain("style=");
+        assertThat(gym)
+                .contains("data-auth-wizard")
+                .contains("auth-wizard__nav--three")
+                .doesNotContain("style=");
+        assertThat(trainerSuccess)
+                .contains("auth-credential-card")
+                .contains("auth-completion-actions");
+        assertThat(gymApplication)
+                .contains("auth-application-card")
+                .contains("auth-application-message");
+        assertThat(emailVerification)
+                .contains("guest-auth--verify")
+                .contains("autocomplete=\"one-time-code\"");
+        assertThat(script)
+                .contains("(prefers-reduced-motion: reduce)")
+                .contains("aria-valuenow")
+                .contains("auth:rolechange")
+                .contains("setRegionAvailable");
+        assertThat(stylesheet)
+                .contains(".auth-flow-ready .auth-wizard__step[hidden]")
+                .contains("@media (prefers-reduced-motion: reduce)")
+                .contains(".auth-wizard__nav--three");
     }
 }

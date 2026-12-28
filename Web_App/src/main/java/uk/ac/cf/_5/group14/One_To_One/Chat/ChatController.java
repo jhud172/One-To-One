@@ -215,10 +215,10 @@ public class ChatController {
             @RequestParam(name = "limit", defaultValue = "200") int limit
     ) {
         User user = requireUser(principal);
-        CoachConversation conversation = coachConversationService
-            .findLatest(user.getId())
-            .orElseGet(() -> coachConversationService.create(user.getId()));
-        List<CoachMessage> msgs = coachMessageService.listRecent(conversation, limit);
+        // Opening Help must not create empty conversations.
+        List<CoachMessage> msgs = coachConversationService.findLatest(user.getId())
+                .map(conversation -> coachMessageService.listRecent(conversation, limit))
+                .orElseGet(List::of);
 
         List<Map<String, Object>> out = msgs.stream()
                 .map(this::toPopupHistoryItem)

@@ -53,7 +53,7 @@
     .navheader__bar {
         display: grid;
         grid-template-areas: "brand nav banner";
-        grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+        grid-template-columns: max-content minmax(0, 1fr) auto;
         align-items: center;
         gap: clamp(0.75rem, 1.2vw, 1.25rem);
         min-height: 80px;
@@ -114,7 +114,7 @@
     @media (min-width: 1249px) {
         .navheader__bar--guest,
         .navheader-bar-guest {
-            grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+            grid-template-columns: max-content minmax(0, 1fr) auto;
             gap: clamp(1rem, 2vw, 2rem);
         }
 
@@ -182,7 +182,7 @@
         display: flex;
         align-items: center;
         gap: var(--nav-link-gap);
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         min-width: 0;
     }
 
@@ -312,7 +312,7 @@
 
     .nav-login-cta:hover .nav-login-cta__icon::before {
         transform: scaleX(1);
-        transition-duration: 1.5s;
+        transition-duration: 1s;
         transition-timing-function: linear;
     }
 
@@ -1196,6 +1196,16 @@
         overflow: hidden;
     }
 
+    body > main,
+    body > footer {
+        transition: filter 240ms ease;
+    }
+
+    body.site-nav-open > main[data-site-nav-inert],
+    body.site-nav-open > footer[data-site-nav-inert] {
+        filter: blur(6px);
+    }
+
     body[data-overlay-owner="site-navigation"] #chatWidget,
     body[data-overlay-owner="site-navigation"] #quickActionsRoot,
     body[data-overlay-owner="site-navigation"] #platformPanelRoot {
@@ -1556,10 +1566,11 @@
         min-height: 44px;
         border-radius: 0.875rem;
         padding: 0.5rem 0.75rem;
-        margin: -0.5rem -0.75rem;
+        margin: 0;
         transition: border-color var(--motion-duration-micro) var(--motion-ease-standard), box-shadow var(--motion-duration-micro) var(--motion-ease-standard), background-color var(--motion-duration-micro) var(--motion-ease-standard);
         text-decoration: none;
         position: relative;
+        z-index: 2;
         overflow: visible;
         border: 2px solid transparent;
     }
@@ -1613,7 +1624,7 @@
         transform: scaleX(0);
         opacity: 0;
         transform-origin: left;
-        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
     }
 
     @keyframes pulse-green-border-dark {
@@ -1895,7 +1906,7 @@
         }
     }
 
-    @media (max-width: 880px) {
+    @media (max-width: 1377px) {
         .navheader {
             --nav-banner-max-width: min(20.5rem, calc(100vw - 12rem));
             --nav-menu-panel-width: min(24rem, calc(100vw - 1.5rem));
@@ -1903,12 +1914,12 @@
 
         .navheader__bar {
             grid-template-areas: "brand banner toggle";
-            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            grid-template-columns: max-content minmax(0, 1fr) auto;
             gap: 0.75rem;
             padding: 0.8rem 0;
         }
 
-        .navheader__nav-slot {
+        .navheader__bar .navheader__nav-slot {
             display: none;
         }
 
@@ -1931,9 +1942,9 @@
             overflow: hidden;
             overscroll-behavior: none;
             padding: 0.5rem 0 max(0.75rem, env(safe-area-inset-bottom));
-            background: rgba(248, 250, 252, 0.72);
-            -webkit-backdrop-filter: blur(12px);
-            backdrop-filter: blur(12px);
+            background: transparent;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
         }
 
         .nav-dropdown > div {
@@ -1981,7 +1992,7 @@
         }
     }
 
-    @media (max-width: 880px) {
+    @media (max-width: 1377px) {
         .navheader {
             --nav-banner-max-width: min(15rem, calc(100vw - 8.75rem));
             --nav-menu-panel-width: min(23rem, calc(100vw - 1rem));
@@ -1989,7 +2000,7 @@
 
         .navheader__bar {
             grid-template-areas: "brand banner toggle";
-            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            grid-template-columns: max-content minmax(0, 1fr) auto;
             gap: 0.55rem;
         }
 
@@ -2029,6 +2040,12 @@
         }
     }
 
+    @media (max-width: 767px) {
+        .navheader .nav-brand-name {
+            display: none;
+        }
+    }
+
     @media (max-width: 450px) {
         .navheader {
             --nav-banner-max-width: min(12.75rem, calc(100vw - 6.5rem));
@@ -2038,23 +2055,37 @@
 
         .navheader__bar {
             padding: 0.82rem 0;
-            gap: 0.45rem;
+            gap: 0.125rem;
+        }
+
+        .navheader .navheader__banner-slot .authsurface {
+            gap: 0;
+        }
+
+        .navheader .navheader__banner-slot .dev-mode-pill {
+            width: 2.75rem;
+            height: 2.75rem;
+            min-height: 2.75rem;
+        }
+
+        .nav-brand-link {
+            padding: 0;
         }
 
         .nav-brand-logo {
-            height: 2.9rem;
-            width: 3.27rem;
+            height: 2.5rem;
+            width: 2.5rem;
         }
 
         .nav-dropdown-trigger {
-            width: 3rem;
-            min-width: 3rem;
-            height: 3rem;
+            width: 2.75rem;
+            min-width: 2.75rem;
+            height: 2.75rem;
             border-radius: 1rem;
         }
 
         .nav-auth-container {
-            padding: 0.18rem 0.3rem;
+            padding: 0;
         }
 
         .nav-login-cta {
@@ -2073,8 +2104,8 @@
         }
 
         .navheader .floating-profile-card__top {
-            gap: 0.34rem;
-            padding: 0.22rem 0.28rem;
+            gap: 0.125rem;
+            padding: 0.125rem 0;
         }
 
         .navheader .floating-profile-card__avatar {
@@ -2084,7 +2115,7 @@
         }
 
         .navheader .floating-profile-card__handle {
-            max-width: 5.5rem;
+            display: none;
             font-size: 0.75rem;
         }
 
@@ -2141,8 +2172,7 @@
             min-height: 44px;
         }
 
-        .navheader .floating-profile-card__avatar-wrap,
-        .navheader .floating-profile-card__handle {
+        .navheader .floating-profile-card__avatar-wrap {
             display: inline-flex;
             align-items: center;
         }
@@ -2205,6 +2235,8 @@
         .nav-login-cta::before,
         .nav-login-cta__icon,
         .nav-login-cta__icon::before,
+        body > main,
+        body > footer,
         .navicon,
         .nav-auth-container,
         .nav-auth-container .floating-profile-card,
@@ -2248,4 +2280,17 @@
             transform: translateX(-50%) translateY(0) scaleX(1);
         }
     }
+}
+
+/* Keep account identity readable over every custom profile cover. */
+body.version-two .navheader .floating-profile-card__top .floating-profile-card__handle {
+  padding: .35rem .45rem; border-radius: .4rem;
+  background: var(--v2-surface); color: var(--v2-ink); text-shadow: none;
+}
+
+/* Public navigation fits before the larger account controls do. */
+@media (min-width: 1152px) and (max-width: 1377px) {
+    .navheader__bar.navheader-bar-guest { grid-template-areas: "brand nav banner"; }
+    .navheader__bar.navheader-bar-guest .navheader__nav-slot { display: flex; }
+    .navheader__bar.navheader-bar-guest .navheader__toggle-slot { display: none; }
 }

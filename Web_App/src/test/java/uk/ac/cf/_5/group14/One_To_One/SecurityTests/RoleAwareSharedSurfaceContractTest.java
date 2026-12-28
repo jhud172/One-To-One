@@ -79,29 +79,26 @@ class RoleAwareSharedSurfaceContractTest {
         String css = read("src/main/resources/static/css/components/core/role-surfaces.css");
 
         assertThat(workout)
-                .contains("role=\"dialog\"")
-                .contains("aria-hidden=\"true\" inert")
+                .contains("<dialog class=\"studio-dialog\" aria-labelledby=\"studio-custom-title\" data-custom-dialog>")
+                .contains("data-custom-status role=\"status\" aria-live=\"polite\"")
                 .contains("/js/workouts/workout-studio.js(v=${assetVersion})")
-                .contains("role=\"tablist\" aria-label=\"Workout studio views\"")
-                .contains("role=\"tab\" aria-selected=\"true\"")
+                .contains("role=\"tablist\" th:attr=\"aria-label=#{ui.02877}\"")
+                .contains("role=\"tab\" aria-controls=\"studio-panel-my-workouts\"")
                 .contains("role=\"tabpanel\" aria-labelledby=\"studio-tab-my-workouts\"")
-                .contains("data-filter=\"chest\" aria-pressed=\"false\"")
-                .contains("for=\"exercise-library-search\"")
+                .contains("hidden=${studioMode != 'my-workouts'}")
+                .contains("for=\"studio-exercise-search\"")
+                .contains("for=\"studio-category\"")
+                .contains("for=\"studio-custom-name\"")
                 .doesNotContain("<main class=\"workout-studio\"");
         assertThat(script)
-                .contains("panel?.removeAttribute('inert')")
-                .contains("panel?.setAttribute('inert', '')")
-                .contains("event.key === 'Escape'")
-                .contains("event.key === 'Tab'")
+                .contains("dialog.showModal()")
+                .contains("querySelector('[data-close-custom]').addEventListener('click', () => dialog.close())")
                 .contains("event.key === 'ArrowRight'")
-                .contains("tab.setAttribute('aria-selected', active ? 'true' : 'false')")
-                .contains("tag.setAttribute('aria-pressed', 'true')")
-                .contains("custom-exercise-btn-cancel")
-                .contains("toast.setAttribute('role', type === 'error' ? 'alert' : 'status')");
-        assertThat(workout)
-                .contains("for=\"custom-exercise-name\"")
-                .contains("for=\"custom-exercise-category\"")
-                .contains("for=\"custom-exercise-difficulty\"");
+                .contains("event.key === 'ArrowLeft'")
+                .contains("tab.setAttribute('aria-selected', String(active))")
+                .contains("tab.tabIndex = active ? 0 : -1")
+                .contains("panel.hidden = panel.dataset.modePanel !== value")
+                .contains("customStatus.textContent = studio.dataset.customFailed");
         assertThat(css)
                 .contains("min-height: 44px")
                 .contains("prefers-reduced-motion")
@@ -117,7 +114,9 @@ class RoleAwareSharedSurfaceContractTest {
         String navbarCss = read("src/main/resources/static/css/components/core/navbar.css");
         String inboxScript = read("src/main/resources/static/js/messaging/inbox.js");
 
-        assertThat(workoutCss).contains("min-height: 44px");
+        assertThat(workoutCss)
+                .containsPattern("\\.studio-mode-nav a \\{[^}]*min-height:\\s*44px")
+                .containsPattern("\\.studio-row__actions button \\{[^}]*min-height:\\s*44px");
         assertThat(calendarCss)
                 .contains("min-height: 2.75rem")
                 .contains("button[aria-label=\"Toggle workout heatmap legend\"]")
@@ -154,20 +153,20 @@ class RoleAwareSharedSurfaceContractTest {
     void calendarDrawerAndGoalViewsExposeCompleteKeyboardPatterns() throws IOException {
         String month = read("src/main/resources/templates/shared-views/calendar/month.html");
         String week = read("src/main/resources/templates/shared-views/calendar/week.html");
-        String drawer = read("src/main/resources/templates/shared-views/calendar/fragments/schedule-drawer-week.html");
+        String drawer = read("src/main/resources/templates/shared-views/calendar/fragments/schedule-drawer.html");
         String calendarScript = read("src/main/resources/static/js/calendar/calendar-ux.js");
         String goals = read("src/main/resources/templates/client-views/goals/index.html");
         String goalsScript = read("src/main/resources/static/js/goals/goal-pages.js");
 
         assertThat(month)
-                .contains("<h1 class=\"sr-only\">Calendar month view</h1>")
+                .contains("<h1 class=\"sr-only\" th:text=\"#{ui.01790}\">Calendar month view</h1>")
                 .contains("class=\"calendar-singular-list\"")
                 .contains("tabindex=\"0\"")
                 .contains("id=\"sticker-tooltip\"")
                 .contains("aria-hidden=\"true\" hidden")
                 .contains("/js/calendar/month.js(v=${assetVersion})");
         assertThat(week)
-                .contains("<h1 class=\"sr-only\">Calendar week view</h1>")
+                .contains("<h1 class=\"sr-only\" th:text=\"#{ui.01854}\">Calendar week view</h1>")
                 .contains("class=\"calendar-singular-list\"")
                 .contains("tabindex=\"0\"")
                 .contains("/js/calendar/week.js(v=${assetVersion})")

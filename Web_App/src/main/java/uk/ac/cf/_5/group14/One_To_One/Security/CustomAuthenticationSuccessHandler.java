@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import uk.ac.cf._5.group14.One_To_One.Explore.TrainerSelection;
 import uk.ac.cf._5.group14.One_To_One.Security.SocialAuth.SocialAuthAccountService;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Users.UserLookupService;
@@ -32,6 +33,9 @@ public class CustomAuthenticationSuccessHandler extends SavedRequestAwareAuthent
 
     @Autowired
     private UserLookupService userLookupService;
+
+    @Autowired
+    private TrainerSelection trainerSelection;
 
     @Autowired(required = false)
     private LoginAttemptService loginAttemptService;
@@ -56,11 +60,11 @@ public class CustomAuthenticationSuccessHandler extends SavedRequestAwareAuthent
         String username = authentication.getName();
         User user = userLookupService.findByLoginIdentifier(username);
 
-        // First-login: redirect to the tutorial before the normal flow
-        if (user != null && !user.isHasSeenTutorial()) {
-            clearAuthenticationAttributes(request);
+        var coachReview = trainerSelection.consume(request.getSession(false), user);
+        if (coachReview.isPresent()) {
             requestCache.removeRequest(request, response);
-            getRedirectStrategy().sendRedirect(request, response, "/tutorial");
+            clearAuthenticationAttributes(request);
+            getRedirectStrategy().sendRedirect(request, response, coachReview.get());
             return;
         }
 
@@ -112,10 +116,15 @@ public class CustomAuthenticationSuccessHandler extends SavedRequestAwareAuthent
         if (next == null || next.isBlank()) {
             return false;
         }
-        if (!next.startsWith("/")) {
+        try {
+            URI target = URI.create(next);
+            String path = target.getPath();
+            return !target.isAbsolute() && target.getRawAuthority() == null && !next.startsWith("//")
+                    && path != null && path.startsWith("/") && !path.startsWith("//")
+                    && !path.contains("\\") && path.chars().noneMatch(Character::isISOControl);
+        } catch (IllegalArgumentException invalidPath) {
             return false;
         }
-        return !next.startsWith("//");
     }
 
     private static boolean isStaticAssetUrl(String redirectUrl) {
@@ -136,6 +145,7 @@ public class CustomAuthenticationSuccessHandler extends SavedRequestAwareAuthent
         return path.startsWith("/js/")
                 || path.startsWith("/css/")
                 || path.startsWith("/img/")
+                || path.startsWith("/models/one-to-one/")
                 || path.startsWith("/static/")
                 || path.startsWith("/webjars/")
                 || path.equals("/favicon.ico");

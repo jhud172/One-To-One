@@ -1,5 +1,5 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
-          th:replace="~{base :: layout('Home', null, ~{::content}, null)}">
+          th:replace="~{base :: layout(#{ui.01401}, null, ~{::content}, null)}">
 
     <div th:fragment="content">
         <div class="dashboard-container">
@@ -8,12 +8,12 @@
                 <div class="flex flex-wrap items-end justify-between gap-6">
                     <div class="flex-1">
                         <h1 class="dashboard-header__greeting">
-                            Welcome back, <span th:text="${currentUser.firstName}">Friend</span>
+                            <th:block th:text="#{ui.00926}">Welcome back,</th:block> <span th:text="${currentUser.firstName}">Friend</span>
                         </h1>
-                        <p class="dashboard-header__subtitle">Here's your performance overview.</p>
+                        <p class="dashboard-header__subtitle" th:text="#{ui.01377}">Here's your performance overview.</p>
                     </div>
                     <a th:href="@{/calendar/day/{date}(date=${#temporals.format(nextTaskDate, 'yyyy-MM-dd')})}"
-                       class="dashboard-header__cta">
+                       class="dashboard-header__cta" th:text="#{ui.01378}">
                         View Today's Plan
                     </a>
                 </div>
@@ -30,7 +30,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                             </svg>
                         </div>
-                        <h2 class="dashboard-zone__title">Today Focus</h2>
+                        <h2 class="dashboard-zone__title" th:text="#{ui.01379}">Today Focus</h2>
                     </div>
                     
                     <!-- Display tasks or empty state -->
@@ -49,24 +49,24 @@
                         <div class="focus-card">
                             <div class="flex items-start gap-4">
                                 <span class="focus-card__number">2</span>
-                                <p class="focus-card__content">Log a workout or add a new session for later this week.</p>
+                                <p class="focus-card__content" th:text="#{ui.01380}">Log a workout or add a new session for later this week.</p>
                             </div>
                         </div>
                         <div class="focus-card">
                             <div class="flex items-start gap-4">
                                 <span class="focus-card__number">3</span>
-                                <p class="focus-card__content">Send a quick check-in to your trainer with today's focus.</p>
+                                <p class="focus-card__content" th:text="#{ui.01381}">Send a quick check-in to your trainer with today's focus.</p>
                             </div>
                         </div>
                     </div>
                     
                     <!-- Empty state -->
                     <div th:if="${nextTaskTitle == 'No tasks scheduled'}" class="focus-card focus-card--empty">
-                        <p class="focus-card--empty__message">You're clear today!</p>
+                        <p class="focus-card--empty__message" th:text="#{ui.01382}">You're clear today!</p>
                         <div class="focus-card--empty__actions">
-                            <a th:href="@{/exercise-log}" class="focus-card--empty__link">Log a session</a>
-                            <span class="focus-card--empty__separator">or</span>
-                            <a th:href="@{/client/plan}" class="focus-card--empty__link">review your plan</a>
+                            <a th:href="@{/exercise-log}" class="focus-card--empty__link" th:text="#{ui.01383}">Log a session</a>
+                            <span class="focus-card--empty__separator" th:text="#{ui.01384}">or</span>
+                            <a th:href="@{/client/plan}" class="focus-card--empty__link" th:text="#{ui.01385}">review your plan</a>
                         </div>
                     </div>
                 </section>
@@ -79,22 +79,22 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                             </svg>
                         </div>
-                        <h2 class="dashboard-zone__title">Performance</h2>
+                        <h2 class="dashboard-zone__title" th:text="#{ui.01386}">Performance</h2>
                     </div>
                     
                     <div class="stat-card">
-                        <div class="stat-card__label">Next Up</div>
+                        <div class="stat-card__label" th:text="#{ui.01387}">Next Up</div>
                         <div class="stat-card__value stat-card__value--accent" th:text="${nextTaskTitle}">No tasks scheduled</div>
                         <div th:if="${nextTaskTime != null}" class="stat-card__time" th:text="${nextTaskTime}">08:30</div>
                     </div>
                     
                     <div class="stat-card">
-                        <div class="stat-card__label">Needs Attention</div>
+                        <div class="stat-card__label" th:text="#{ui.01388}">Needs Attention</div>
                         <div class="stat-card__value stat-card__value--warning" th:text="${overdueCount}">0</div>
                     </div>
                     
                     <div class="stat-card">
-                        <div class="stat-card__label">Completed Today</div>
+                        <div class="stat-card__label" th:text="#{ui.01389}">Completed Today</div>
                         <div class="stat-card__value stat-card__value--accent" th:text="${completedToday}">0</div>
                     </div>
                 </section>
@@ -107,7 +107,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
                         </div>
-                        <h2 class="dashboard-zone__title">Quick Access</h2>
+                        <h2 class="dashboard-zone__title" th:text="#{ui.01390}">Quick Access</h2>
                     </div>
                     
                     <a th:href="@{/calendar}" class="action-tile">
@@ -116,18 +116,18 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                         </div>
-                        <div class="action-tile__title">Open Calendar</div>
-                        <div class="action-tile__subtitle">View your weekly plan</div>
+                        <div class="action-tile__title" th:text="#{ui.01391}">Open Calendar</div>
+                        <div class="action-tile__subtitle" th:text="#{ui.01392}">View your weekly plan</div>
                     </a>
 
-                    <a th:href="@{/chat}" class="action-tile">
+                    <a th:href="@{/faq(ask=true)}" class="action-tile">
                         <div class="action-tile__icon">
                             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v4m0 10v4m9-9h-4M7 12H3m15.364 6.364-2.828-2.828M9.464 9.464 6.636 6.636m11.728 0-2.828 2.828M9.464 14.536l-2.828 2.828M12 9a3 3 0 100 6 3 3 0 000-6z" />
                             </svg>
                         </div>
-                        <div class="action-tile__title">Open Coach</div>
-                        <div class="action-tile__subtitle">Your main AI planning space</div>
+                        <div class="action-tile__title" th:text="#{ui.01393}">Open Coach</div>
+                        <div class="action-tile__subtitle" th:text="#{ui.01394}">Your main AI planning space</div>
                     </a>
                     
                     <a th:href="@{/workout}" class="action-tile">
@@ -136,8 +136,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                             </svg>
                         </div>
-                        <div class="action-tile__title">Plan Workout</div>
-                        <div class="action-tile__subtitle">Browse exercise library</div>
+                        <div class="action-tile__title" th:text="#{ui.01395}">Plan Workout</div>
+                        <div class="action-tile__subtitle" th:text="#{ui.01396}">Browse exercise library</div>
                     </a>
                     
                     <a th:href="@{/client/plan}" class="action-tile">
@@ -146,8 +146,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
-                        <div class="action-tile__title">Your Training Plan</div>
-                        <div class="action-tile__subtitle">View coach assignments</div>
+                        <div class="action-tile__title" th:text="#{ui.01397}">Your Training Plan</div>
+                        <div class="action-tile__subtitle" th:text="#{ui.01398}">View coach assignments</div>
                     </a>
                     
                     <a th:href="@{/inbox}" class="action-tile">
@@ -156,8 +156,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                             </svg>
                         </div>
-                        <div class="action-tile__title">Open Inbox</div>
-                        <div class="action-tile__subtitle">Your main coaching conversations</div>
+                        <div class="action-tile__title" th:text="#{ui.01399}">Open Inbox</div>
+                        <div class="action-tile__subtitle" th:text="#{ui.01400}">Your main coaching conversations</div>
                     </a>
                 </section>
                 

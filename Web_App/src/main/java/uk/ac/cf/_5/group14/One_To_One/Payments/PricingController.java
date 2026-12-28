@@ -13,12 +13,12 @@ import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformPlan;
 import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscription;
 import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscriptionService;
 import uk.ac.cf._5.group14.One_To_One.Users.AuthHelper;
+import uk.ac.cf._5.group14.One_To_One.Users.Role;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
-import java.util.List;
 
 @Controller
 public class PricingController {
@@ -26,6 +26,7 @@ public class PricingController {
     private final AuthHelper authHelper;
     private final PlatformSubscriptionService platformSubscriptionService;
     private final PaymentProviderService paymentProviderService;
+    private final PremiumCheckoutService premiumCheckout;
     private final SavedPaymentMethodService savedPaymentMethodService;
     private final SimulatedPaymentCardResolver simulatedPaymentCardResolver;
     private final String siteBaseUrl;
@@ -33,12 +34,14 @@ public class PricingController {
     public PricingController(AuthHelper authHelper,
                              PlatformSubscriptionService platformSubscriptionService,
                              PaymentProviderService paymentProviderService,
+                             PremiumCheckoutService premiumCheckout,
                              SavedPaymentMethodService savedPaymentMethodService,
                              SimulatedPaymentCardResolver simulatedPaymentCardResolver,
                              @Value("${app.site.base-url:http://localhost:8080}") String siteBaseUrl) {
         this.authHelper = authHelper;
         this.platformSubscriptionService = platformSubscriptionService;
         this.paymentProviderService = paymentProviderService;
+        this.premiumCheckout = premiumCheckout;
         this.savedPaymentMethodService = savedPaymentMethodService;
         this.simulatedPaymentCardResolver = simulatedPaymentCardResolver;
         this.siteBaseUrl = trimTrailingSlash(siteBaseUrl);
@@ -47,17 +50,14 @@ public class PricingController {
     @GetMapping("/pricing")
     public String pricingPage(Model model) {
         model.addAttribute("pageTitle", "Pricing");
-        model.addAttribute("plans", List.of(
-                new CheckoutPlanInfo(PlatformPlan.MONTHLY, "Monthly", "£12 / month", "Most flexible",
-                        List.of("Premium dashboards", "Weekly insights", "Priority support")),
-                new CheckoutPlanInfo(PlatformPlan.YEARLY, "Yearly", "£108 / year", "Recommended",
-                        List.of("2 months free", "Premium dashboards", "Weekly insights", "Priority support"))
-        ));
+        model.addAttribute("pageDescription", "Compare One To One monthly and yearly platform plans, with clear features before you choose how to join.");
+        model.addAttribute("plans", CheckoutPlanInfo.values());
         model.addAttribute("paymentProviderConfigured", paymentProviderService.isConfigured());
         model.addAttribute("paymentSimulationMode", paymentProviderService.isSimulationMode());
         model.addAttribute("paymentProviderName", paymentProviderService.providerName());
 
         User user = authHelper.getAuthenticatedUser();
+        model.addAttribute("clientBillingProfile", user != null && user.getRole() == Role.CLIENT);
         if (user != null) {
             model.addAttribute("platformSubscription",
                     platformSubscriptionService.findByUserId(user.getId()).orElse(null));
@@ -67,9 +67,17 @@ public class PricingController {
 
     @GetMapping("/pricing/checkout")
     public String checkoutPage(@RequestParam("plan") PlatformPlan plan, Model model, RedirectAttributes redirectAttributes) {
+        if (plan != PlatformPlan.MONTHLY && plan != PlatformPlan.YEARLY) {
+            redirectAttributes.addFlashAttribute("pricingError", "Choose a monthly or yearly plan.");
+            return "redirect:/pricing";
+        }
         User user = authHelper.getAuthenticatedUser();
         if (user == null) {
             return "redirect:/login?next=/pricing/checkout?plan=" + plan.name();
+        }
+
+        if (hasExistingSubscription(user)) {
+            return "redirect:/pricing";
         }
 
         if (isAccountIncomplete(user)) {
@@ -83,17 +91,10 @@ public class PricingController {
         model.addAttribute("paymentSimulationMode", paymentProviderService.isSimulationMode());
         model.addAttribute("paymentProviderName", paymentProviderService.providerName());
 
-        CheckoutPlanInfo planInfo = plan == PlatformPlan.YEARLY
-                ? new CheckoutPlanInfo(PlatformPlan.YEARLY, "Yearly", "£108 / year", "Recommended",
-                List.of("2 months free", "Premium dashboards", "Weekly insights", "Priority support"))
-                : new CheckoutPlanInfo(PlatformPlan.MONTHLY, "Monthly", "£12 / month", "Most flexible",
-                List.of("Premium dashboards", "Weekly insights", "Priority support"));
-
-        model.addAttribute("planInfo", planInfo);
-
-        PlatformSubscription subscription = platformSubscriptionService.findByUserId(user.getId()).orElse(null);
-        model.addAttribute("platformSubscription", subscription);
-        model.addAttribute("savedCards", savedPaymentMethodService.getCardsForUser(user.getId()));
+        model.addAttribute("planInfo", CheckoutPlanInfo.forPlan(plan));
+        if (paymentProviderService.isSimulationMode()) {
+            model.addAttribute("savedCards", savedPaymentMethodService.getCardsForUser(user.getId()));
+        }
 
         return "public-views/payments/pricing-checkout";
     }
@@ -109,9 +110,17 @@ public class PricingController {
                                 @RequestParam(value = "newExpiryYear", required = false) Short newExpiryYear,
                                 @RequestParam(value = "saveCard", defaultValue = "false") boolean saveCard,
                                 RedirectAttributes redirectAttributes) {
+        if (plan != PlatformPlan.MONTHLY && plan != PlatformPlan.YEARLY) {
+            redirectAttributes.addFlashAttribute("pricingError", "Choose a monthly or yearly plan.");
+            return "redirect:/pricing";
+        }
         User user = authHelper.getAuthenticatedUser();
         if (user == null) {
             return "redirect:/login?next=/pricing/checkout?plan=" + plan.name();
+        }
+        // Repeat the guard on POST for retries, older forms and direct requests.
+        if (hasExistingSubscription(user)) {
+            return "redirect:/pricing";
         }
         if (isAccountIncomplete(user)) {
             redirectAttributes.addFlashAttribute("verifyError", "Verify your email and phone before starting checkout.");
@@ -150,10 +159,23 @@ public class PricingController {
 
             String successUrl = siteBaseUrl + "/pricing/checkout/success?plan=" + plan.name() + "&session_id={CHECKOUT_SESSION_ID}";
             String cancelUrl = siteBaseUrl + "/pricing/checkout/cancel?plan=" + plan.name();
-            PaymentCheckoutSession session = paymentProviderService.createCheckoutSession(user, plan, successUrl, cancelUrl);
+            PaymentCheckoutSession session = premiumCheckout.start(user, plan, successUrl, cancelUrl);
+            if (session.activated()) {
+                redirectAttributes.addFlashAttribute("pricingSuccess", "Your previous payment was confirmed. Premium is active.");
+                return "redirect:/pricing";
+            }
             return "redirect:" + session.checkoutUrl();
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("pricingError", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("pricingError", paymentProviderService.isSimulationMode()
+                    ? "Check the demo card details and expiry date, then try again."
+                    : "We could not start checkout. Please try again.");
+            return "redirect:/pricing/checkout?plan=" + plan.name();
+        } catch (PremiumCheckoutService.ConfirmationPending pending) {
+            redirectAttributes.addFlashAttribute("pricingError",
+                    "We need to confirm your previous checkout. Check your subscription or contact support before trying again.");
+            return "redirect:/pricing";
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("pricingError", "Checkout is unavailable right now. Please try again later.");
             return "redirect:/pricing/checkout?plan=" + plan.name();
         }
     }
@@ -167,19 +189,36 @@ public class PricingController {
             return "redirect:/login";
         }
 
-        PaymentSubscriptionVerification verification = paymentProviderService.verifyCheckoutSession(sessionId);
+        PaymentSubscriptionVerification verification;
+        try {
+            verification = paymentProviderService.verifyCheckoutSession(sessionId);
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("pricingError", "Subscription checkout could not be verified. Please try again.");
+            return "redirect:/pricing";
+        }
         if (!verification.active()) {
             redirectAttributes.addFlashAttribute("pricingError", verification.message());
             return "redirect:/pricing";
         }
+        if (!verification.belongsTo(user.getId(), plan)) {
+            redirectAttributes.addFlashAttribute("pricingError", "This checkout does not match your account and selected plan.");
+            return "redirect:/pricing";
+        }
 
-        platformSubscriptionService.activateSubscription(
-                user.getId(),
-                plan,
-                verification.customerId(),
-                verification.subscriptionId(),
-                verification.currentPeriodEnd());
+        PlatformSubscription subscription;
+        try {
+            subscription = premiumCheckout.activate(sessionId, verification);
+        } catch (IllegalStateException | org.springframework.dao.DataIntegrityViolationException conflict) {
+            redirectAttributes.addFlashAttribute("pricingError",
+                    "We could not confirm this subscription. Check your profile or contact support before trying again.");
+            return "redirect:/pricing";
+        }
 
+        if (!verification.matchesSubscription(subscription)) {
+            redirectAttributes.addFlashAttribute("pricingError",
+                    "This checkout does not match your current subscription. Please contact support before trying again.");
+            return "redirect:/pricing";
+        }
         redirectAttributes.addFlashAttribute("pricingSuccess", "Platform Premium is now active.");
         return "redirect:/pricing";
     }
@@ -188,6 +227,11 @@ public class PricingController {
     public String checkoutCancel(@RequestParam("plan") PlatformPlan plan, RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("pricingError", "Subscription checkout was cancelled.");
         return "redirect:/pricing/checkout?plan=" + plan.name();
+    }
+
+    private boolean hasExistingSubscription(User user) {
+        return platformSubscriptionService.findByUserId(user.getId())
+                .map(sub -> !sub.isCheckoutAllowed()).orElse(false);
     }
 
     private boolean isAccountIncomplete(User user) {

@@ -127,11 +127,16 @@ class ProductionReadinessContractTest {
         Path workflow = Path.of("../.github/workflows/release-gate.yml");
         Path manifest = Path.of("docs/phase4-environment-secret-manifest.md");
 
+        assertThat(Files.readString(Path.of(".nvmrc")).trim()).isEqualTo("22.22.2");
         assertThat(workflow).isRegularFile();
         assertThat(Files.readString(workflow))
                 .contains("name: Release gate")
                 .contains("java-version: \"21\"")
-                .contains("node-version: \"22.22.0\"")
+                .contains("node-version-file: Web_App/.nvmrc")
+                .contains("npm install --global npm@11.11.0")
+                .contains("npm run test:dom")
+                .contains("npm run i18n:check")
+                .contains("node tools/qa/coaching-journey.mjs")
                 .contains("npm ci")
                 .contains("./gradlew test bootJar --no-daemon")
                 .contains("npm run qa:release");

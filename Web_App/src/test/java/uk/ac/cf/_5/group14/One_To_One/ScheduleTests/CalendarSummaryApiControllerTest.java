@@ -25,6 +25,7 @@ import uk.ac.cf._5.group14.One_To_One.UserSettings.UserSettingsService;
 import uk.ac.cf._5.group14.One_To_One.Users.AuthHelper;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Users.UserLookupService;
+import uk.ac.cf._5.group14.One_To_One.testsupport.WithWorkoutDisplayAdvice;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -40,6 +41,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@WithWorkoutDisplayAdvice
 @WebMvcTest(CalendarSummaryApiController.class)
 @ActiveProfiles("test")
 @Import({WebConfig.class, CurrentUserArgumentResolver.class, CurrentUserResolver.class})

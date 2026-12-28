@@ -11,9 +11,17 @@ import java.util.List;
 @Repository
 public interface PriceChangeEventRepository extends JpaRepository<PriceChangeEvent, Long> {
     
+    java.util.Optional<PriceChangeEvent> findFirstByProductIdAndNewPriceCentsAndEffectiveAtAndReasonOrderByCreatedAtDesc(
+        Long productId, Integer newPriceCents, Instant effectiveAt, String reason);
+
     List<PriceChangeEvent> findByProductIdOrderByCreatedAtDesc(Long productId);
 
     Page<PriceChangeEvent> findByProductIdOrderByCreatedAtDesc(Long productId, Pageable pageable);
+
+    long countByProductId(Long productId);
+    List<PriceChangeEvent> findByProductIdOrderByCreatedAtDescIdDesc(Long productId);
+    Page<PriceChangeEvent> findByProductIdOrderByCreatedAtDescIdDesc(Long productId, Pageable pageable);
+    PriceChangeEvent findFirstByProductIdAndEffectiveAtLessThanEqualOrderByEffectiveAtDescIdDesc(Long productId, Instant effectiveAt);
     
     List<PriceChangeEvent> findByGymIdOrderByCreatedAtDesc(Long gymId);
 

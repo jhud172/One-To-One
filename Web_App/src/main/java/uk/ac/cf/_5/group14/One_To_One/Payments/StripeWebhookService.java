@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformPlan;
+import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscriptionStatus;
 import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscriptionService;
 
 import javax.crypto.Mac;
@@ -27,6 +28,7 @@ public class StripeWebhookService {
     private final ObjectMapper mapper = new ObjectMapper();
     private final PlatformSubscriptionService platformSubscriptionService;
     private final PaymentProviderService paymentProviderService;
+    private final PremiumCheckoutService premiumCheckout;
     private final StripeWebhookEventStore eventStore;
     private final Clock clock;
 
@@ -35,16 +37,22 @@ public class StripeWebhookService {
 
     public StripeWebhookService(PlatformSubscriptionService platformSubscriptionService,
                                 PaymentProviderService paymentProviderService,
+                                PremiumCheckoutService premiumCheckout,
                                 StripeWebhookEventStore eventStore,
                                 Clock clock) {
         this.platformSubscriptionService = platformSubscriptionService;
         this.paymentProviderService = paymentProviderService;
+        this.premiumCheckout = premiumCheckout;
         this.eventStore = eventStore;
         this.clock = clock;
     }
 
     public boolean isConfigured() {
-        String normalized = webhookSecret == null ? "" : webhookSecret.trim();
+        return hasSigningSecret(webhookSecret);
+    }
+
+    static boolean hasSigningSecret(String secret) {
+        String normalized = secret == null ? "" : secret.trim();
         return !normalized.isBlank() && !"false".equalsIgnoreCase(normalized);
     }
 
@@ -66,11 +74,12 @@ public class StripeWebhookService {
             JsonNode object = root.path("data").path("object");
 
             StripeWebhookHandlingResult result = switch (type) {
-                case "checkout.session.completed" -> handleCheckoutSessionCompleted(object);
-                case "customer.subscription.updated" -> handleSubscriptionUpdated(object);
-                case "customer.subscription.deleted" -> handleSubscriptionDeleted(object);
-                case "invoice.payment_failed" -> handleInvoicePaymentFailed(object);
-                case "invoice.payment_succeeded" -> handleInvoicePaymentSucceeded(object);
+                case "checkout.session.completed", "checkout.session.async_payment_succeeded" ->
+                        handleCheckoutSessionCompleted(object);
+                case "customer.subscription.updated", "customer.subscription.deleted" ->
+                        reconcileSubscription(object.path("id").asText(""));
+                case "invoice.payment_failed", "invoice.payment_succeeded" ->
+                        reconcileSubscription(invoiceSubscriptionId(object));
                 default -> new StripeWebhookHandlingResult(true, "Ignored event type: " + type);
             };
             if (result.accepted() && !eventId.isBlank()) {
@@ -78,7 +87,7 @@ public class StripeWebhookService {
             }
             return result;
         } catch (Exception e) {
-            log.warn("Stripe webhook handling failed", e);
+            log.warn("Stripe webhook handling failed ({})", e.getClass().getSimpleName());
             return new StripeWebhookHandlingResult(false, "Webhook payload could not be processed.");
         }
     }
@@ -101,50 +110,37 @@ public class StripeWebhookService {
         if (!verification.active()) {
             return new StripeWebhookHandlingResult(false, verification.message());
         }
+        if (!verification.belongsTo(userId, plan)) {
+            return new StripeWebhookHandlingResult(false, "Verified checkout does not match event metadata.");
+        }
 
-        platformSubscriptionService.activateSubscription(
-                userId,
-                plan,
-                verification.customerId(),
-                verification.subscriptionId(),
-                verification.currentPeriodEnd());
+        var subscription = premiumCheckout.activate(sessionId, verification);
+        if (!verification.matchesSubscription(subscription)) {
+            log.warn("Ignoring a completed checkout that conflicts with the current platform subscription.");
+            return new StripeWebhookHandlingResult(true, "Conflicting checkout ignored. Review the existing subscription.");
+        }
         return new StripeWebhookHandlingResult(true, "Platform subscription activated from checkout completion.");
     }
 
-    private StripeWebhookHandlingResult handleSubscriptionUpdated(JsonNode object) {
-        String subscriptionId = object.path("id").asText("");
-        Instant currentPeriodEnd = parseEpochSeconds(object.path("current_period_end").asLong(0L));
-        boolean cancelAtPeriodEnd = object.path("cancel_at_period_end").asBoolean(false);
-        String status = object.path("status").asText("");
-        boolean active = "active".equalsIgnoreCase(status) || "trialing".equalsIgnoreCase(status);
-
-        platformSubscriptionService.syncProviderSubscription(subscriptionId, currentPeriodEnd, cancelAtPeriodEnd, active);
-        return new StripeWebhookHandlingResult(true, "Platform subscription sync applied.");
-    }
-
-    private StripeWebhookHandlingResult handleSubscriptionDeleted(JsonNode object) {
-        String subscriptionId = object.path("id").asText("");
-        Instant currentPeriodEnd = parseEpochSeconds(object.path("current_period_end").asLong(0L));
-        platformSubscriptionService.cancelByProviderSubscriptionId(subscriptionId, currentPeriodEnd);
-        return new StripeWebhookHandlingResult(true, "Platform subscription cancellation applied.");
-    }
-
-    private StripeWebhookHandlingResult handleInvoicePaymentFailed(JsonNode object) {
-        String subscriptionId = invoiceSubscriptionId(object);
+    private StripeWebhookHandlingResult reconcileSubscription(String subscriptionId) {
         if (subscriptionId.isBlank()) {
-            return new StripeWebhookHandlingResult(false, "Stripe invoice subscription id is missing.");
+            return new StripeWebhookHandlingResult(false, "Missing provider subscription ID.");
         }
-        platformSubscriptionService.markPaymentFailed(subscriptionId);
-        return new StripeWebhookHandlingResult(true, "Platform subscription marked past due.");
-    }
-
-    private StripeWebhookHandlingResult handleInvoicePaymentSucceeded(JsonNode object) {
-        String subscriptionId = invoiceSubscriptionId(object);
-        if (subscriptionId.isBlank()) {
-            return new StripeWebhookHandlingResult(false, "Stripe invoice subscription id is missing.");
+        // An invoice can arrive before checkout confirmation or after a plan was replaced.
+        // Only verified checkout activation may create a binding. It reads current state as well.
+        var linked = platformSubscriptionService.findByProviderSubscriptionId(subscriptionId);
+        if (linked.isEmpty()) {
+            return new StripeWebhookHandlingResult(true, "Ignoring an unlinked subscription.");
         }
-        platformSubscriptionService.markPaymentRecovered(subscriptionId);
-        return new StripeWebhookHandlingResult(true, "Platform subscription payment recovery applied.");
+        // Read outside the row lock. A delayed payment failure must not undo a newer recovery.
+        var current = paymentProviderService.currentSubscriptionState(subscriptionId, linked.get().getProviderCustomerId());
+        switch (current.status()) {
+            case ACTIVE, EXPIRES -> platformSubscriptionService.syncProviderSubscription(
+                    subscriptionId, current.periodEnd(), current.status() == PlatformSubscriptionStatus.EXPIRES, true);
+            case CANCELLED -> platformSubscriptionService.cancelByProviderSubscriptionId(subscriptionId, current.periodEnd());
+            case PAST_DUE -> platformSubscriptionService.markPaymentFailed(subscriptionId);
+        }
+        return new StripeWebhookHandlingResult(true, "Current platform subscription state reconciled.");
     }
 
     private String invoiceSubscriptionId(JsonNode object) {

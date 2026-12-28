@@ -20,8 +20,10 @@ class ProviderDeliveryWordingContractTest {
         ));
 
         assertThat(membershipController)
-                .doesNotContain("Notification queued")
-                .contains("Email delivery was attempted immediately; delivery is not tracked.");
+                .doesNotContain("Notification queued", "Email delivered", "Subscribers notified")
+                .contains("savedChange.getAffectedMemberCount() == 0",
+                          "There were no active subscribers to notify.",
+                          "Email delivery is not tracked.");
         assertThat(verificationController)
                 .doesNotContain("Notification queued")
                 .contains("Email delivery was attempted immediately; delivery is not tracked.");

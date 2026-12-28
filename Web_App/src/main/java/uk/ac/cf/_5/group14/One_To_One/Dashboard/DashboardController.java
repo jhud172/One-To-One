@@ -19,6 +19,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -61,6 +63,8 @@ import uk.ac.cf._5.group14.One_To_One.Messaging.MessagingService;
 import uk.ac.cf._5.group14.One_To_One.Messaging.ThreadMessageRepository;
 import uk.ac.cf._5.group14.One_To_One.Notifications.Notification;
 import uk.ac.cf._5.group14.One_To_One.Notifications.NotificationService;
+import uk.ac.cf._5.group14.One_To_One.Nutrition.DailyNutritionLog;
+import uk.ac.cf._5.group14.One_To_One.Nutrition.DailyNutritionLogRepository;
 import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformPlan;
 import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscription;
 import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscriptionService;
@@ -88,6 +92,7 @@ import uk.ac.cf._5.group14.One_To_One.Users.Role;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Users.UserRepository;
 import uk.ac.cf._5.group14.One_To_One.Users.UserService;
+import uk.ac.cf._5.group14.One_To_One.GymProfile.GymOperationsService;
 
 @Controller
 public class DashboardController {
@@ -98,6 +103,7 @@ public class DashboardController {
             DateTimeFormatter.ofPattern("d MMM yyyy", Locale.UK);
 
     private final AuthHelper authHelper;
+    private final MessageSource messages;
     private final UserService userService;
     private final UserRepository userRepository;
     private final DashboardSummaryService dashboardSummaryService;
@@ -105,6 +111,7 @@ public class DashboardController {
     private final UserSettingsService userSettingsService;
     private final UserSettingsRepository userSettingsRepository;
     private final HealthRecordRepository healthRecordRepository;
+    private final DailyNutritionLogRepository dailyNutritionLogRepository;
     private final GoalService goalService;
     private final TrainerAssignmentService trainerAssignmentService;
     private final TrainerLibraryService trainerLibraryService;
@@ -117,6 +124,8 @@ public class DashboardController {
     private final CalendarTaskRepository calendarTaskRepository;
     private final ScheduleOccurrenceRepository scheduleOccurrenceRepository;
     private final Clock clock;
+    private final GymOperationsService gymOperationsService;
+    private final TrainerDashboardService trainerDashboardService;
 
     public DashboardController(AuthHelper authHelper,
                                UserService userService,
@@ -126,6 +135,7 @@ public class DashboardController {
                                UserSettingsService userSettingsService,
                                UserSettingsRepository userSettingsRepository,
                                HealthRecordRepository healthRecordRepository,
+                               DailyNutritionLogRepository dailyNutritionLogRepository,
                                GoalService goalService,
                                TrainerAssignmentService trainerAssignmentService,
                                TrainerLibraryService trainerLibraryService,
@@ -137,7 +147,11 @@ public class DashboardController {
                                PlatformSubscriptionService platformSubscriptionService,
                                CalendarTaskRepository calendarTaskRepository,
                                ScheduleOccurrenceRepository scheduleOccurrenceRepository,
-                               Clock clock) {
+                               Clock clock,
+                               GymOperationsService gymOperationsService,
+                               TrainerDashboardService trainerDashboardService,
+                               MessageSource messages) {
+        this.messages = messages;
         this.authHelper = authHelper;
         this.userService = userService;
         this.userRepository = userRepository;
@@ -146,6 +160,7 @@ public class DashboardController {
         this.userSettingsService = userSettingsService;
         this.userSettingsRepository = userSettingsRepository;
         this.healthRecordRepository = healthRecordRepository;
+        this.dailyNutritionLogRepository = dailyNutritionLogRepository;
         this.goalService = goalService;
         this.trainerAssignmentService = trainerAssignmentService;
         this.trainerLibraryService = trainerLibraryService;
@@ -158,6 +173,8 @@ public class DashboardController {
         this.calendarTaskRepository = calendarTaskRepository;
         this.scheduleOccurrenceRepository = scheduleOccurrenceRepository;
         this.clock = clock;
+        this.gymOperationsService = gymOperationsService;
+        this.trainerDashboardService = trainerDashboardService;
     }
 
     private User currentUserOrThrow(Authentication authentication) {
@@ -241,10 +258,15 @@ public class DashboardController {
         UserSettings settings = userSettingsService.getOrCreate(user);
         TimeDisplayFormatPreference timeDisplayFormat = resolveTimeDisplayFormat(settings);
         boolean isPremium = platformSubscriptionService.isPremium(user.getId(), clock);
-        int intakeCalories = summary.getLogsThisWeekCount() > 0 ? (1700 + (summary.getLogsThisWeekCount() * 40)) : 0;
-        boolean intakeLoggedToday = summary.getLogsThisWeekCount() > 0;
-        String intakeLastLogged = intakeLoggedToday ? "Today" : "Not logged yet";
-        MealWindow mealWindow = resolveMealWindow(now.toLocalTime());
+        Optional<DailyNutritionLog> todayNutrition = dailyNutritionLogRepository.findByUserAndDate(user, today);
+        int intakeCalories = todayNutrition.map(DailyNutritionLog::getCalories).orElse(0);
+        boolean intakeLoggedToday = todayNutrition.isPresent();
+        String intakeLastLogged = intakeLoggedToday ? "Today" : dailyNutritionLogRepository
+                .findTopByUserAndDateLessThanEqualOrderByDateDescIdDesc(user, today)
+                .map(log -> log.getDate().format(PRETTY_DATE_FMT)).orElse("Not logged yet");
+        LocalDate nutritionWeekStart = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+        int nutritionLogsThisWeek = dailyNutritionLogRepository
+                .findByUserAndDateBetweenOrderByDateAsc(user, nutritionWeekStart, today).size();
 
         List<Goal> userGoals = goalService.listGoalsForViewer(user, null, null, null, false);
         long activeGoalsCount = userGoals.stream().filter(goal -> goal.getStatus() == GoalStatus.ACTIVE).count();
@@ -261,7 +283,7 @@ public class DashboardController {
         model.addAttribute("goalSections", buildGoalSections(userGoals, today));
         model.addAttribute("weeklySummaryCards",
                 buildWeeklySummaryCards(user, settings, summary, weekWorkoutsCompleted, weekWorkoutsRemaining,
-                        weekTasksCompleted, weekTasksRemaining, weekTasksTotal));
+                        weekTasksCompleted, weekTasksRemaining, weekTasksTotal, nutritionLogsThisWeek));
         model.addAttribute("dashboardAmbience",
                 new DashboardAmbienceView(
                         settings == null || settings.isDashboardImmersionEnabled(),
@@ -277,14 +299,15 @@ public class DashboardController {
         model.addAttribute("dashboardTimeDisplayFormat", timeDisplayFormat.name());
         model.addAttribute("profileRail",
                 buildProfileRailView(user, settings, isPremium, buildPremiumTooltip(user.getId()), summary, todayTotal));
-        model.addAttribute("trainerRail", buildTrainerRailView(user, timeDisplayFormat));
+        ClientCoaching coaching = buildClientCoaching(user, timeDisplayFormat);
+        model.addAttribute("trainerRail", coaching.rail());
         model.addAttribute("bodyActionCard",
-                buildBodyActionCard(settings, intakeCalories, intakeLoggedToday, intakeLastLogged, summary.getLogsThisWeekCount()));
+                buildBodyActionCard(settings, intakeCalories, intakeLoggedToday, intakeLastLogged, nutritionLogsThisWeek));
         model.addAttribute("scheduleActionCard",
                 buildScheduleActionCard(todayTasks, todayWorkouts, todayTotal, todayPath, todayDay));
         model.addAttribute("actionHub",
-                buildActionHubView(today, todayPath, miniWeek, openTasks, openWorkouts, intakeCalories,
-                        intakeLastLogged, intakeLoggedToday, mealWindow, now, timeDisplayFormat));
+                buildActionHubView(today, todayPath, miniWeek, openTasks, openWorkouts, coaching, intakeCalories,
+                        intakeLastLogged, intakeLoggedToday, now, timeDisplayFormat));
         model.addAttribute("weekDays", weekDays);
 
         return "client-views/dashboard/client-dashboard";
@@ -373,7 +396,8 @@ public class DashboardController {
         if (authentication != null && authentication.isAuthenticated()) {
             return "redirect:/dashboard";
         }
-        model.addAttribute("pageTitle", "One to One");
+        model.addAttribute("pageTitle", "Coaching Workspace");
+        model.addAttribute("pageDescription", "Preview the connected One To One coaching workspace for sessions, feedback and visible progress.");
         return "public-views/dashboard/client-dashboard-public";
     }
 
@@ -384,6 +408,15 @@ public class DashboardController {
         User trainer = currentUserOrThrow(authentication);
         DashboardSummaryDto summary = dashboardSummaryService.getSummary(trainer);
         model.addAttribute("summary", summary);
+        model.addAttribute("trainerDisplayName", trimToNull(trainer.getFirstName()) != null
+                ? trainer.getFirstName().trim() : trainer.getUsername());
+        boolean trainerReady = trainer.isEnabled() && trainer.isTrainerVerified();
+        model.addAttribute("trainerReady", trainerReady);
+        var coaching = trainerReady ? trainerDashboardService.forTrainer(trainer)
+                : new TrainerDashboardService.Summary(0, 0, 0, 0, 0, List.of());
+        model.addAttribute("coaching", coaching);
+        model.addAttribute("activeClientCount", coaching.activeClients());
+        model.addAttribute("pendingClientCount", coaching.pendingRequests());
         return "trainer-views/dashboard/trainer-dashboard";
     }
 
@@ -394,6 +427,7 @@ public class DashboardController {
         User admin = currentUserOrThrow(authentication);
         DashboardSummaryDto summary = dashboardSummaryService.getSummary(admin);
         model.addAttribute("summary", summary);
+        model.addAttribute("gymOperations", gymOperationsService.forAdmin(admin));
         return "gym-views/dashboard/gym-dashboard";
     }
 
@@ -451,15 +485,19 @@ public class DashboardController {
                 chips.stream().limit(3).toList());
     }
 
+    private String message(String key) {
+        return messages.getMessage(key, null, LocaleContextHolder.getLocale());
+    }
+
     private ClientDashboardActionHubView buildActionHubView(LocalDate today,
                                                             String todayPath,
                                                             List<MiniWeekDay> miniWeek,
                                                             List<CalendarTask> openTasks,
                                                             List<ScheduleOccurrence> openWorkouts,
+                                                            ClientCoaching coaching,
                                                             int intakeCalories,
                                                             String intakeLastLogged,
                                                             boolean intakeLoggedToday,
-                                                            MealWindow mealWindow,
                                                             LocalDateTime now,
                                                             TimeDisplayFormatPreference timeDisplayFormat) {
         List<ClientDashboardActionCardView> cards = new ArrayList<>();
@@ -482,7 +520,7 @@ public class DashboardController {
                     resolveTaskBadge(firstTask, now.toLocalTime()),
                     buildTaskStats(openTasks, timeDisplayFormat),
                     "Route",
-                    "Clear the most time-sensitive task before the rest of the board fans out.",
+                    "Open today’s calendar to complete or reschedule this task.",
                     resolveTaskPriority(firstTask, now.toLocalTime()),
                     firstTask.getTime() != null ? formatLocalTime(firstTask.getTime(), timeDisplayFormat) : String.valueOf(openTasks.size()),
                     firstTask.getTime() != null ? "scheduled" : "tasks open",
@@ -499,8 +537,8 @@ public class DashboardController {
                     "Workout",
                     workoutTitle,
                     openWorkouts.size() > 1
-                            ? openWorkouts.size() + " workouts are sitting in today's plan. Start the first session and the rest of the day becomes clearer."
-                            : "Your workout is already scheduled. Open the day, review the session, and start when ready.",
+                            ? openWorkouts.size() + " workouts are on your plan today."
+                            : "This is your only scheduled workout today.",
                     workoutLaunchPath(openWorkouts.get(0)),
                     "Start Workout",
                     "emerald",
@@ -508,7 +546,7 @@ public class DashboardController {
                     "Today",
                     List.of(openWorkouts.size() + " workout" + (openWorkouts.size() == 1 ? "" : "s") + " queued", "Planner ready"),
                     "Focus",
-                    "Training stays highest-value when it remains visible before lower-friction admin tasks.",
+                    "Start your scheduled session when you’re ready.",
                     !openTasks.isEmpty() ? 360 : 620,
                     String.valueOf(openWorkouts.size()),
                     "workouts waiting",
@@ -518,36 +556,48 @@ public class DashboardController {
                     "Queued"));
         }
 
-        boolean mealMissed = mealWindow.missed() && !intakeLoggedToday;
+        // Coach assignments have no due time. Preserve today's schedule ahead of them.
+        AssignedWorkout assignment = coaching.nextWorkout();
+        if (assignment != null) {
+            String name = assignment.getWorkoutTemplate() == null ? null : trimToNull(assignment.getWorkoutTemplate().getName());
+            String trainer = trimToNull(coaching.rail().getTrainerDisplayName());
+            String assigned = assignment.getAssignedAt().toLocalDate()
+                    .format(DateTimeFormatter.ofPattern("d MMM yyyy", LocaleContextHolder.getLocale()));
+            cards.add(new ClientDashboardActionCardView(
+                    "assignment", message("ui.coaching.plan"),
+                    name == null ? message("ui.02748") : name, message("ui.coaching.reviewSession"),
+                    coaching.rail().getPlanHref(), message("ui.coaching.openWorkout"), "emerald", "WORK",
+                    message("ui.01632"), trainer == null ? List.of() : List.of(trainer),
+                    message("ui.00456"), message("ui.coaching.ready"), 300, assigned, message("ui.coaching.assignedOn"),
+                    null, false, false, message("ui.01632")));
+        }
+
         cards.add(new ClientDashboardActionCardView(
                 "meal",
                 "Nutrition",
-                mealWindow.active() ? "Log " + mealWindow.label() : (mealMissed ? "Missed " + mealWindow.label() : "Log your meals"),
-                mealMissed
-                        ? "The " + mealWindow.label().toLowerCase(Locale.UK) + " window has passed without a log. Add it now so the day stays accurate."
-                        : (mealWindow.active()
-                        ? "You are in the " + mealWindow.label().toLowerCase(Locale.UK) + " window. Logging now keeps the day grounded."
-                        : "Meal logging is your clean fallback when nothing timed is about to hit. Keep intake current and easy to review."),
+                intakeLoggedToday ? "Review today’s nutrition" : "Log today’s nutrition",
+                intakeLoggedToday ? "Your saved intake is available to review or update."
+                        : "No nutrition record is saved for today. Add your intake when you are ready.",
                 "/nutrition",
                 "Log Meal",
-                mealMissed ? "outline" : "soft",
+                "soft",
                 "MEAL",
-                mealMissed ? "Missed" : (mealWindow.active() ? "Now" : "Keep ready"),
-                List.of(intakeCalories + " kcal logged", "Last entry " + intakeLastLogged),
+                intakeLoggedToday ? "Saved" : "Ready",
+                List.of(intakeLoggedToday ? intakeCalories + " kcal logged" : "No intake logged today", "Last entry " + intakeLastLogged),
                 "Baseline",
-                "Nutrition context makes the rest of the dashboard easier to interpret.",
-                mealWindow.active() ? 520 : (mealMissed ? 480 : 180),
-                mealWindow.active() ? mealWindow.label() : mealWindow.nextLabel(),
-                mealWindow.active() ? "best logging window" : (mealMissed ? "window passed" : "fallback action"),
-                mealWindow.targetIso(),
-                mealWindow.active(),
-                mealMissed,
-                mealMissed ? "Missed meal log" : (mealWindow.active() ? "Meal window live" : "Fallback")));
+                "Check your food log for today.",
+                180,
+                intakeLoggedToday ? intakeCalories + " kcal" : "Ready to log",
+                "today’s nutrition",
+                null,
+                false,
+                false,
+                intakeLoggedToday ? "Saved intake" : "Nutrition log"));
 
         cards.sort(Comparator.comparingInt(ClientDashboardActionCardView::getPriority).reversed());
         ClientDashboardActionCardView primaryCard = cards.isEmpty() ? null : cards.get(0);
         List<ClientDashboardActionCardView> secondaryCards = cards.size() > 1 ? cards.subList(1, cards.size()) : List.of();
-        ClientDashboardActionUpcomingView upcoming = buildActionUpcomingView(today, todayPath, miniWeek, openTasks, openWorkouts, now, timeDisplayFormat);
+        ClientDashboardActionUpcomingView upcoming = buildActionUpcomingView(today, todayPath, miniWeek, openTasks, now, timeDisplayFormat);
 
         return new ClientDashboardActionHubView(
                 "What should I do next?",
@@ -567,11 +617,11 @@ public class DashboardController {
                                                                      String todayPath,
                                                                      List<MiniWeekDay> miniWeek,
                                                                      List<CalendarTask> openTasks,
-                                                                     List<ScheduleOccurrence> openWorkouts,
                                                                      LocalDateTime now,
                                                                      TimeDisplayFormatPreference timeDisplayFormat) {
         LocalTime currentTime = now.toLocalTime();
-        CalendarTask nextTimedTask = openTasks.stream()
+        // The first open task already has a card, including its countdown.
+        CalendarTask nextTimedTask = openTasks.stream().skip(1)
                 .filter(task -> task.getTime() != null && task.getTime().isAfter(currentTime))
                 .findFirst()
                 .orElse(null);
@@ -587,21 +637,9 @@ public class DashboardController {
                     "Live countdown",
                     true);
         }
-        if (!openWorkouts.isEmpty()) {
-            return new ClientDashboardActionUpcomingView(
-                    true,
-                    "Workout queue",
-                    resolveWorkoutTitle(openWorkouts.get(0)),
-                    "This session is already in today's plan and ready when you are.",
-                    workoutLaunchPath(openWorkouts.get(0)),
-                    null,
-                    "Today",
-                    false);
-        }
         MiniWeekDay nextLoadedDay = miniWeek.stream()
-                .filter(day -> !day.date().isBefore(today))
+                .filter(day -> day.date().isAfter(today))
                 .filter(day -> day.taskCount() + day.scheduledCount() > 0)
-                .skip(1)
                 .findFirst()
                 .orElse(null);
         if (nextLoadedDay == null) {
@@ -649,7 +687,9 @@ public class DashboardController {
                 summary.getWorkoutStreak());
     }
 
-    private ClientDashboardTrainerRailView buildTrainerRailView(User client, TimeDisplayFormatPreference timeDisplayFormat) {
+    private record ClientCoaching(ClientDashboardTrainerRailView rail, AssignedWorkout nextWorkout) {}
+
+    private ClientCoaching buildClientCoaching(User client, TimeDisplayFormatPreference timeDisplayFormat) {
         TrainerClientLink activeLink = trainerClientLinkRepository.findActiveByClientId(client.getId()).orElse(null);
         TrainerClientLink pendingLink = trainerClientLinkRepository
                 .findByClientUserIdAndStatusOrderByUpdatedAtDesc(client.getId(), TrainerClientLinkStatus.REQUESTED)
@@ -667,12 +707,15 @@ public class DashboardController {
             LevelProgress trainerProgress = trainer != null ? trainer.getLevelProgress() : null;
             MessageThread thread = resolveTrainerThread(activeLink);
 
-            String planHref = resolveTrainerPlanHref(sharedWorkouts.size(), sharedProgrammes.size(), assignedWorkouts.size(), assignedSchedules.size());
-            String planCtaLabel = sharedWorkouts.size() + sharedProgrammes.size() > 0 ? "View assigned plan" : "Open trainer plan";
+            AssignedWorkout nextWorkout = assignedWorkouts.stream()
+                    .filter(workout -> activeLink.getTrainerUserId().equals(workout.getTrainerUserId()) && !workout.isCompleted())
+                    .findFirst().orElse(null);
+            String planHref = nextWorkout == null ? "/client/plan" : "/client/plan#workout-" + nextWorkout.getId();
+            String planCtaLabel = nextWorkout == null ? "ui.coaching.openPlan" : "ui.coaching.openWorkout";
             ClientDashboardTrainerContextView context = buildTrainerContext(activeLink, assignedWorkouts, assignedSchedules,
                     sharedWorkouts.size(), sharedProgrammes.size(), trainer);
 
-            return new ClientDashboardTrainerRailView(
+            return new ClientCoaching(new ClientDashboardTrainerRailView(
                     "ACTIVE",
                     "Active coach",
                     trainer != null
@@ -698,14 +741,14 @@ public class DashboardController {
                     planCtaLabel,
                     context,
                     buildTrainerActivityItems(client, trainer, thread, timeDisplayFormat),
-                    buildTrainerMessagePanel(thread, client.getId(), timeDisplayFormat));
+                    buildTrainerMessagePanel(thread, client.getId(), timeDisplayFormat)), nextWorkout);
         }
 
         if (pendingLink != null) {
             User trainer = userRepository.findById(pendingLink.getTrainerUserId()).orElse(null);
             UserSettings trainerSettings = trainer != null ? userSettingsRepository.findById(trainer.getId()).orElse(null) : null;
             LevelProgress trainerProgress = trainer != null ? trainer.getLevelProgress() : null;
-            return new ClientDashboardTrainerRailView(
+            return new ClientCoaching(new ClientDashboardTrainerRailView(
                     "REQUESTED",
                     "Request sent",
                     trainer != null
@@ -741,10 +784,10 @@ public class DashboardController {
                             false,
                             "Messaging opens after approval",
                             "You will be able to message this trainer here once the coaching request is accepted.",
-                            List.of()));
+                            List.of())), null);
         }
 
-        return new ClientDashboardTrainerRailView(
+        return new ClientCoaching(new ClientDashboardTrainerRailView(
                 "EMPTY",
                 "No trainer connected",
                 null,
@@ -772,7 +815,7 @@ public class DashboardController {
                         false,
                         "No trainer conversation yet",
                         "Connect with a trainer if you want planning, notes, and messaging inside the dashboard.",
-                        List.of()));
+                        List.of())), null);
     }
 
     private ClientDashboardTrainerContextView buildTrainerContext(TrainerClientLink activeLink,
@@ -1011,16 +1054,6 @@ public class DashboardController {
                 "Assigned " + workoutWithNote.getAssignedAt().toLocalDate().format(FULL_DATE_FMT));
     }
 
-    private String resolveTrainerPlanHref(int sharedWorkoutCount, int sharedProgrammeCount, int assignedWorkoutCount, int assignedScheduleCount) {
-        if (sharedWorkoutCount + sharedProgrammeCount > 0) {
-            return "/client/assigned-plan";
-        }
-        if (assignedWorkoutCount + assignedScheduleCount > 0) {
-            return "/client/plan";
-        }
-        return "/client/trainers";
-    }
-
     private String resolveTrainerMessageHref(TrainerClientLink link) {
         if (link == null || link.getStatus() != TrainerClientLinkStatus.ACTIVE) {
             return null;
@@ -1145,7 +1178,8 @@ public class DashboardController {
                                                             int weekWorkoutsRemaining,
                                                             int weekTasksCompleted,
                                                             int weekTasksRemaining,
-                                                            int weekTasksTotal) {
+                                                            int weekTasksTotal,
+                                                            int nutritionLogsThisWeek) {
         List<String> selected = parseWeeklyMetricKeys(settings != null ? settings.getWeeklySummaryMetrics() : null);
 
         List<HealthRecord> topHealthRecords = user != null
@@ -1171,9 +1205,9 @@ public class DashboardController {
                         "outline"));
                 case "MEALS_LOGGED" -> cards.add(new WeeklySummaryCard(
                         "Meals logged",
-                        String.valueOf(summary.getLogsThisWeekCount()),
+                        String.valueOf(nutritionLogsThisWeek),
                         "Nutrition logs recorded",
-                        ratioPercent(summary.getLogsThisWeekCount(), 7),
+                        ratioPercent(nutritionLogsThisWeek, 7),
                         "Logging consistency over the last 7 days",
                         "emerald"));
                 case "HABITS_COMPLETED" -> cards.add(new WeeklySummaryCard(
@@ -1209,9 +1243,9 @@ public class DashboardController {
                     "emerald"));
             cards.add(new WeeklySummaryCard(
                     "Meals logged",
-                    String.valueOf(summary.getLogsThisWeekCount()),
+                    String.valueOf(nutritionLogsThisWeek),
                     "Nutrition logs recorded",
-                    ratioPercent(summary.getLogsThisWeekCount(), 7),
+                    ratioPercent(nutritionLogsThisWeek, 7),
                     "Logging consistency over the last 7 days",
                     "outline"));
             cards.add(new WeeklySummaryCard(
@@ -1419,17 +1453,11 @@ public class DashboardController {
                                         int totalOpen,
                                         LocalTime now,
                                         TimeDisplayFormatPreference timeDisplayFormat) {
-        String title = trimToNull(task.getTitle()) != null ? task.getTitle() : "Open task";
-        if (task.getTime() != null && task.getTime().isBefore(now)) {
-            return title + " is already past its scheduled time. Clear it first to reduce drag across the rest of the day.";
-        }
         if (task.getTime() != null) {
-            return title + " is scheduled for " + formatLocalTime(task.getTime(), timeDisplayFormat)
-                    + ". Handling it next keeps the rest of today's list cleaner.";
+            String time = formatLocalTime(task.getTime(), timeDisplayFormat);
+            return task.getTime().isBefore(now) ? "Still open from " + time + "." : "Due today at " + time + ".";
         }
-        return totalOpen > 1
-                ? totalOpen + " tasks are still open today. Starting with this one keeps the planner under control."
-                : "You have one open task left today, so clearing it now removes the biggest blocker from the board.";
+        return totalOpen > 1 ? totalOpen + " tasks left today." : "Your last open task today.";
     }
 
     private String resolveTaskBadge(CalendarTask task, LocalTime now) {
@@ -1479,57 +1507,6 @@ public class DashboardController {
             return workout.getCustomExercise().getName();
         }
         return "Scheduled workout";
-    }
-
-    private MealWindow resolveMealWindow(LocalTime now) {
-        if (!now.isBefore(LocalTime.of(6, 30)) && now.isBefore(LocalTime.of(10, 30))) {
-            return new MealWindow(true, false, "Breakfast", "Breakfast", LocalDateTime.of(LocalDate.now(clock), LocalTime.of(10, 30))
-                    .atZone(clock.getZone()).toInstant().toString());
-        }
-        if (!now.isBefore(LocalTime.of(11, 30)) && now.isBefore(LocalTime.of(14, 30))) {
-            return new MealWindow(true, false, "Lunch", "Lunch", LocalDateTime.of(LocalDate.now(clock), LocalTime.of(14, 30))
-                    .atZone(clock.getZone()).toInstant().toString());
-        }
-        if (!now.isBefore(LocalTime.of(17, 30)) && now.isBefore(LocalTime.of(21, 0))) {
-            return new MealWindow(true, false, "Dinner", "Dinner", LocalDateTime.of(LocalDate.now(clock), LocalTime.of(21, 0))
-                    .atZone(clock.getZone()).toInstant().toString());
-        }
-        String nextLabel = nextMealLabel(now);
-        boolean missed = now.isAfter(LocalTime.of(10, 30)) && now.isBefore(LocalTime.of(11, 30))
-                || now.isAfter(LocalTime.of(14, 30)) && now.isBefore(LocalTime.of(17, 30))
-                || now.isAfter(LocalTime.of(21, 0));
-        LocalTime nextStart = resolveNextMealStart(now);
-        String targetIso = nextStart != null
-                ? LocalDateTime.of(LocalDate.now(clock).plusDays(nextStart.isBefore(now) ? 1 : 0), nextStart)
-                .atZone(clock.getZone()).toInstant().toString()
-                : null;
-        return new MealWindow(false, missed, missed ? nextLabel : "Next " + nextLabel, nextLabel, targetIso);
-    }
-
-    private String nextMealLabel(LocalTime now) {
-        if (now.isBefore(LocalTime.of(10, 30))) {
-            return "Breakfast";
-        }
-        if (now.isBefore(LocalTime.of(14, 30))) {
-            return "Lunch";
-        }
-        if (now.isBefore(LocalTime.of(21, 0))) {
-            return "Dinner";
-        }
-        return "Breakfast";
-    }
-
-    private LocalTime resolveNextMealStart(LocalTime now) {
-        if (now.isBefore(LocalTime.of(6, 30))) {
-            return LocalTime.of(6, 30);
-        }
-        if (now.isBefore(LocalTime.of(11, 30))) {
-            return LocalTime.of(11, 30);
-        }
-        if (now.isBefore(LocalTime.of(17, 30))) {
-            return LocalTime.of(17, 30);
-        }
-        return LocalTime.of(6, 30);
     }
 
     private List<String> parseWeeklyMetricKeys(String raw) {
@@ -1647,13 +1624,6 @@ public class DashboardController {
     }
 
     private record LatestTrainerNote(String sourceTitle, String noteBody, String meta) {
-    }
-
-    private record MealWindow(boolean active,
-                              boolean missed,
-                              String label,
-                              String nextLabel,
-                              String targetIso) {
     }
 
     public record TopActionCard(String kicker,

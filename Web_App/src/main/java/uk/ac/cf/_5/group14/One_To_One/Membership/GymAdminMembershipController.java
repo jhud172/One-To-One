@@ -9,12 +9,16 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Users.UserRepository;
 
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletResponse;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -24,6 +28,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import uk.ac.cf._5.group14.One_To_One.GymProfile.GymWorkspaceAccessService;
 
 @Slf4j
 @Controller
@@ -37,7 +46,42 @@ public class GymAdminMembershipController {
     private final MembershipProductService membershipService;
     private final GymMemberSubscriptionRepository subscriptionRepository;
     private final UserRepository userRepository;
+    private final GymWorkspaceAccessService workspace;
+    private final MessageSource messages;
+    private final java.time.Clock clock;
+    private static final ZoneId MEMBERSHIP_ZONE = ZoneId.of("Europe/London");
+
+    /** Native editor navigation keeps only bounded, known catalogue parameters. */
+    @ModelAttribute
+    void catalogueContext(@RequestParam(defaultValue = "") String search,
+                          @RequestParam(defaultValue = "") String state,
+                          @RequestParam(defaultValue = "0") int page,
+                          @RequestParam(required = false) Integer size, Model model) {
+        if (search.length() > 120 || !List.of("", "ACTIVE", "INACTIVE").contains(state)) {
+            search = ""; state = ""; page = 0; size = null;
+        }
+        model.addAttribute("catalogueSearch", search);
+        model.addAttribute("catalogueState", state);
+        model.addAttribute("cataloguePage", Math.max(0, page));
+        model.addAttribute("catalogueSize", resolvePageSize(size));
+        String url = "/gym/admin/memberships";
+        if (!search.isEmpty() || !state.isEmpty() || page != 0 || size != null)
+            url += "?search=" + URLEncoder.encode(search, StandardCharsets.UTF_8) + "&state=" + state
+                + "&page=" + Math.max(0, page) + "&size=" + resolvePageSize(size) + "#membership-results";
+        model.addAttribute("catalogueUrl", url);
+        model.addAttribute("minimumEffectiveDate", LocalDate.now(clock.withZone(MEMBERSHIP_ZONE)).plusDays(1));
+    }
     
+    @InitBinder("product")
+    void bindProduct(WebDataBinder binder) {
+        binder.setAllowedFields("name", "description", "priceDollars", "billingPeriod", "active");
+    }
+
+    @InitBinder("priceChange")
+    void bindPriceChange(WebDataBinder binder) {
+        binder.setAllowedFields("newPriceDollars", "reason", "effectiveDate");
+    }
+
     /**
      * List all membership products for the gym
      */
@@ -46,38 +90,40 @@ public class GymAdminMembershipController {
         @AuthenticationPrincipal UserDetails userDetails,
         @RequestParam(name = "page", defaultValue = "0") int page,
         @RequestParam(name = "size", required = false) Integer size,
+        @RequestParam(defaultValue = "") String search,
+        @RequestParam(defaultValue = "") String state,
+        HttpServletResponse response,
         Model model
     ) {
         User admin = getUserFromDetails(userDetails);
         
-        if (admin.getGymId() == null) {
-            model.addAttribute("error", "You must be associated with a gym to manage memberships");
-            return "system-views/error/403";
-        }
-        
         int pageSize = resolvePageSize(size);
-        Page<GymMembershipProduct> productsPage = membershipService.getProductsByGymId(
-            admin.getGymId(),
-            PageRequest.of(Math.max(page, 0), pageSize)
-        );
+        boolean invalid = search.length() > 120 || !List.of("", "ACTIVE", "INACTIVE").contains(state);
+        if (invalid) response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        Page<GymMembershipProduct> productsPage = invalid ? Page.empty(PageRequest.of(0, pageSize))
+            : membershipService.searchProducts(admin.getGymId(), search, state, page, pageSize);
         List<GymMembershipProduct> products = productsPage.getContent();
 
         Map<Long, Long> subscriberCounts = new HashMap<>();
-        long totalSubscribers = 0;
-        for (GymMembershipProduct product : products) {
-            long count = subscriptionRepository.countByProductIdAndStatus(product.getId(), SubscriptionStatus.ACTIVE);
-            subscriberCounts.put(product.getId(), count);
-            totalSubscribers += count;
+        long totalSubscribers = subscriptionRepository.countByGymIdAndStatus(admin.getGymId(), SubscriptionStatus.ACTIVE);
+        for (GymMembershipProduct product : products) subscriberCounts.put(product.getId(), 0L);
+        if (!products.isEmpty()) {
+            subscriptionRepository.countForProducts(admin.getGymId(), SubscriptionStatus.ACTIVE, products.stream().map(GymMembershipProduct::getId).toList())
+                .forEach(count -> subscriberCounts.put(count.getProductId(), count.getSubscribers()));
         }
-
-        int activeProductsCount = membershipService.getActiveProductsByGymId(admin.getGymId()).size();
 
         model.addAttribute("productsPage", productsPage);
         model.addAttribute("products", products);
         model.addAttribute("subscriberCounts", subscriberCounts);
         model.addAttribute("subscribersCount", totalSubscribers);
-        model.addAttribute("activeProductsCount", activeProductsCount);
+        model.addAttribute("activeProductsCount", membershipService.countActiveProducts(admin.getGymId()));
+        model.addAttribute("totalProductsCount", membershipService.countProducts(admin.getGymId()));
         model.addAttribute("pageSize", pageSize);
+        model.addAttribute("search", search.length() > 120 ? search.substring(0, 120) : search);
+        model.addAttribute("state", state.length() > 40 ? state.substring(0, 40) : state);
+        model.addAttribute("productFilterInvalid", invalid);
+        model.addAttribute("rangeStart", productsPage.isEmpty() ? 0 : productsPage.getNumber() * (long) pageSize + 1);
+        model.addAttribute("rangeEnd", productsPage.getNumber() * (long) pageSize + productsPage.getNumberOfElements());
         
         return "gym-views/gym-admin/memberships/list";
     }
@@ -86,25 +132,26 @@ public class GymAdminMembershipController {
     public String updateStatus(
         @PathVariable Long id,
         @RequestParam("active") boolean active,
+        @RequestParam(defaultValue = "") String search,
+        @RequestParam(defaultValue = "") String state,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(required = false) Integer size,
         @AuthenticationPrincipal UserDetails userDetails,
         RedirectAttributes redirectAttributes
     ) {
         User admin = getUserFromDetails(userDetails);
 
-        if (admin.getGymId() == null) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Access denied");
-            return "redirect:/gym/admin/memberships";
-        }
-
-        GymMembershipProduct product = membershipService.getProductByIdAndGymId(id, admin.getGymId());
-        product.setActive(active);
-        membershipService.updateProduct(product);
+        requireOwnedProduct(id, admin.getGymId());
+        membershipService.setProductActive(id, admin.getGymId(), active);
 
         redirectAttributes.addFlashAttribute(
             "successMessage",
-            active ? "Product activated successfully" : "Product deactivated successfully"
+            messages.getMessage(active ? "ui.gymProducts.activated" : "ui.gymProducts.deactivated", null, LocaleContextHolder.getLocale())
         );
-        return "redirect:/gym/admin/memberships";
+        if (search.length() > 120 || !List.of("", "ACTIVE", "INACTIVE").contains(state)
+            || (search.isEmpty() && state.isEmpty() && page == 0 && size == null)) return "redirect:/gym/admin/memberships";
+        return "redirect:/gym/admin/memberships?search=" + URLEncoder.encode(search, StandardCharsets.UTF_8)
+            + "&state=" + state + "&page=" + Math.max(0, page) + "&size=" + resolvePageSize(size) + "#membership-results";
     }
     
     /**
@@ -119,11 +166,7 @@ public class GymAdminMembershipController {
             return "system-views/error/403";
         }
         
-        GymMembershipProduct product = new GymMembershipProduct();
-        product.setGymId(admin.getGymId());
-        product.setBillingPeriod(BillingPeriod.MONTHLY);
-        
-        model.addAttribute("product", product);
+        model.addAttribute("product", new MembershipProductForm());
         return "gym-views/gym-admin/memberships/form";
     }
     
@@ -133,9 +176,11 @@ public class GymAdminMembershipController {
     @PostMapping("/create")
     public String createProduct(
         @AuthenticationPrincipal UserDetails userDetails,
-        @Valid @ModelAttribute("product") GymMembershipProduct product,
+        @Valid @ModelAttribute("product") MembershipProductForm product,
         BindingResult result,
-        RedirectAttributes redirectAttributes
+        HttpServletResponse response,
+        RedirectAttributes redirectAttributes,
+        Model model
     ) {
         User admin = getUserFromDetails(userDetails);
         
@@ -144,19 +189,23 @@ public class GymAdminMembershipController {
             return "redirect:/gym/admin/memberships";
         }
 
-        if (product.getPriceCents() == null) {
+        if (product.getPriceDollars() == null) {
             result.rejectValue("priceDollars", "NotNull", "Price is required");
         }
 
         if (result.hasErrors()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             return "gym-views/gym-admin/memberships/form";
         }
         
-        product.setGymId(admin.getGymId());
-        membershipService.createProduct(product);
+        GymMembershipProduct created = new GymMembershipProduct(admin.getGymId(), product.getName().trim(), product.toPriceCents());
+        created.setDescription(product.getDescription());
+        created.setBillingPeriod(product.getBillingPeriod());
+        created.setActive(product.isActive());
+        membershipService.createProduct(created);
         
         redirectAttributes.addFlashAttribute("successMessage", "Membership product created successfully");
-        return "redirect:/gym/admin/memberships";
+        return "redirect:" + model.getAttribute("catalogueUrl");
     }
     
     /**
@@ -175,9 +224,12 @@ public class GymAdminMembershipController {
             return "system-views/error/403";
         }
         
-        GymMembershipProduct product = membershipService.getProductByIdAndGymId(id, admin.getGymId());
-        model.addAttribute("product", product);
-        
+        GymMembershipProduct product = requireOwnedProduct(id, admin.getGymId());
+        model.addAttribute("product", MembershipProductForm.from(product));
+        model.addAttribute("editingId", product.getId());
+        model.addAttribute("currentPrice", product.getPriceDollars());
+        model.addAttribute("currentBillingPeriod", product.getBillingPeriod());
+        model.addAttribute("currentSubscribers", subscriptionRepository.countByProductIdAndStatus(id, SubscriptionStatus.ACTIVE));
         return "gym-views/gym-admin/memberships/form";
     }
     
@@ -188,9 +240,11 @@ public class GymAdminMembershipController {
     public String updateProduct(
         @PathVariable Long id,
         @AuthenticationPrincipal UserDetails userDetails,
-        @Valid @ModelAttribute("product") GymMembershipProduct updatedProduct,
+        @Valid @ModelAttribute("product") MembershipProductForm updatedProduct,
         BindingResult result,
-        RedirectAttributes redirectAttributes
+        HttpServletResponse response,
+        RedirectAttributes redirectAttributes,
+        Model model
     ) {
         User admin = getUserFromDetails(userDetails);
         
@@ -199,21 +253,20 @@ public class GymAdminMembershipController {
             return "redirect:/gym/admin/memberships";
         }
         
+        GymMembershipProduct existingProduct = requireOwnedProduct(id, admin.getGymId());
+        model.addAttribute("editingId", existingProduct.getId());
+        model.addAttribute("currentPrice", existingProduct.getPriceDollars());
+        model.addAttribute("currentBillingPeriod", existingProduct.getBillingPeriod());
+        model.addAttribute("currentSubscribers", subscriptionRepository.countByProductIdAndStatus(id, SubscriptionStatus.ACTIVE));
         if (result.hasErrors()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             return "gym-views/gym-admin/memberships/form";
         }
         
-        GymMembershipProduct existingProduct = membershipService.getProductByIdAndGymId(id, admin.getGymId());
-        
-        // Update allowed fields only (not price)
-        existingProduct.setName(updatedProduct.getName());
-        existingProduct.setDescription(updatedProduct.getDescription());
-        existingProduct.setActive(updatedProduct.isActive());
-        
-        membershipService.updateProduct(existingProduct);
+        membershipService.updateProduct(id, admin.getGymId(), updatedProduct);
         
         redirectAttributes.addFlashAttribute("successMessage", "Product updated successfully");
-        return "redirect:/gym/admin/memberships";
+        return "redirect:" + model.getAttribute("catalogueUrl");
     }
     
     /**
@@ -232,9 +285,9 @@ public class GymAdminMembershipController {
             return "system-views/error/403";
         }
         
-        GymMembershipProduct product = membershipService.getProductByIdAndGymId(id, admin.getGymId());
+        GymMembershipProduct product = requireOwnedProduct(id, admin.getGymId());
         long affectedCount = subscriptionRepository.countByProductIdAndStatus(id, SubscriptionStatus.ACTIVE);
-        LocalDate defaultEffectiveDate = resolveDefaultEffectiveDate(id).orElse(LocalDate.now().plusDays(30));
+        LocalDate defaultEffectiveDate = resolveDefaultEffectiveDate(id).orElse(LocalDate.now(clock.withZone(MEMBERSHIP_ZONE)).plusDays(30));
 
         PriceChangeRequest priceChange = new PriceChangeRequest();
         priceChange.setEffectiveDate(defaultEffectiveDate);
@@ -256,6 +309,9 @@ public class GymAdminMembershipController {
         @AuthenticationPrincipal UserDetails userDetails,
         @Valid @ModelAttribute("priceChange") PriceChangeRequest priceChange,
         BindingResult result,
+        HttpServletResponse response,
+        @RequestParam(defaultValue = "false") boolean confirmPriceChange,
+        @RequestParam(required = false) String quotedPriceCents,
         RedirectAttributes redirectAttributes,
         Model model
     ) {
@@ -266,46 +322,67 @@ public class GymAdminMembershipController {
             return "redirect:/gym/admin/memberships";
         }
 
-        GymMembershipProduct product = membershipService.getProductByIdAndGymId(id, admin.getGymId());
+        GymMembershipProduct product = requireOwnedProduct(id, admin.getGymId());
 
-        Integer newPriceCents = priceChange.toNewPriceCents();
-        if (newPriceCents == null) {
+        if (!confirmPriceChange) result.reject("Confirmation", "Confirm the price change before submitting");
+        Integer newPriceCents = null;
+        if (!result.hasFieldErrors("newPriceDollars")) {
+            try {
+                newPriceCents = priceChange.toNewPriceCents();
+            } catch (ArithmeticException ex) {
+                result.rejectValue("newPriceDollars", "Range", "Enter a valid price with at most two decimal places");
+            }
+        }
+        if (newPriceCents == null && !result.hasFieldErrors("newPriceDollars")) {
             result.rejectValue("newPriceDollars", "NotNull", "New price is required");
-        } else if (newPriceCents < 0) {
+        } else if (newPriceCents != null && newPriceCents < 0) {
             result.rejectValue("newPriceDollars", "Min", "Price must be zero or greater");
-        } else if (product.getPriceCents() != null && newPriceCents.equals(product.getPriceCents())) {
-            result.rejectValue("newPriceDollars", "Same", "New price must be different from current price");
         }
 
+        Integer quote = null;
+        try {
+            if (quotedPriceCents != null && quotedPriceCents.matches("[0-9]{1,10}")) quote = Integer.valueOf(quotedPriceCents);
+        } catch (NumberFormatException ignored) { }
+        if (quote == null) result.reject("Quote", messages.getMessage("ui.gymPrice.review", null, LocaleContextHolder.getLocale()));
+
         LocalDate effectiveDate = priceChange.getEffectiveDate();
-        if (effectiveDate != null && !effectiveDate.isAfter(LocalDate.now())) {
+        if (effectiveDate != null && !effectiveDate.isAfter(LocalDate.now(clock.withZone(MEMBERSHIP_ZONE)))) {
             result.rejectValue("effectiveDate", "Future", "Effective date must be in the future");
         }
 
         if (result.hasErrors()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             long affectedCount = subscriptionRepository.countByProductIdAndStatus(id, SubscriptionStatus.ACTIVE);
-            LocalDate defaultEffectiveDate = resolveDefaultEffectiveDate(id).orElse(LocalDate.now().plusDays(30));
+            LocalDate defaultEffectiveDate = resolveDefaultEffectiveDate(id).orElse(LocalDate.now(clock.withZone(MEMBERSHIP_ZONE)).plusDays(30));
             model.addAttribute("product", product);
             model.addAttribute("affectedMemberCount", affectedCount);
             model.addAttribute("defaultEffectiveDate", defaultEffectiveDate);
             return "gym-views/gym-admin/memberships/price-change";
         }
 
-        Instant effectiveAt = effectiveDate.atStartOfDay(ZoneId.systemDefault()).toInstant();
+        Instant effectiveAt = effectiveDate.atStartOfDay(MEMBERSHIP_ZONE).toInstant();
         log.info("[AUDIT] Price change request submitted by user {} for product {} (gym {}). New price: ${}, effective {}, reason length {}",
             admin.getId(), product.getId(), product.getGymId(), newPriceCents / 100.0, effectiveAt, priceChange.getReason().length());
 
-        membershipService.initiatePriceChange(
-            id,
-            newPriceCents,
-            effectiveAt,
-            priceChange.getReason(),
-            admin.getId()
-        );
+        PriceChangeEvent savedChange;
+        try {
+            savedChange = membershipService.initiatePriceChange(
+                id, newPriceCents, effectiveAt, priceChange.getReason(), admin.getId(), quote
+            );
+        } catch (IllegalArgumentException ex) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            result.reject("Price", ex instanceof MembershipProductService.PriceReviewRequiredException
+                ? messages.getMessage("ui.gymPrice.review", null, LocaleContextHolder.getLocale()) : ex.getMessage());
+            model.addAttribute("product", requireOwnedProduct(id, admin.getGymId()));
+            model.addAttribute("affectedMemberCount", subscriptionRepository.countByProductIdAndStatus(id, SubscriptionStatus.ACTIVE));
+            return "gym-views/gym-admin/memberships/price-change";
+        }
 
         redirectAttributes.addFlashAttribute(
             "successMessage",
-            "Price change initiated successfully. Email delivery was attempted immediately; delivery is not tracked."
+            savedChange.getAffectedMemberCount() == 0
+                ? "Price change recorded. There were no active subscribers to notify."
+                : "Price change recorded. Check the history for its effective date. Email delivery is not tracked."
         );
         return "redirect:/gym/admin/memberships/" + id + "/price-change";
     }
@@ -328,13 +405,7 @@ public class GymAdminMembershipController {
             return "system-views/error/403";
         }
         
-        GymMembershipProduct product;
-        try {
-            product = membershipService.getProductByIdAndGymId(id, admin.getGymId());
-        } catch (IllegalArgumentException ex) {
-            model.addAttribute("error", "Access denied");
-            return "system-views/error/403";
-        }
+        GymMembershipProduct product = requireOwnedProduct(id, admin.getGymId());
 
         int pageSize = resolvePageSize(size);
         Page<PriceChangeEvent> historyPage = membershipService.getPriceChangeHistory(
@@ -346,6 +417,7 @@ public class GymAdminMembershipController {
         model.addAttribute("product", product);
         model.addAttribute("priceChanges", history);
         model.addAttribute("priceChangesPage", historyPage);
+        model.addAttribute("historyNow", clock.instant());
         model.addAttribute("pageSize", pageSize);
 
         int increaseCount = (int) historyPage.getContent().stream()
@@ -378,13 +450,25 @@ public class GymAdminMembershipController {
             .stream()
             .map(GymMemberSubscription::getRenewsAt)
             .filter(Objects::nonNull)
-            .min(Comparator.naturalOrder())
-            .map(instant -> instant.atZone(ZoneId.systemDefault()).toLocalDate());
+            .map(instant -> instant.atZone(ZoneId.of("Europe/London")).toLocalDate())
+            .filter(date -> date.isAfter(LocalDate.now(clock.withZone(MEMBERSHIP_ZONE))))
+            .min(Comparator.naturalOrder());
     }
     
+    private GymMembershipProduct requireOwnedProduct(Long id, Long gymId) {
+        try {
+            return membershipService.getProductByIdAndGymId(id, gymId);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
     private User getUserFromDetails(UserDetails userDetails) {
-        return userRepository.findByUsername(userDetails.getUsername())
-            .orElseThrow(() -> new IllegalStateException("User not found"));
+        if (userDetails == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        User admin = userRepository.findByUsername(userDetails.getUsername())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        if (workspace.ownedGym(admin).isEmpty()) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        return admin;
     }
 
     private int resolvePageSize(Integer size) {

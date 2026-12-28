@@ -1,31 +1,59 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
-          th:replace="~{base :: layout('Dashboard', null, ~{::content}, null)}">
+          th:replace="~{base :: layout(#{ui.00308}, null, ~{::content}, null)}">
 
     <div th:fragment="content">
         <div class="dashboard-enhanced gym-dashboard app-dashboard app-dashboard--gym max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <header class="dashboard-page-header">
                 <div>
                     <h1 class="dashboard-page-title">
-                        <span class="dashboard-page-title__prefix">Welcome back,</span>
-                        <span class="dashboard-page-title__accent" th:text="${#authentication.name}">Admin</span>
+                        <span class="dashboard-page-title__accent" th:text="${gymOperations != null and gymOperations.hasGym} ? ${gymOperations.gymName} : ${#authentication.name}">Admin</span>
                     </h1>
-                    <p class="dashboard-page-subtitle">Review today’s gym operations, then move directly into trainers, memberships and support.</p>
+                    <p class="dashboard-page-subtitle" th:text="#{ui.00927}">Review today’s gym operations, then move directly into trainers, memberships and support.</p>
                 </div>
-                <div class="dashboard-status" aria-label="Gym workspace active">
+                <div class="dashboard-status" aria-label="Gym workspace active" th:attr="aria-label=#{ui.00928}">
                     <span class="dashboard-status__dot" aria-hidden="true"></span>
-                    <span>Gym workspace</span>
+                    <span th:text="#{ui.00929}">Gym workspace</span>
                 </div>
             </header>
 
+            <section class="gym-operations-overview dashboard-surface mb-8" th:if="${gymOperations != null and gymOperations.hasGym}">
+                <div class="dashboard-section-header">
+                    <h2 class="dashboard-section-title" th:text="#{ui.00945}">Gym overview</h2>
+                    <div class="gym-operations-next" th:switch="${true}">
+                        <a th:case="${gymOperations.trainers == 0}" class="dashboard-action dashboard-action--primary"
+                           th:href="@{/gym/admin/trainers/affiliations}" th:text="#{ui.gymLink.invite}"></a>
+                        <a th:case="${gymOperations.needsInfo > 0}" class="dashboard-action dashboard-action--primary"
+                           th:href="@{/gym/admin/trainers(review='NEEDS_INFO')} + '#trainer-results'" th:text="#{ui.gymRoster.needsAction}"></a>
+                        <a th:case="${gymOperations.activeProducts == 0}" class="dashboard-action dashboard-action--primary"
+                           th:href="@{/gym/admin/memberships}" th:text="#{ui.gymRoster.checkProducts}"></a>
+                        <a th:case="${gymOperations.pending > 0}" class="dashboard-action dashboard-action--primary"
+                           th:href="@{/gym/admin/trainers(review='PENDING')} + '#trainer-results'" th:text="#{ui.gymRoster.pendingAction}"></a>
+                        <a th:case="*" class="dashboard-action dashboard-action--primary"
+                           th:href="@{/gym/admin/trainers}" th:text="#{ui.00937}">Manage trainers</a>
+                    </div>
+                </div>
+                <dl class="gym-operations-metrics">
+                    <div><dt th:text="#{ui.gymRoster.connected}"></dt><dd th:text="${gymOperations.trainers}"></dd></div>
+                    <div><dt th:text="#{ui.00564}"></dt><dd th:text="${gymOperations.verified}"></dd></div>
+                    <div><dt><a th:href="@{/gym/admin/trainers(review='PENDING')} + '#trainer-results'" th:text="#{ui.01068}"></a></dt><dd th:text="${gymOperations.pending}"></dd></div>
+                    <div><dt><a th:href="@{/gym/admin/trainers(review='NEEDS_INFO')} + '#trainer-results'" th:text="#{ui.00169}"></a></dt><dd th:text="${gymOperations.needsInfo}"></dd></div>
+                    <div><dt><a th:href="@{/gym/admin/memberships}" th:text="#{ui.00987}"></a></dt><dd th:text="${gymOperations.activeProducts}"></dd></div>
+                    <div><dt th:text="#{ui.gymRoster.activeSubscribers}"></dt><dd th:text="${gymOperations.subscribers}"></dd></div>
+                </dl>
+            </section>
+
+            <section th:if="${gymOperations == null or !gymOperations.hasGym}" class="dashboard-surface gym-operations-unavailable"><p th:text="#{ui.gymRoster.noGym}"></p><a th:href="@{/profile}" class="dashboard-inline-action" th:text="#{ui.00419}"></a></section>
+            <details class="gym-operational-calendar">
+                <summary th:text="#{ui.gymRoster.personalPlanning}"></summary>
             <section class="mb-8 card-neon card--emerald dashboard-surface dashboard-surface--featured">
-                <div class="flex items-center gap-3 mb-6" data-site-tour="gym-dashboard">
+                <div class="flex items-center gap-3 mb-6">
                     <div class="p-3 rounded-xl bg-emerald-400/10 border border-emerald-400/30">
                         <svg class="h-7 w-7 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                         </svg>
                     </div>
                     <div>
-                        <h2 class="dashboard-section-title">Today’s overview</h2>
+                        <h2 class="dashboard-section-title" th:text="#{ui.00930}">Today’s overview</h2>
                         <p class="dashboard-section-meta" th:text="${#temporals.format(summary.today, 'EEEE, MMMM d')}">Tuesday, February 13</p>
                     </div>
                 </div>
@@ -33,7 +61,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                     <div class="stat-pulse-card dashboard-metric">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="dashboard-metric__label">Admin tasks</span>
+                            <span class="dashboard-metric__label" th:text="#{ui.00931}">Admin tasks</span>
                             <svg class="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                             </svg>
@@ -42,14 +70,14 @@
                             <span class="dashboard-metric__value text-4xl font-bold text-emerald-400" th:text="${summary.tasksDueToday}">0</span>
                             <a th:href="@{/calendar/day/{date}(date=${#temporals.format(summary.today, 'yyyy-MM-dd')})}"
                                class="dashboard-inline-action">
-                                View <span aria-hidden="true">&rarr;</span>
+                                <th:block th:text="#{ui.00664}">View</th:block> <span aria-hidden="true">&rarr;</span>
                             </a>
                         </div>
                     </div>
 
                     <div class="stat-pulse-card dashboard-metric">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="dashboard-metric__label">Scheduled items</span>
+                            <span class="dashboard-metric__label" th:text="#{ui.00932}">Scheduled items</span>
                             <svg class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
@@ -58,7 +86,7 @@
                             <span class="dashboard-metric__value text-4xl font-bold text-blue-400" th:text="${summary.workoutsDueToday}">0</span>
                             <a th:href="@{/calendar/day/{date}(date=${#temporals.format(summary.today, 'yyyy-MM-dd')})}"
                                class="dashboard-inline-action">
-                                Review <span aria-hidden="true">&rarr;</span>
+                                <th:block th:text="#{ui.00933}">Review</th:block> <span aria-hidden="true">&rarr;</span>
                             </a>
                         </div>
                     </div>
@@ -66,21 +94,21 @@
 
                 <div th:if="${summary.tasksDueToday == 0 and summary.workoutsDueToday == 0}"
                      class="dashboard-empty-state mb-6">
-                    <h3 class="dashboard-empty-state__title">No operational items scheduled today</h3>
-                    <p class="dashboard-empty-state__copy">Use the calendar to plan gym work or continue with trainer and membership administration.</p>
+                    <h3 class="dashboard-empty-state__title" th:text="#{ui.00934}">No operational items scheduled today</h3>
+                    <p class="dashboard-empty-state__copy" th:text="#{ui.00935}">Use the calendar to plan gym work or continue with trainer and membership administration.</p>
                     <div class="dashboard-empty-state__actions">
-                        <a th:href="@{/calendar}" class="dashboard-action dashboard-action--primary">Plan in calendar</a>
-                        <a th:href="@{/gym/admin/trainers}" class="dashboard-action dashboard-action--secondary">Manage trainers</a>
+                        <a th:href="@{/calendar}" class="dashboard-action dashboard-action--primary" th:text="#{ui.00936}">Plan in calendar</a>
+                        <a th:href="@{/gym/admin/trainers}" class="dashboard-action dashboard-action--secondary" th:text="#{ui.00937}">Manage trainers</a>
                     </div>
                 </div>
 
                 <div class="gym-dashboard-actions dashboard-actions">
                     <a th:href="@{/calendar/day/{date}(date=${#temporals.format(summary.today, 'yyyy-MM-dd')})}"
-                       class="gym-dashboard-action gym-dashboard-action--primary dashboard-action dashboard-action--primary">
+                       class="gym-dashboard-action gym-dashboard-action--primary dashboard-action dashboard-action--primary" th:text="#{ui.00938}">
                          View Today
                     </a>
                     <a th:href="@{/calendar}"
-                       class="gym-dashboard-action gym-dashboard-action--secondary dashboard-action dashboard-action--secondary">
+                       class="gym-dashboard-action gym-dashboard-action--secondary dashboard-action dashboard-action--secondary" th:text="#{ui.00939}">
                          Full Calendar
                     </a>
                 </div>
@@ -88,9 +116,9 @@
 
             <div class="mb-8">
                 <div class="dashboard-section-header">
-                    <h2 class="dashboard-section-title">Your week ahead</h2>
+                    <h2 class="dashboard-section-title" th:text="#{ui.00940}">Your week ahead</h2>
                     <a th:href="@{/calendar}" class="dashboard-inline-action">
-                        Full calendar <span aria-hidden="true">&rarr;</span>
+                        <th:block th:text="#{ui.00941}">Full calendar</th:block> <span aria-hidden="true">&rarr;</span>
                     </a>
                 </div>
 
@@ -114,7 +142,7 @@
                                      th:classappend="${day.today} ? 'text-emerald-400' : 'text-slate-800 dark:text-white'">
                                     13
                                 </div>
-                                <div th:if="${day.today}" class="text-xs font-semibold text-emerald-400">TODAY</div>
+                                <div th:if="${day.today}" class="text-xs font-semibold text-emerald-400" th:text="#{ui.00942}">TODAY</div>
                             </div>
 
                             <div class="mt-auto space-y-2">
@@ -126,7 +154,7 @@
                                     <div class="h-1.5 w-1.5 rounded-full bg-blue-400"></div>
                                     <span class="text-slate-400" th:text="${day.workoutsCount} + ' item' + (${day.workoutsCount} > 1 ? 's' : '')">1 item</span>
                                 </div>
-                                <div th:if="${day.tasksCount == 0 && day.workoutsCount == 0}" class="dashboard-empty-note text-xs">
+                                <div th:if="${day.tasksCount == 0 && day.workoutsCount == 0}" class="dashboard-empty-note text-xs" th:text="#{ui.00943}">
                                     No scheduled work
                                 </div>
                             </div>
@@ -135,17 +163,19 @@
                 </div>
             </div>
 
+            </details>
+
             <div>
-                <h2 class="dashboard-section-title mb-4">Quick actions</h2>
+                <h2 class="dashboard-section-title mb-4" th:text="#{ui.00944}">Quick actions</h2>
                 <div class="dashboard-shortcuts">
-                    <a href="/gym/dashboard" class="quick-action-card dashboard-shortcut group">
+                    <a href="/gym/admin/trainers/affiliations" class="quick-action-card dashboard-shortcut group">
                         <div class="p-3 rounded-xl bg-emerald-400/10 border border-emerald-400/30 mb-3 group-hover:bg-emerald-400/20 transition-all">
                             <svg class="h-6 w-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
                         </div>
-                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">Gym Overview</div>
-                        <div class="text-xs text-slate-500">Operational dashboard</div>
+                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1" th:text="#{ui.gymLink.gymTitle}">Your trainer connections</div>
+                        <div class="text-xs text-slate-500" th:text="#{ui.gymLink.invite}">Invite an existing trainer</div>
                     </a>
 
                     <a href="/gym/admin/trainers" class="quick-action-card dashboard-shortcut group">
@@ -154,8 +184,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                         </div>
-                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">Trainers</div>
-                        <div class="text-xs text-slate-500">Onboarding and status</div>
+                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1" th:text="#{ui.00269}">Trainers</div>
+                        <div class="text-xs text-slate-500" th:text="#{ui.00947}">Onboarding and status</div>
                     </a>
 
                     <a href="/gym/admin/memberships" class="quick-action-card dashboard-shortcut group">
@@ -164,8 +194,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                             </svg>
                         </div>
-                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">Memberships</div>
-                        <div class="text-xs text-slate-500">Products and billing changes</div>
+                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1" th:text="#{ui.00948}">Memberships</div>
+                        <div class="text-xs text-slate-500" th:text="#{ui.00949}">Products and billing changes</div>
                     </a>
 
                     <a href="/support"
@@ -176,8 +206,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                         </div>
-                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">Support</div>
-                        <div class="text-xs text-slate-500">Submit a support request</div>
+                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1" th:text="#{ui.00950}">Support</div>
+                        <div class="text-xs text-slate-500" th:text="#{ui.00951}">Submit a support request</div>
                     </a>
 
                     <a th:href="@{/inbox}"
@@ -187,8 +217,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                         </div>
-                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1">Inbox</div>
-                        <div class="text-xs text-slate-500">Operational communication</div>
+                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1" th:text="#{ui.00952}">Inbox</div>
+                        <div class="text-xs text-slate-500" th:text="#{ui.00953}">Operational communication</div>
                     </a>
                 </div>
             </div>

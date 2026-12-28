@@ -46,7 +46,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import uk.ac.cf._5.group14.One_To_One.CalendarData.DayOptimisationRepository;
 import uk.ac.cf._5.group14.One_To_One.CalendarData.CalendarDayModelBuilder;
 import uk.ac.cf._5.group14.One_To_One.Config.DevModeProperties;
+import uk.ac.cf._5.group14.One_To_One.testsupport.WithWorkoutDisplayAdvice;
 
+@WithWorkoutDisplayAdvice
 @WebMvcTest(CalendarController.class)
 @ActiveProfiles("test")
 public class CalendarDayViewStreakBarTooltipAccessibilityTest {
@@ -139,7 +141,7 @@ public class CalendarDayViewStreakBarTooltipAccessibilityTest {
             .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-describedby=\"daily-streak-tooltip-2026-01-15\"")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("role=\"tooltip\"")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"daily-streak-tooltip-2026-01-15\"")))
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("group-focus:block")));
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-label=\"Thursday 15 January 2026: Complete, 1/1 completed\"")));
     }
 
     @TestConfiguration

@@ -6,10 +6,15 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import uk.ac.cf._5.group14.One_To_One.Payments.PaymentProviderService;
+import uk.ac.cf._5.group14.One_To_One.Payments.PaymentSubscriptionState;
+import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscriptionStatus;
+import uk.ac.cf._5.group14.One_To_One.Payments.PremiumCheckoutService;
 import uk.ac.cf._5.group14.One_To_One.Payments.PaymentSubscriptionVerification;
 import uk.ac.cf._5.group14.One_To_One.Payments.StripeWebhookHandlingResult;
 import uk.ac.cf._5.group14.One_To_One.Payments.StripeWebhookEventStore;
 import uk.ac.cf._5.group14.One_To_One.Payments.StripeWebhookService;
+import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformPlan;
+import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscription;
 import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscriptionService;
 
 import javax.crypto.Mac;
@@ -33,20 +38,24 @@ class StripeWebhookServiceTest {
     private PaymentProviderService paymentProviderService;
 
     @Mock
+    private PremiumCheckoutService premiumCheckout;
+
+    @Mock
     private StripeWebhookEventStore eventStore;
 
-    @Test
-    void handleWebhook_activatesSubscriptionOnCompletedCheckoutSession() throws Exception {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"checkout.session.completed", "checkout.session.async_payment_succeeded"})
+    void handleWebhook_activatesSubscriptionOnCompletedCheckoutSession(String eventType) throws Exception {
         StripeWebhookService service = new StripeWebhookService(
                 platformSubscriptionService,
-                paymentProviderService,
+                paymentProviderService, premiumCheckout,
                 eventStore,
                 Clock.systemUTC());
         ReflectionTestUtils.setField(service, "webhookSecret", "whsec_test");
 
         String payload = """
                 {
-                  "type": "checkout.session.completed",
+                  "type": "%s",
                   "data": {
                     "object": {
                       "id": "cs_test_123",
@@ -59,27 +68,33 @@ class StripeWebhookServiceTest {
                     }
                   }
                 }
-                """;
+                """.formatted(eventType);
 
-        when(paymentProviderService.verifyCheckoutSession("cs_test_123"))
-                .thenReturn(new PaymentSubscriptionVerification(true, "Stripe", "cus_1", "sub_1", Instant.parse("2026-04-27T00:00:00Z"), "Subscription activated."));
+        var verified = new PaymentSubscriptionVerification(true, "Stripe", "cus_1", "sub_1",
+                Instant.parse("2026-04-27T00:00:00Z"), "Subscription activated.", 9L, PlatformPlan.MONTHLY);
+        when(paymentProviderService.verifyCheckoutSession("cs_test_123")).thenReturn(verified);
+        var current = new PlatformSubscription();
+        current.setUserId(9L);
+        current.setProviderCustomerId("cus_1");
+        current.setProviderSubId("sub_1");
+        current.setPlan(PlatformPlan.MONTHLY);
+        when(premiumCheckout.activate("cs_test_123", verified)).thenReturn(current);
 
         StripeWebhookHandlingResult result = service.handleWebhook(payload, signature("whsec_test", payload, currentTimestamp()));
 
         assertThat(result.accepted()).isTrue();
-        verify(platformSubscriptionService).activateSubscription(
-                9L,
-                uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformPlan.MONTHLY,
-                "cus_1",
-                "sub_1",
-                Instant.parse("2026-04-27T00:00:00Z"));
+        assertThat(result.message()).contains("activated");
+        verify(premiumCheckout).activate("cs_test_123", verified);
     }
 
     @Test
     void handleWebhook_syncsExistingSubscriptionFromProviderUpdate() throws Exception {
+        linkSubscription("sub_1");
+        when(paymentProviderService.currentSubscriptionState("sub_1", "cus_fixture"))
+                .thenReturn(new PaymentSubscriptionState(PlatformSubscriptionStatus.EXPIRES, PERIOD_END));
         StripeWebhookService service = new StripeWebhookService(
                 platformSubscriptionService,
-                paymentProviderService,
+                paymentProviderService, premiumCheckout,
                 eventStore,
                 Clock.systemUTC());
         ReflectionTestUtils.setField(service, "webhookSecret", "whsec_test");
@@ -110,9 +125,12 @@ class StripeWebhookServiceTest {
 
     @Test
     void handleWebhook_processesTheSameStripeEventOnlyOnce() throws Exception {
+        linkSubscription("sub_1");
+        when(paymentProviderService.currentSubscriptionState("sub_1", "cus_fixture"))
+                .thenReturn(new PaymentSubscriptionState(PlatformSubscriptionStatus.ACTIVE, PERIOD_END));
         StripeWebhookService service = new StripeWebhookService(
                 platformSubscriptionService,
-                paymentProviderService,
+                paymentProviderService, premiumCheckout,
                 eventStore,
                 Clock.systemUTC());
         ReflectionTestUtils.setField(service, "webhookSecret", "whsec_test");
@@ -150,9 +168,13 @@ class StripeWebhookServiceTest {
 
     @Test
     void handleWebhook_appliesPaymentFailureAndSuccessfulRetry() throws Exception {
+        linkSubscription("sub_1");
+        when(paymentProviderService.currentSubscriptionState("sub_1", "cus_fixture"))
+                .thenReturn(new PaymentSubscriptionState(PlatformSubscriptionStatus.PAST_DUE, null),
+                        new PaymentSubscriptionState(PlatformSubscriptionStatus.ACTIVE, PERIOD_END));
         StripeWebhookService service = new StripeWebhookService(
                 platformSubscriptionService,
-                paymentProviderService,
+                paymentProviderService, premiumCheckout,
                 eventStore,
                 Clock.systemUTC());
         ReflectionTestUtils.setField(service, "webhookSecret", "whsec_test");
@@ -190,14 +212,14 @@ class StripeWebhookServiceTest {
         assertThat(failed.accepted()).isTrue();
         assertThat(retried.accepted()).isTrue();
         verify(platformSubscriptionService).markPaymentFailed("sub_1");
-        verify(platformSubscriptionService).markPaymentRecovered("sub_1");
+        verify(platformSubscriptionService).syncProviderSubscription("sub_1", PERIOD_END, false, true);
     }
 
     @Test
     void handleWebhook_rejectsInvalidSignature() {
         StripeWebhookService service = new StripeWebhookService(
                 platformSubscriptionService,
-                paymentProviderService,
+                paymentProviderService, premiumCheckout,
                 eventStore,
                 Clock.systemUTC());
         ReflectionTestUtils.setField(service, "webhookSecret", "whsec_test");
@@ -212,7 +234,7 @@ class StripeWebhookServiceTest {
     void handleWebhook_rejectsAValidButStaleSignature() throws Exception {
         StripeWebhookService service = new StripeWebhookService(
                 platformSubscriptionService,
-                paymentProviderService,
+                paymentProviderService, premiumCheckout,
                 eventStore,
                 Clock.systemUTC());
         ReflectionTestUtils.setField(service, "webhookSecret", "whsec_test");
@@ -225,6 +247,81 @@ class StripeWebhookServiceTest {
 
         assertThat(result.accepted()).isFalse();
         assertThat(result.message()).contains("signature");
+    }
+
+    @Test
+    void pastDueUpdateDoesNotReportACancelledSubscription() throws Exception {
+        linkSubscription("sub_overdue");
+        when(paymentProviderService.currentSubscriptionState("sub_overdue", "cus_fixture"))
+                .thenReturn(new PaymentSubscriptionState(PlatformSubscriptionStatus.PAST_DUE, PERIOD_END));
+        var service = new StripeWebhookService(platformSubscriptionService, paymentProviderService, premiumCheckout, eventStore, Clock.systemUTC());
+        ReflectionTestUtils.setField(service, "webhookSecret", "whsec_test");
+        String payload = """
+                {"type":"customer.subscription.updated","data":{"object":{"id":"sub_overdue","status":"past_due"}}}
+                """;
+        var result = service.handleWebhook(payload, signature("whsec_test", payload, currentTimestamp()));
+        assertThat(result.accepted()).isTrue();
+        verify(platformSubscriptionService).findByProviderSubscriptionId("sub_overdue");
+        verify(platformSubscriptionService).markPaymentFailed("sub_overdue");
+        org.mockito.Mockito.verifyNoMoreInteractions(platformSubscriptionService);
+    }
+
+    private static final Instant PERIOD_END = Instant.ofEpochSecond(1777248000L);
+
+    private void linkSubscription(String id) {
+        var linked = new PlatformSubscription();
+        linked.setProviderSubId(id);
+        linked.setProviderCustomerId("cus_fixture");
+        when(platformSubscriptionService.findByProviderSubscriptionId(id)).thenReturn(java.util.Optional.of(linked));
+    }
+
+    private StripeWebhookHandlingResult deliverInvoice(String eventType) throws Exception {
+        var service = new StripeWebhookService(platformSubscriptionService, paymentProviderService, premiumCheckout,
+                eventStore, Clock.systemUTC());
+        ReflectionTestUtils.setField(service, "webhookSecret", "whsec_test");
+        String payload = """
+                {"id":"evt_late","type":"%s","data":{"object":{"parent":{"subscription_details":{"subscription":"sub_1"}}}}}
+                """.formatted(eventType);
+        return service.handleWebhook(payload, signature("whsec_test", payload, currentTimestamp()));
+    }
+
+    @Test
+    void delayedInvoiceFailureDoesNotUndoRecovery() throws Exception {
+        linkSubscription("sub_1");
+        when(paymentProviderService.currentSubscriptionState("sub_1", "cus_fixture"))
+                .thenReturn(new PaymentSubscriptionState(PlatformSubscriptionStatus.ACTIVE, PERIOD_END));
+        assertThat(deliverInvoice("invoice.payment_failed").accepted()).isTrue();
+        verify(platformSubscriptionService).syncProviderSubscription("sub_1", PERIOD_END, false, true);
+        verify(platformSubscriptionService, org.mockito.Mockito.never()).markPaymentFailed("sub_1");
+    }
+
+    @Test
+    void delayedInvoiceSuccessCannotRestoreOverdueAccess() throws Exception {
+        linkSubscription("sub_1");
+        when(paymentProviderService.currentSubscriptionState("sub_1", "cus_fixture"))
+                .thenReturn(new PaymentSubscriptionState(PlatformSubscriptionStatus.PAST_DUE, null));
+        assertThat(deliverInvoice("invoice.payment_succeeded").accepted()).isTrue();
+        verify(platformSubscriptionService).findByProviderSubscriptionId("sub_1");
+        verify(platformSubscriptionService).markPaymentFailed("sub_1");
+        org.mockito.Mockito.verifyNoMoreInteractions(platformSubscriptionService);
+    }
+
+    @Test
+    void unrelatedInvoiceDoesNotFetchOrChangeSubscription() throws Exception {
+        assertThat(deliverInvoice("invoice.payment_failed").accepted()).isTrue();
+        verify(platformSubscriptionService).findByProviderSubscriptionId("sub_1");
+        org.mockito.Mockito.verifyNoMoreInteractions(platformSubscriptionService, paymentProviderService);
+    }
+
+    @Test
+    void failedProviderReadLeavesEventRetryableAndAccessUnchanged() throws Exception {
+        linkSubscription("sub_1");
+        when(paymentProviderService.currentSubscriptionState("sub_1", "cus_fixture"))
+                .thenThrow(new IllegalStateException("Provider unavailable"));
+        assertThat(deliverInvoice("invoice.payment_failed").accepted()).isFalse();
+        verify(eventStore).hasProcessed("evt_late");
+        verify(platformSubscriptionService).findByProviderSubscriptionId("sub_1");
+        org.mockito.Mockito.verifyNoMoreInteractions(eventStore, platformSubscriptionService);
     }
 
     private String currentTimestamp() {

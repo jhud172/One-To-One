@@ -81,12 +81,12 @@ class ActivityTypeTest {
 
     @Test
     void activityTypeEnum_hasCorrectValues() {
-        assertEquals("ðŸŠ", ActivityType.SWIM.getIcon());
+        assertEquals("\uD83C\uDFCA", ActivityType.SWIM.getIcon());
         assertEquals("Swim", ActivityType.SWIM.getLabel());
-        assertEquals("ðŸ‹ï¸", ActivityType.GYM.getIcon());
-        assertEquals("ðŸƒ", ActivityType.RUN.getIcon());
-        assertEquals("ðŸš´", ActivityType.BIKE.getIcon());
-        assertEquals("âš¡", ActivityType.CUSTOM.getIcon());
+        assertEquals("\uD83C\uDFCB\uFE0F", ActivityType.GYM.getIcon());
+        assertEquals("\uD83C\uDFC3", ActivityType.RUN.getIcon());
+        assertEquals("\uD83D\uDEB4", ActivityType.BIKE.getIcon());
+        assertEquals("\u26A1", ActivityType.CUSTOM.getIcon());
     }
 
     @Test

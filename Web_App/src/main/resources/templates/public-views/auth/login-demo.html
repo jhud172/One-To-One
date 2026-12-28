@@ -1,5 +1,5 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
-          th:replace="~{base :: layout('Development Mode', ~{::pageStyles}, ~{::content}, ~{::pageScripts})}">
+          th:replace="~{base :: layout(#{ui.01163}, ~{::pageStyles}, ~{::content}, ~{::pageScripts})}">
 
     <th:block th:fragment="pageStyles">
         <link rel="stylesheet" th:href="@{/css/components/account/login-demo.css(v='20260315a')}">
@@ -26,44 +26,44 @@
                             </div>
 
                             <div class="devlogin-hero__copy">
-                                <p class="devlogin-hero__eyebrow">Development Access</p>
-                                <h1 id="devlogin-title" class="devlogin-title">Explore the platform while Dev Mode is active.</h1>
-                                <p class="devlogin-subtitle">
+                                <p class="devlogin-hero__eyebrow" th:text="#{ui.01111}">Development Access</p>
+                                <h1 id="devlogin-title" class="devlogin-title" th:text="#{ui.01112}">Explore the platform while Dev Mode is active.</h1>
+                                <p class="devlogin-subtitle" th:text="#{ui.01113}">
                                     Development Mode lets you explore platform pages, create test accounts, experiment with available features,
                                     and experience the site while new work is still being built and refined.
                                 </p>
                             </div>
                         </div>
 
-                        <div class="devlogin-summary" aria-label="Development mode summary">
+                        <div class="devlogin-summary" aria-label="Development mode summary" th:attr="aria-label=#{ui.01114}">
                             <article class="devlogin-summary__item">
-                                <p class="devlogin-summary__label">Explore</p>
-                                <p class="devlogin-summary__value">Browse public pages and see the current product direction.</p>
+                                <p class="devlogin-summary__label" th:text="#{ui.00396}">Explore</p>
+                                <p class="devlogin-summary__value" th:text="#{ui.01115}">Browse public pages and see the current product direction.</p>
                             </article>
                             <article class="devlogin-summary__item">
-                                <p class="devlogin-summary__label">Create</p>
-                                <p class="devlogin-summary__value">Sign up test accounts and try onboarding and verification flows.</p>
+                                <p class="devlogin-summary__label" th:text="#{ui.01116}">Create</p>
+                                <p class="devlogin-summary__value" th:text="#{ui.01117}">Sign up test accounts and try onboarding and verification flows.</p>
                             </article>
                             <article class="devlogin-summary__item">
-                                <p class="devlogin-summary__label">Experiment</p>
-                                <p class="devlogin-summary__value">Try available planner, profile, and dashboard experiences as they evolve.</p>
+                                <p class="devlogin-summary__label" th:text="#{ui.01118}">Experiment</p>
+                                <p class="devlogin-summary__value" th:text="#{ui.01119}">Try available planner, profile, and dashboard experiences as they evolve.</p>
                             </article>
                             <article class="devlogin-summary__item">
-                                <p class="devlogin-summary__label">Expect Change</p>
-                                <p class="devlogin-summary__value">Data, layouts, and feature behavior may reset or change during testing.</p>
+                                <p class="devlogin-summary__label" th:text="#{ui.01120}">Expect Change</p>
+                                <p class="devlogin-summary__value" th:text="#{ui.01121}">Data, layouts, and feature behavior may reset or change during testing.</p>
                             </article>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section class="devlogin-grid" aria-label="Development mode actions and guidance">
+            <section class="devlogin-grid" aria-label="Development mode actions and guidance" th:attr="aria-label=#{ui.01122}">
                 <div class="devlogin-column">
                     <article class="devlogin-surface devlogin-surface--primary">
                         <div class="devlogin-surface__inner">
-                            <p class="devlogin-section-label">Get Started</p>
-                            <h2 class="devlogin-section-title">Choose how you want to test the platform</h2>
-                            <p class="devlogin-section-copy">
+                            <p class="devlogin-section-label" th:text="#{ui.01123}">Get Started</p>
+                            <h2 class="devlogin-section-title" th:text="#{ui.01124}">Choose how you want to test the platform</h2>
+                            <p class="devlogin-section-copy" th:text="#{ui.01125}">
                                 Sign in to reach protected areas, create a fresh account for testing, or stay in guest mode and browse the current
                                 public experience.
                             </p>
@@ -78,8 +78,8 @@
                                         </svg>
                                     </div>
                                     <div class="devlogin-option-text">
-                                        <p class="devlogin-option-label">Sign In</p>
-                                        <p class="devlogin-option-hint">Access dashboard, calendar, goals, workouts, and your profile with an existing account.</p>
+                                        <p class="devlogin-option-label" th:text="#{ui.01126}">Sign In</p>
+                                        <p class="devlogin-option-hint" th:text="#{ui.01127}">Access dashboard, calendar, goals, workouts, and your profile with an existing account.</p>
                                     </div>
                                     <span class="devlogin-option-arrow" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -98,8 +98,8 @@
                                         </svg>
                                     </div>
                                     <div class="devlogin-option-text">
-                                        <p class="devlogin-option-label">Create Test Account</p>
-                                        <p class="devlogin-option-hint">Run through signup, email verification, and first-time setup with fresh test data.</p>
+                                        <p class="devlogin-option-label" th:text="#{ui.01128}">Create Test Account</p>
+                                        <p class="devlogin-option-hint" th:text="#{ui.01129}">Run through signup, email verification, and first-time setup with fresh test data.</p>
                                     </div>
                                     <span class="devlogin-option-arrow" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -118,8 +118,8 @@
                                         </svg>
                                     </div>
                                     <div class="devlogin-option-text">
-                                        <p class="devlogin-option-label">Open Dev Hub</p>
-                                        <p class="devlogin-option-hint">Browse the public dev navigation hub and jump through pages without signing in first.</p>
+                                        <p class="devlogin-option-label" th:text="#{ui.01130}">Open Dev Hub</p>
+                                        <p class="devlogin-option-hint" th:text="#{ui.01131}">Browse the public dev navigation hub and jump through pages without signing in first.</p>
                                     </div>
                                     <span class="devlogin-option-arrow" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -137,8 +137,8 @@
                                         </svg>
                                     </div>
                                     <div class="devlogin-option-text">
-                                        <p class="devlogin-option-label">Return Home</p>
-                                        <p class="devlogin-option-hint">Go back to the main landing page and continue browsing the public-facing site.</p>
+                                        <p class="devlogin-option-label" th:text="#{ui.01132}">Return Home</p>
+                                        <p class="devlogin-option-hint" th:text="#{ui.01133}">Go back to the main landing page and continue browsing the public-facing site.</p>
                                     </div>
                                     <span class="devlogin-option-arrow" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -153,9 +153,9 @@
 
                     <article class="devlogin-surface">
                         <div class="devlogin-surface__inner">
-                            <p class="devlogin-section-label">Testing Guidance</p>
-                            <h2 class="devlogin-section-title">Useful things to try during development</h2>
-                            <p class="devlogin-section-copy">
+                            <p class="devlogin-section-label" th:text="#{ui.01134}">Testing Guidance</p>
+                            <h2 class="devlogin-section-title" th:text="#{ui.01135}">Useful things to try during development</h2>
+                            <p class="devlogin-section-copy" th:text="#{ui.01136}">
                                 If you are exploring the platform for testing, these are good starting points for checking the current experience.
                             </p>
 
@@ -166,8 +166,8 @@
                                         <path d="m21 21-4.3-4.3"/>
                                     </svg>
                                     <div>
-                                        <strong>Browse public pages</strong>
-                                        <span>Check homepage flows, navigation, and public presentation without needing an account.</span>
+                                        <strong th:text="#{ui.01137}">Browse public pages</strong>
+                                        <span th:text="#{ui.01138}">Check homepage flows, navigation, and public presentation without needing an account.</span>
                                     </div>
                                 </article>
 
@@ -178,8 +178,8 @@
                                         <rect x="3" y="3" width="18" height="18" rx="4"/>
                                     </svg>
                                     <div>
-                                        <strong>Test account signup</strong>
-                                        <span>Create fresh client, trainer, or gym accounts and verify the onboarding path.</span>
+                                        <strong th:text="#{ui.01139}">Test account signup</strong>
+                                        <span th:text="#{ui.01140}">Create fresh client, trainer, or gym accounts and verify the onboarding path.</span>
                                     </div>
                                 </article>
 
@@ -191,8 +191,8 @@
                                         <circle cx="18" cy="16" r="3"/>
                                     </svg>
                                     <div>
-                                        <strong>Explore trainer profiles</strong>
-                                        <span>Review public trainer surfaces, profile content, and discovery journeys while designs evolve.</span>
+                                        <strong th:text="#{ui.01141}">Explore trainer profiles</strong>
+                                        <span th:text="#{ui.01142}">Review public trainer surfaces, profile content, and discovery journeys while designs evolve.</span>
                                     </div>
                                 </article>
 
@@ -206,8 +206,8 @@
                                         <path d="M8 18h8"/>
                                     </svg>
                                     <div>
-                                        <strong>Test planning features</strong>
-                                        <span>Sign in with a test account to try planner, tasks, workouts, and related scheduling flows.</span>
+                                        <strong th:text="#{ui.01143}">Test planning features</strong>
+                                        <span th:text="#{ui.01144}">Sign in with a test account to try planner, tasks, workouts, and related scheduling flows.</span>
                                     </div>
                                 </article>
                             </div>
@@ -226,59 +226,64 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <p class="devlogin-section-label">Email Updates</p>
-                                    <h2 class="devlogin-section-title">Stay visible for go-live updates</h2>
-                                    <p class="devlogin-section-copy">
+                                    <p class="devlogin-section-label" th:text="#{ui.01145}">Email Updates</p>
+                                    <h2 class="devlogin-section-title" th:text="#{ui.01146}">Stay visible for go-live updates</h2>
+                                    <p class="devlogin-section-copy" th:text="#{ui.01147}">
                                         Leave your email here if you want a launch notification while Dev Mode is active. This form is intentionally easy
                                         to find so testers can register interest without hunting for it.
                                     </p>
                                 </div>
                             </div>
 
-                            <div th:if="${waitlistSuccess}" class="devlogin-flash-ok" th:text="${waitlistSuccess}"></div>
-                            <div th:if="${waitlistError}" class="devlogin-flash-err" th:text="${waitlistError}"></div>
+                            <div th:if="${waitlistSuccess}" class="devlogin-flash-ok" role="status" th:text="${waitlistSuccess}"></div>
+                            <div th:if="${waitlistError}" id="waitlist-error" class="devlogin-flash-err" role="alert" th:text="${waitlistError}"></div>
 
                             <form th:action="@{/dev-mode/waitlist}" method="post" class="devlogin-waitlist-form">
                                 <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                                <p class="devlogin-waitlist-caption">One email when the live platform is ready. No spam.</p>
+                                <p class="devlogin-waitlist-caption" th:text="#{ui.01148}">One email when the live platform is ready. No spam.</p>
                                 <div class="devlogin-waitlist-row">
+                                    <label for="waitlist-email" class="sr-only" th:text="#{ui.01149}">Enter your email address</label>
                                     <input type="email"
+                                           id="waitlist-email"
                                            name="email"
+                                           maxlength="255"
+                                           th:value="${waitlistDraft}"
+                                           th:attr="aria-invalid=${waitlistError != null},aria-describedby=${waitlistError != null ? 'waitlist-error' : null}"
                                            required
                                            autocomplete="email"
                                            placeholder="Enter your email address"
-                                           class="devlogin-waitlist-input" />
-                                    <button type="submit" class="devlogin-waitlist-btn">Notify Me</button>
+                                           class="devlogin-waitlist-input"  th:placeholder="#{ui.01149}"/>
+                                    <button type="submit" class="devlogin-waitlist-btn" th:text="#{ui.01150}">Notify Me</button>
                                 </div>
-                                <p class="devlogin-waitlist-note">You can use any test or real inbox you want to keep updated on launch progress.</p>
+                                <p class="devlogin-waitlist-note" th:text="#{ui.01151}">You can use any test or real inbox you want to keep updated on launch progress.</p>
                             </form>
                         </div>
                     </article>
 
                     <article class="devlogin-surface">
                         <div class="devlogin-surface__inner">
-                            <p class="devlogin-section-label">Environment Details</p>
-                            <h2 class="devlogin-section-title">What this session is optimized for</h2>
-                            <p class="devlogin-section-copy">
+                            <p class="devlogin-section-label" th:text="#{ui.01152}">Environment Details</p>
+                            <h2 class="devlogin-section-title" th:text="#{ui.01153}">What this session is optimized for</h2>
+                            <p class="devlogin-section-copy" th:text="#{ui.01154}">
                                 This environment is built for development feedback and hands-on checking, so some content or rules may differ from the live platform.
                             </p>
 
                             <div class="devlogin-env-info-grid">
                                 <article class="devlogin-env-item">
-                                    <p class="devlogin-env-key">Environment</p>
-                                    <p class="devlogin-env-val devlogin-env-val--amber">Development</p>
+                                    <p class="devlogin-env-key" th:text="#{ui.01155}">Environment</p>
+                                    <p class="devlogin-env-val devlogin-env-val--amber" th:text="#{ui.01156}">Development</p>
                                 </article>
                                 <article class="devlogin-env-item">
-                                    <p class="devlogin-env-key">Access Mode</p>
-                                    <p class="devlogin-env-val devlogin-env-val--green">Dev Mode Enabled</p>
+                                    <p class="devlogin-env-key" th:text="#{ui.01157}">Access Mode</p>
+                                    <p class="devlogin-env-val devlogin-env-val--green" th:text="#{ui.01158}">Dev Mode Enabled</p>
                                 </article>
                                 <article class="devlogin-env-item">
-                                    <p class="devlogin-env-key">Good For</p>
-                                    <p class="devlogin-env-val">Testing flows, previewing UI changes, and trying temporary data.</p>
+                                    <p class="devlogin-env-key" th:text="#{ui.01159}">Good For</p>
+                                    <p class="devlogin-env-val" th:text="#{ui.01160}">Testing flows, previewing UI changes, and trying temporary data.</p>
                                 </article>
                                 <article class="devlogin-env-item">
-                                    <p class="devlogin-env-key">Authentication</p>
-                                    <p class="devlogin-env-val">Optional until you need protected features.</p>
+                                    <p class="devlogin-env-key" th:text="#{ui.01161}">Authentication</p>
+                                    <p class="devlogin-env-val" th:text="#{ui.01162}">Optional until you need protected features.</p>
                                 </article>
                             </div>
                         </div>

@@ -1,31 +1,32 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
-          th:replace="~{base :: layout('500 - Server Error', null, ~{::content}, null)}">
+          th:replace="~{base :: layout(#{ui.02390}, null, ~{::content}, null)}">
 
-<div th:fragment="content">
+<div th:fragment="content" class="guest-experience guest-experience--error guest-error" data-guest-scene>
+    <div class="guest-error__trace" aria-hidden="true"></div>
     <section class="error-page" aria-labelledby="error-title">
-        <div class="error-card error-card--server">
+        <div class="error-card error-card--server guest-panel" data-guest-reveal>
             <div class="error-status">
                 <span class="error-status__code">500</span>
-                <span class="error-status__label">Server error</span>
+                <span class="error-status__label" th:text="#{ui.02382}">Server error</span>
             </div>
 
             <div class="error-card__body">
-                <p class="error-eyebrow">Service interruption</p>
-                <h1 id="error-title" class="error-title">Something went wrong</h1>
-                <p class="error-copy">The page could not be loaded. Your data has not been changed unless the previous action clearly completed.</p>
+                <p class="error-eyebrow" th:text="#{ui.02383}">Service interruption</p>
+                <h1 id="error-title" class="error-title" th:text="#{ui.02384}">Something went wrong</h1>
+                <p class="error-copy" th:text="#{ui.02385}">The page could not be loaded. Check your recent activity, orders or saved changes before repeating the action.</p>
 
                 <div class="error-actions">
-                    <a th:href="@{/dashboard}" class="error-button error-button--primary">Dashboard</a>
-                    <a th:href="@{/}" class="error-button error-button--secondary">Home</a>
-                    <button type="button" data-history-back data-history-fallback="/" class="error-button error-button--ghost">Go back</button>
+                    <a th:href="@{/support}" class="error-button error-button--primary" th:text="#{ui.01470}">Contact support</a>
+                    <a th:href="@{/}" class="error-button error-button--secondary" th:text="#{ui.01401}">Home</a>
+                    <button type="button" hidden data-history-back data-history-fallback="/" class="error-button error-button--ghost" th:text="#{ui.02373}">Go back</button>
                 </div>
 
                 <div class="error-mini-panel">
-                    <span>What to try</span>
+                    <span th:text="#{ui.02386}">What to try</span>
                     <ul class="error-check-list">
-                        <li>Refresh the page.</li>
-                        <li>Retry the action from your dashboard.</li>
-                        <li>Return later if the issue continues.</li>
+                        <li th:text="#{ui.02387}">Return to your dashboard.</li>
+                        <li th:text="#{ui.02388}">Check the outcome in your dashboard before trying again.</li>
+                        <li th:text="#{ui.02389}">Return later if the issue continues.</li>
                     </ul>
                 </div>
             </div>

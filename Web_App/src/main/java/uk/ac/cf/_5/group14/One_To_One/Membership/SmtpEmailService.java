@@ -9,7 +9,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Primary;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
@@ -83,10 +82,9 @@ public class SmtpEmailService implements EmailService {
             + "Use the link below to set a new password (valid until " + DATE_FORMATTER.format(expiresAt) + "): \n"
             + resetUrl + "\n\n"
             + "If you did not request this, you can ignore this email.";
-        sendEmail(user.getEmail(), subject, body);
+        sendAccountEmail(user.getEmail(), subject, body);
     }
 
-    @Async
     @Override
     public void sendEmailVerification(User user, String verifyUrl, String code, Instant expiresAt) {
         String subject = "Verify your email";
@@ -97,37 +95,53 @@ public class SmtpEmailService implements EmailService {
             + verifyUrl + "\n\n"
             + "This code is valid until " + DATE_FORMATTER.format(expiresAt) + ".\n\n"
             + "If you did not request this, you can ignore this email.";
-        sendEmail(user.getEmail(), subject, body);
+        sendAccountEmail(user.getEmail(), subject, body);
     }
 
-    @Async
+    private void sendAccountEmail(String to, String subject, String body) {
+        try {
+            deliverEmail(to, subject, body);
+        } catch (RuntimeException ex) {
+            log.warn("Account email provider rejected the request ({})", ex.getClass().getSimpleName());
+            throw new EmailDeliveryException();
+        }
+    }
+
     @Override
     public void sendAdminMessage(String to, String subject, String body) {
-        sendEmail(to, subject, body);
+        sendEmail(to, subject, body, true);
     }
 
     private void sendEmail(String to, String subject, String body) {
-        try {
-            if (smtpUsername == null || smtpUsername.isBlank() || smtpPassword == null || smtpPassword.isBlank()) {
-                throw new IllegalStateException(
-                    "SMTP credentials are missing. Set SPRING_MAIL_USERNAME and SPRING_MAIL_PASSWORD."
-                );
-            }
+        sendEmail(to, subject, body, failOnError);
+    }
 
-            String from = (fromAddress == null || fromAddress.isBlank())
-                ? "no-reply@healthyhabits.local"
-                : fromAddress;
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setTo(to);
-            message.setFrom(from);
-            message.setSubject(subject);
-            message.setText(body);
-            mailSender.send(message);
+    private void sendEmail(String to, String subject, String body, boolean requireAcceptance) {
+        try {
+            deliverEmail(to, subject, body);
         } catch (Exception e) {
             log.error("Failed to send email to {}", to, e);
-            if (failOnError) {
+            if (requireAcceptance) {
                 throw new IllegalStateException("SMTP email delivery failed for " + to, e);
             }
         }
+    }
+
+    private void deliverEmail(String to, String subject, String body) {
+        if (smtpUsername == null || smtpUsername.isBlank() || smtpPassword == null || smtpPassword.isBlank()) {
+            throw new IllegalStateException(
+                    "SMTP credentials are missing. Set SPRING_MAIL_USERNAME and SPRING_MAIL_PASSWORD."
+            );
+        }
+
+        String from = (fromAddress == null || fromAddress.isBlank())
+                ? "no-reply@healthyhabits.local"
+                : fromAddress;
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setTo(to);
+        message.setFrom(from);
+        message.setSubject(subject);
+        message.setText(body);
+        mailSender.send(message);
     }
 }

@@ -1,49 +1,89 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
-          th:replace="~{base :: layout('Privacy Policy', null, ~{::content}, null)}">
+          th:replace="~{base :: layout(#{ui.01484}, null, ~{::content}, null)}">
 
-    <div th:fragment="content" class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Policy</p>
-            <h1 class="mt-2 text-2xl font-semibold text-slate-900">Privacy Policy</h1>
-            <p class="mt-3 text-sm text-slate-600">
-                One To One handles personal data to deliver coaching, scheduling, payments, and verified trainer operations.
-                This page summarises the current privacy commitments for the platform.
-            </p>
-
-            <div class="mt-6 space-y-5 text-sm text-slate-600">
-                <section>
-                    <h2 class="text-sm font-semibold text-slate-900">What we collect</h2>
-                    <ul class="mt-2 list-disc space-y-2 pl-5">
-                        <li>Account data such as name, email address, phone number, and profile details.</li>
-                        <li>Training data such as goals, sessions, schedules, check-ins, and trainer relationships.</li>
-                        <li>Billing data needed to manage in-platform subscriptions and payment records.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h2 class="text-sm font-semibold text-slate-900">Why we use it</h2>
-                    <ul class="mt-2 list-disc space-y-2 pl-5">
-                        <li>To provide the coaching and client-management services inside the platform.</li>
-                        <li>To verify trainers, support bookings, and maintain secure payment operations.</li>
-                        <li>To protect the service, investigate abuse, and meet legal or compliance obligations.</li>
-                    </ul>
-                </section>
-
-                <section>
-                    <h2 class="text-sm font-semibold text-slate-900">Privacy commitments</h2>
-                    <ul class="mt-2 list-disc space-y-2 pl-5">
-                        <li>Payments stay in-platform.</li>
-                        <li>Access is role-based and limited to the minimum needed for each workflow.</li>
-                        <li>Data handling is designed around GDPR and user privacy requirements.</li>
-                    </ul>
-                </section>
+    <div th:fragment="content"
+         class="guest-experience guest-legal"
+         data-guest-scene>
+        <header class="guest-legal__hero" data-guest-reveal>
+            <div class="guest-shell guest-legal__hero-grid">
+                <div>
+                    <p class="guest-kicker" th:text="#{ui.01472}">Policy</p>
+                    <h1 class="guest-title" th:text="#{ui.01484}">Privacy Policy</h1>
+                    <p class="guest-lead" th:text="#{ui.01485}">
+                        One To One handles personal data to deliver coaching, scheduling, payments, and verified trainer operations.
+                        This page summarises the current privacy commitments for the platform.
+                    </p>
+                </div>
+                <div class="guest-legal__folio" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
             </div>
+        </header>
 
-            <div class="mt-8 flex flex-wrap gap-3">
-                <a th:href="@{/policies/terms}" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Read terms</a>
-                <a th:href="@{/policies/payments}" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Payments policy</a>
+        <div class="guest-section guest-legal__content" data-guest-reveal>
+            <div class="guest-shell guest-legal__layout">
+                <nav class="guest-legal__nav" th:attr="aria-label=#{ui.01472}">
+                    <a th:href="@{/policies/privacy}"
+                       aria-current="page"
+                       th:text="#{ui.01484}">Privacy Policy</a>
+                    <a th:href="@{/policies/payments}"
+                       th:text="#{ui.01483}">Payments Policy</a>
+                    <a th:href="@{/policies/terms}"
+                       th:text="#{ui.01511}">Terms of Service</a>
+                    <a th:href="@{/policies/subscription-terms}"
+                       th:text="#{ui.01500}">Subscription Terms</a>
+                </nav>
+
+                <article class="guest-legal__document guest-panel">
+                    <div class="guest-legal__section">
+                        <span class="guest-legal__index" aria-hidden="true">01</span>
+                        <div>
+                            <h2 th:text="#{ui.01486}">What we collect</h2>
+                            <ul>
+                                <li th:text="#{ui.01487}">Account data such as name, email address, phone number, and profile details.</li>
+                                <li th:text="#{ui.01488}">Training data such as goals, sessions, schedules, check-ins, and trainer relationships.</li>
+                                <li th:text="#{ui.01489}">Billing data needed to manage in-platform subscriptions and payment records.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="guest-legal__section">
+                        <span class="guest-legal__index" aria-hidden="true">02</span>
+                        <div>
+                            <h2 th:text="#{ui.01490}">Why we use it</h2>
+                            <ul>
+                                <li th:text="#{ui.01491}">To provide the coaching and client-management services inside the platform.</li>
+                                <li th:text="#{ui.01492}">To verify trainers, support bookings, and maintain secure payment operations.</li>
+                                <li th:text="#{ui.01493}">To protect the service, investigate abuse, and meet legal or compliance obligations.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="guest-legal__section">
+                        <span class="guest-legal__index" aria-hidden="true">03</span>
+                        <div>
+                            <h2 th:text="#{ui.01494}">Privacy commitments</h2>
+                            <ul>
+                                <li th:text="#{ui.01495}">Payments stay in-platform.</li>
+                                <li th:text="#{ui.01496}">Access is role-based and limited to the minimum needed for each workflow.</li>
+                                <li th:text="#{ui.01497}">Data handling is designed around GDPR and user privacy requirements.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="guest-legal__actions">
+                        <a th:href="@{/policies/terms}"
+                           class="guest-action guest-action--primary"
+                           th:text="#{ui.01498}">Read terms</a>
+                        <a th:href="@{/policies/payments}"
+                           class="guest-action guest-action--secondary"
+                           th:text="#{ui.01499}">Payments policy</a>
+                    </div>
+                </article>
             </div>
         </div>
     </div>
-
 </th:block>

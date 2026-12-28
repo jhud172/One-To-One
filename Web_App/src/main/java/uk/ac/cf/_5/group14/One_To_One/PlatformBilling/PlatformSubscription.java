@@ -108,4 +108,15 @@ public class PlatformSubscription {
     public void setProviderSubId(String providerSubId) {
         this.providerSubId = providerSubId;
     }
+
+    public boolean isCheckoutAllowed() {
+        return canStartCheckout(Instant.now());
+    }
+
+    /** A missed payment or a pending cancellation still belongs to the current subscription. */
+    public boolean canStartCheckout(Instant now) {
+        return plan != PlatformPlan.INFINITE && (status == PlatformSubscriptionStatus.CANCELLED
+                || (status == PlatformSubscriptionStatus.EXPIRES
+                && currentPeriodEnd != null && !currentPeriodEnd.isAfter(now)));
+    }
 }

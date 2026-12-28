@@ -1670,7 +1670,7 @@ SET subscription_status = CASE
         ELSE bio
     END,
     profile_image_url = CASE
-        WHEN username = 'demo_client' THEN '/img/chat/charlie-avatar.svg'
+        WHEN username = 'demo_client' THEN '/img/brand/logo.png'
         WHEN username = 'demo_trainer' THEN '/img/Products/Short_Sleeve_Top/Short_Sleeve_Front.jpg'
         WHEN username = 'demo_gym' THEN '/img/Products/Long_Sleeve_Top/Long_Sleeve_Front.jpg'
         WHEN username = 'demo_admin' THEN '/img/brand/tab_logo.png'
@@ -2202,7 +2202,7 @@ SET subscription_status = TRUE,
         ELSE bio
     END,
     profile_image_url = CASE
-        WHEN username = 'trainer_demo' THEN '/img/chat/charlie-avatar.svg'
+        WHEN username = 'trainer_demo' THEN '/img/brand/logo.png'
         WHEN username = 'gymadmin_demo' THEN '/img/brand/tab_logo.png'
         WHEN username = 'admin_demo' THEN '/img/logo.png'
         WHEN username = 'superadmin_demo' THEN '/img/brand/tab_logo.png'

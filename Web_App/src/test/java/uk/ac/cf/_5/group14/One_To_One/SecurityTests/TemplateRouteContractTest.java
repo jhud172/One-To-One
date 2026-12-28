@@ -23,7 +23,7 @@ class TemplateRouteContractTest {
         String template = read("src/main/resources/templates/public-views/home/user.html");
 
         assertThat(template).contains("th:href=\"@{/inbox}\"");
-        assertThat(template).contains("th:href=\"@{/chat}\"");
+        assertThat(template).contains("th:href=\"@{/faq(ask=true)}\"");
         assertThat(template).contains("Open Coach");
         assertThat(template).doesNotContain("th:href=\"@{/client/messages}\"");
     }
@@ -32,7 +32,8 @@ class TemplateRouteContractTest {
     void gymDashboardUsesGymSpecificOperationalRoutes() throws IOException {
         String template = read("src/main/resources/templates/gym-views/dashboard/gym-dashboard.html");
 
-        assertThat(template).contains("href=\"/gym/dashboard\"");
+        assertThat(template).contains("href=\"/gym/admin/trainers/affiliations\"");
+        assertThat(template).doesNotContain("href=\"/gym/dashboard\"");
         assertThat(template).contains("href=\"/gym/admin/trainers\"");
         assertThat(template).contains("href=\"/gym/admin/memberships\"");
         assertThat(template).contains("href=\"/support\"");
@@ -65,18 +66,16 @@ class TemplateRouteContractTest {
     }
 
     @Test
-    void trainerClientMessageActionsUseTheInboxPostContract() throws IOException {
+    void canonicalClientMessageActionsUseInboxAndUnusedAlternatesAreRetired() throws IOException {
         String clients = read("src/main/resources/templates/trainer-views/trainer/clients.html");
-        String activeClients = read("src/main/resources/templates/trainer-views/trainer/active-clients.html");
 
         assertThat(clients)
                 .contains("th:action=\"@{/inbox/start/{id}(id=${link.clientUserId})}\"")
                 .contains("method=\"post\"")
                 .doesNotContain("th:href=\"@{/inbox/start/{id}(id=${link.clientUserId})}\"");
-        assertThat(activeClients)
-                .contains("th:action=\"@{/inbox/start/{id}(id=${link.clientUserId})}\"")
-                .contains("method=\"post\"")
-                .doesNotContain("th:href=\"@{/inbox/start/{id}(id=${link.clientUserId})}\"");
+        assertThat(java.nio.file.Path.of("src/main/resources/templates/trainer-views/trainer/active-clients.html")).doesNotExist();
+        assertThat(java.nio.file.Path.of("src/main/resources/templates/trainer-views/trainer/client-requests.html")).doesNotExist();
+        assertThat(clients).contains("/decline(id=${req.clientUserId})").doesNotContain("/trainer/requests/{id}");
     }
 
     @Test
@@ -90,7 +89,7 @@ class TemplateRouteContractTest {
         assertThat(template).contains("href=\"#dev-page-controls\"");
         assertThat(template).contains("aria-label=${'Access mode for ' + page.title}");
         assertThat(template).contains("aria-label=${'Save access mode for ' + page.title}");
-        assertThat(template).contains("<caption class=\"sr-only\">Dev Hub page access controls</caption>");
+        assertThat(template).contains("<caption class=\"sr-only\" th:text=\"#{ui.00104}\">Dev Hub page access controls</caption>");
         assertThat(template).doesNotContain("â€¢");
     }
 
@@ -111,14 +110,13 @@ class TemplateRouteContractTest {
     }
 
     @Test
-    void scheduleListUsesPostFormsForDestructiveActions() throws IOException {
+    void scheduleListUsesPostFormsForDeletionAndAppliedWindowSettings() throws IOException {
         String template = read("src/main/resources/templates/trainer-views/schedule/list.html");
 
         assertThat(template).contains("method=\"post\"");
-        assertThat(template).contains("/schedules/applied/' + ${applied.id} + '/remove");
-        assertThat(template).contains("/schedules/' + ${schedule.id} + '/delete");
-        assertThat(template).doesNotContain("th:href=\"@{'/schedules/applied/' + ${applied.id} + '/remove'}\"");
-        assertThat(template).doesNotContain("th:href=\"@{'/schedules/' + ${schedule.id} + '/delete'}\"");
+        assertThat(template).contains("th:action=\"@{/schedules/applied/{id}/settings(id=${applied.id})}\"");
+        assertThat(template).contains("th:action=\"@{/schedules/{id}/delete(id=${schedule.id})}\"");
+        assertThat(template).doesNotContain("th:href=\"@{/schedules/applied/{id}/settings", "th:href=\"@{/schedules/{id}/delete");
     }
 
     @Test
@@ -134,16 +132,16 @@ class TemplateRouteContractTest {
     }
 
     @Test
-    void navbarUsesCanonicalCharlieAndRoleSpecificOperationalRoutes() throws IOException {
+    void navbarUsesHelpCentreAndRoleSpecificOperationalRoutes() throws IOException {
         String template = read("src/main/resources/templates/universal-fragments/layout/navbar.html");
 
-        assertThat(template).contains("th:href=\"@{/chat}\"");
+        assertThat(template).contains("th:href=\"@{/faq(ask=true)}\"");
         assertThat(template).contains("th:href=\"@{/inbox}\"");
         assertThat(template).contains("th:href=\"@{/gym/admin/trainers}\"");
         assertThat(template).contains("th:href=\"@{/gym/admin/memberships}\"");
         assertThat(template).contains("th:href=\"@{/super-admin/verification/queue}\"");
         assertThat(template).contains("th:href=\"@{/admin/feedback}\"");
-        assertThat(template).contains("aria-label=\"Charlie\"");
+        assertThat(template).doesNotContain("aria-label=\"Charlie\"", "/tutorial", "data-site-tour-replay", "@{/chat}");
         assertThat(template).doesNotContain("th:href=\"@{/trainer/messages}\"");
         assertThat(template).doesNotContain("id=\"mobileChatToggle\"");
     }
@@ -165,7 +163,7 @@ class TemplateRouteContractTest {
     void clientDashboardShellExposesCoachAsCanonicalAiAction() throws IOException {
         String template = read("src/main/resources/templates/client-views/dashboard/fragments/client-dashboard-shell.html");
 
-        assertThat(template).contains("th:href=\"@{/chat}\"");
+        assertThat(template).contains("th:href=\"@{/faq(ask=true)}\"");
         assertThat(template).contains("Open coach");
     }
 
@@ -182,11 +180,13 @@ class TemplateRouteContractTest {
     }
 
     @Test
-    void globalChatWidgetUsesCoachWordingAndCleanAsciiText() throws IOException {
+    void requestedHelpKeepsAnAccessibleComposerWithoutAnAvatarOrGreeting() throws IOException {
         String template = read("src/main/resources/templates/universal-fragments/chat/chat-widget.html");
 
-        assertThat(template).contains("aria-label=\"Open Charlie\"");
-        assertThat(template).contains("Log in to use coach");
+        assertThat(template).doesNotContain("chatFab", "charlieWelcome", "charlie-avatar.svg");
+        assertThat(template).contains("<label class=\"sr-only\" for=\"chatInput\" th:text=\"#{ui.02962}\">Message Charlie</label>");
+        assertThat(template).contains("<textarea id=\"chatInput\"");
+        assertThat(template).contains("aria-labelledby=\"helpChatTitle\"", "id=\"chatForm\"");
         assertThat(template).contains("Mark all read");
         assertThat(template).doesNotContain("aria-label=\"Open chat\"");
         assertThat(template).doesNotContain("MessageÃ¢â‚¬Â¦");
@@ -196,13 +196,13 @@ class TemplateRouteContractTest {
     }
 
     @Test
-    void globalChatWidgetSeparatesGuestAndPremiumNavigation() throws IOException {
+    void helpSeparatesGuestAndPremiumNavigation() throws IOException {
         String template = read("src/main/resources/templates/universal-fragments/chat/chat-widget.html");
         String css = read("src/main/resources/static/css/components/chat/chat-widget.css");
         String script = read("src/main/resources/static/js/chat/chat.js");
 
         assertThat(template)
-                .contains("chat-tabs-premium--guest")
+                .contains("chat-input--text-only")
                 .contains("<button sec:authorize=\"isAuthenticated()\"\n                        type=\"button\"\n                        id=\"chatProChatBtn\"")
                 .contains("chat-tab-btn--premium")
                 .contains("chat-tab-btn--locked")
@@ -210,11 +210,14 @@ class TemplateRouteContractTest {
                 .contains("Chat+ is a Premium workspace")
                 .contains("View Premium");
         assertThat(css)
-                .contains(".chat-tabs-premium--guest")
+                .contains(".chat-input-container.chat-input--text-only")
                 .contains(".chat-tabs-premium--member")
                 .contains(".chat-plus-access-notice.is-open")
                 .contains("grid-template-areas: \"camera message send\"");
         assertThat(script)
+                .doesNotContain("localStorage", "sessionStorage", "getWelcome", "charlieDashboardPrompt")
+                .contains("isAuthenticated ? \"/chat/api\" : \"/chat/ask\"")
+                .contains("window.location.href = \"/chat\"")
                 .contains("setChatPlusAccessOpen")
                 .contains("chatPlusAccessNotice")
                 .contains("proChatBtn.getAttribute(\"aria-expanded\") === \"true\"");
@@ -224,14 +227,16 @@ class TemplateRouteContractTest {
     void trainerDirectoryUsesFormattedPresentationPrice() throws IOException {
         String template = read("src/main/resources/templates/client-views/explore/index.html");
 
-        assertThat(template).contains("th:text=\"${card.formattedPricePerSession}\"");
+        assertThat(template).contains("th:text=\"${card.formattedPricePerSession}\"")
+                .contains("th:text=\"#{ui.directory.rate(${card.formattedPricePerSession})}\"");
         assertThat(template).doesNotContain("th:text=\"'£' + card.pricePerSession");
     }
 
     @Test
-    void publicEntryRoutesDeclareTheirCriticalVersionedAssets() throws IOException {
+    void publicEntryRoutesUseCentralAuthStylesAndKeepCriticalScriptsVersioned() throws IOException {
         String base = read("src/main/resources/templates/base.html");
         String about = read("src/main/resources/templates/public-views/public/about.html");
+        String styleAdvice = read("src/main/java/uk/ac/cf/_5/group14/One_To_One/Config/UiStyleBundleAdvice.java");
         String login = read("src/main/resources/templates/public-views/auth/login.html");
         String signupChoice = read("src/main/resources/templates/public-views/auth/signup-choice.html");
         String signupClient = read("src/main/resources/templates/public-views/auth/signup-client.html");
@@ -239,18 +244,26 @@ class TemplateRouteContractTest {
         String signupGym = read("src/main/resources/templates/public-views/auth/signup-gym.html");
 
         assertThat(base).contains("assetVersion=${uiCssVersion != null");
-        assertThat(about).contains("/css/bundles/content.css(v=${assetVersion})");
-        assertThat(login).contains("/css/bundles/auth.css(v=${assetVersion})");
-        assertThat(signupChoice).contains("/css/bundles/auth.css(v=${assetVersion})");
+        assertThat(styleAdvice)
+                .contains("\"/login\", \"/signup\", \"/forgot-password\", \"/reset-password\"")
+                .contains("addWhenMatched(bundles, path, AUTH_PATHS, \"/css/bundles/auth.css\")")
+                .contains("\"/about\", \"/faq\", \"/pricing\"")
+                .contains("addWhenMatched(bundles, path, CONTENT_PATHS, \"/css/bundles/content.css\")");
+        assertThat(about).doesNotContain("/css/bundles/content.css");
+
+        assertThat(login)
+                .doesNotContain("/css/bundles/auth.css")
+                .contains("/js/auth/login-page.js(v=${assetVersion})");
+        assertThat(signupChoice).doesNotContain("/css/bundles/auth.css");
 
         assertThat(signupClient)
-                .contains("/css/bundles/auth.css(v=${assetVersion})")
+                .doesNotContain("/css/bundles/auth.css")
                 .contains("/js/auth/signup-client-page.js(v=${assetVersion})");
         assertThat(signupTrainer)
-                .contains("/css/bundles/auth.css(v=${assetVersion})")
+                .doesNotContain("/css/bundles/auth.css")
                 .contains("/js/auth/signup-trainer-page.js(v=${assetVersion})");
         assertThat(signupGym)
-                .contains("/css/bundles/auth.css(v=${assetVersion})")
+                .doesNotContain("/css/bundles/auth.css")
                 .contains("/js/auth/signup-gym-page.js(v=${assetVersion})");
     }
 

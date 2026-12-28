@@ -3,7 +3,36 @@
     const menu = document.getElementById('siteNavMenu');
     if (!button || !menu) return;
 
-    const mobileNavBreakpoint = window.matchMedia('(max-width: 880px)');
+    // The inbox badge belongs to navigation, independently of the optional Help page.
+    const badges = document.querySelectorAll('.nav-notification-badge');
+    if (badges.length && !document.getElementById('chatWidget')) {
+        let pending = false;
+        const updateUnread = async () => {
+            if (document.hidden || pending || document.getElementById('chatWidget')) return;
+            pending = true;
+            try {
+                const response = await fetch('/api/notifications/unread-count', { cache: 'no-store' });
+                if (!response.ok) return;
+                const { count } = await response.json();
+                badges.forEach(badge => {
+                    badge.textContent = count > 0 ? (count > 99 ? '99+' : String(count)) : '';
+                    badge.classList.toggle('hidden', !(count > 0));
+                    badge.classList.toggle('inline-flex', count > 0);
+                });
+            } catch {
+                // Keep the last confirmed count until the next visible refresh.
+            } finally {
+                pending = false;
+            }
+        };
+        document.addEventListener('DOMContentLoaded', updateUnread, { once: true });
+        document.addEventListener('visibilitychange', updateUnread);
+        window.addEventListener('one-to-one:notifications-updated', updateUnread);
+        window.setInterval(updateUnread, 30000);
+    }
+
+    const mobileNavBreakpoint = window.matchMedia(button.closest('.navheader-bar-guest')
+        ? '(max-width: 1151px)' : '(max-width: 1377px)');
     const header = button.closest('.navheader');
     const overlayManager = window.OneToOneOverlay;
     let lastScrollY = window.scrollY || 0;
@@ -17,7 +46,7 @@
 
     const syncPageInertState = (open) => {
         const inactiveTargets = document.querySelectorAll(
-            'body > main, body > footer, #chatWidget, #quickActionsRoot, #platformPanelRoot'
+            'body > main, body > footer, #quickActionsRoot, #platformPanelRoot'
         );
 
         inactiveTargets.forEach((target) => {
@@ -193,11 +222,17 @@
 
     const mobileQuickActionsToggle = document.getElementById('mobileQuickActionsToggle');
     if (mobileQuickActionsToggle) {
-        mobileQuickActionsToggle.addEventListener('click', () => {
+        mobileQuickActionsToggle.addEventListener('click', (event) => {
             const quickActionsToggle = document.getElementById('quickActionsToggle');
             if (quickActionsToggle) {
-                quickActionsToggle.click();
+                // The same menu click must not reach the shelf's outside-click handler.
+                event.stopPropagation();
                 closeMenu();
+                if (typeof window.toggleQuickActionsShelf === 'function') {
+                    window.toggleQuickActionsShelf(button);
+                } else {
+                    quickActionsToggle.click();
+                }
             }
         });
     }

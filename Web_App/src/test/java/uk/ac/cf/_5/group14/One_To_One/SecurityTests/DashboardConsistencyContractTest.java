@@ -97,11 +97,14 @@ class DashboardConsistencyContractTest {
 
     @Test
     void clientDashboardStartsWithAReleaseQaHeadingAndReflowsAtHighZoom() throws IOException {
+        String page = read("src/main/resources/templates/client-views/dashboard/client-dashboard.html");
         String template = read("src/main/resources/templates/client-views/dashboard/fragments/client-dashboard-shell.html");
         String stylesheet = read("src/main/resources/static/css/components/dashboard/client-dashboard-refresh.css");
 
+        assertThat(page.indexOf("class=\"cd-dashboard-main\""))
+                .isLessThan(page.indexOf("id=\"dashboardLeftRail\""));
         assertThat(template)
-                .contains("<h1 class=\"sr-only\">Client dashboard</h1>");
+                .contains("<h1 class=\"sr-only\" th:text=\"#{ui.00480}\">Client dashboard</h1>");
         assertThat(stylesheet)
                 .contains("@media (max-width: 360px)")
                 .contains(".cd-primary-actions,")
@@ -114,16 +117,14 @@ class DashboardConsistencyContractTest {
     }
 
     @Test
-    void dashboardTourKeepsAVisibleFocusIndicatorAndTouchSizedSkipAction() throws IOException {
-        String stylesheet = read("src/main/resources/static/css/components/tutorial/site-tour.css");
+    void dashboardOpensWithoutATourAndHelpKeepsKeyboardFocusVisible() throws IOException {
+        String base = read("src/main/resources/templates/base.html");
+        String account = read("src/main/resources/templates/universal-fragments/layout/username-logout.html");
+        String style = read("src/main/resources/static/css/components/chat/chat-widget.css");
 
-        assertThat(stylesheet)
-                .contains(".site-tour__button:focus,")
-                .contains(".site-tour__skip:focus,")
-                .contains("min-width: 2.75rem")
-                .contains("min-height: 2.75rem")
-                .contains("outline: 3px solid var(--tour-accent-soft)")
-                .contains("outline-offset: 2px");
+        assertThat(base).doesNotContain("siteTour", "site-tour", "tutorial.css", "chatWidget");
+        assertThat(account).doesNotContain("/tutorial", "data-site-tour-replay").contains("@{/faq(ask=true)}");
+        assertThat(style).contains(":focus-visible", "outline: 3px solid currentColor", "outline-offset: 2px");
     }
 
     @Test
@@ -139,17 +140,17 @@ class DashboardConsistencyContractTest {
                 .contains("aria-label=\"Help and trust\" aria-hidden=\"true\" inert")
                 .contains("aria-label=\"Profile overview\" aria-hidden=\"true\" inert");
         assertThat(fragment)
-                .contains("role=\"tab\"")
-                .contains("role=\"tabpanel\"")
                 .contains("dashboard-action-panel-all")
-                .contains("aria-hidden=\"true\" inert")
                 .contains("data-ambience-location-request");
         assertThat(script)
+                .contains("tab.setAttribute(\"role\", \"tab\")")
+                .contains("view.setAttribute(\"role\", \"tabpanel\")")
                 .contains("panel?.toggleAttribute(\"inert\", !isOpen)")
                 .contains("view.toggleAttribute(\"inert\", !active)")
                 .contains("tab.tabIndex = active ? 0 : -1")
                 .contains("locationRequestEl?.addEventListener(\"click\", () => loadForecast(true))")
-                .contains("loadForecast(false)");
+                .contains("loadForecast(false)")
+                .doesNotContain("flyout.hidden = !isMobile");
     }
 
     private static void assertDashboard(String relativePath, String roleClass) throws IOException {

@@ -16,6 +16,10 @@
         letter-spacing: 0.11em;
         text-transform: uppercase;
         text-decoration: none;
+        cursor: pointer;
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: manipulation;
         overflow: hidden;
         position: relative;
         transform-origin: center;
@@ -27,6 +31,25 @@
                     background 0.2s ease,
                     box-shadow 0.24s ease,
                     color 0.2s ease;
+    }
+
+    @media (max-width: 1377px) {
+        .navheader .dev-mode-pill {
+            flex: 0 0 2.75rem;
+            width: 2.75rem;
+            min-height: 2.75rem;
+            padding: 0;
+            justify-content: center;
+        }
+
+        .navheader .dev-mode-pill__label {
+            display: none;
+        }
+
+        .navheader .authsurface {
+            min-width: 0;
+            gap: 0.35rem;
+        }
     }
 
     .dev-mode-pill:hover {
@@ -309,7 +332,7 @@
 
     .dev-mode-pill--navbar:hover .dev-mode-pill__icon::before {
         transform: scaleX(1);
-        transition-duration: 3s;
+        transition-duration: 1s;
         transition-timing-function: linear;
     }
 

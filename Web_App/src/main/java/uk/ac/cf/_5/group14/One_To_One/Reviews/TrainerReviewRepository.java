@@ -7,6 +7,19 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TrainerReviewRepository extends JpaRepository<TrainerReview, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from TrainerReview r where r.id = :id")
+    Optional<TrainerReview> findByIdForUpdate(@org.springframework.data.repository.query.Param("id") Long id);
+
+    interface DirectoryRating {
+        Long getTrainerId();
+        Double getAverageRating();
+        long getReviewCount();
+    }
+
+    @Query("select r.trainerId as trainerId, avg(r.stars) as averageRating, count(r) as reviewCount "
+            + "from TrainerReview r where r.status = 'VISIBLE' and r.trainerId in :ids group by r.trainerId")
+    List<DirectoryRating> directoryRatings(@org.springframework.data.repository.query.Param("ids") List<Long> ids);
 
     /**
      * Find all visible reviews for a trainer.

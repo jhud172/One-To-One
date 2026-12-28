@@ -1,14 +1,21 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
-          th:replace="~{base :: layout('Sign Up', ~{::pageStyles}, ~{::content}, null)}">
+          th:replace="~{base :: layout(#{ui.01189}, null, ~{::content}, null)}">
 
-    <div th:fragment="content" class="auth-container auth-container--wide animate-fade-in">
-        <div class="auth-card">
-            <div class="auth-accent-bar"></div>
+    <div th:fragment="content" class="auth-container auth-container--wide guest-experience guest-auth guest-auth--choice" data-guest-scene>
+        <div class="guest-auth__stage">
+            <header class="guest-auth__assurance">
+                <span class="guest-auth__brand-mark" aria-hidden="true"></span>
+                <div class="guest-auth__intro">
+                    <span class="guest-auth__signal-line" aria-hidden="true"></span>
+                    <p class="auth-workspace-kicker" th:text="#{auth.choice.kicker}">Choose your path</p>
+                    <h1 class="auth-heading" th:text="#{auth.signupChoice.title}">Choose your account type</h1>
+                    <p class="auth-subheading" th:text="#{auth.signupChoice.subtitle}">Select how you plan to use One To One.</p>
+                </div>
+                <span class="guest-auth__assurance-rail" aria-hidden="true"></span>
+            </header>
 
-            <div class="mb-6 mt-4">
-                <h1 class="auth-heading text-center" th:text="#{auth.signupChoice.title}">Choose your account type</h1>
-                <p class="auth-subheading text-center" th:text="#{auth.signupChoice.subtitle}">Select how you plan to use One To One.</p>
-            </div>
+            <div class="auth-card guest-auth__panel">
+                <div class="auth-accent-bar"></div>
 
             <div class="grid gap-6 md:grid-cols-3 mb-8">
                 <a th:href="@{/signup/client}" class="auth-choice-card">
@@ -20,8 +27,9 @@
                         </div>
                         <div>
                             <h2 class="auth-choice-card__title" th:text="#{auth.role.client}">Client</h2>
-                            <p class="auth-choice-card__description" th:text="#{auth.signupChoice.client}">Book trainers and track progress.</p>
+                            <p class="auth-choice-card__description" th:text="#{auth.signupChoice.client.workspace}">Find a verified trainer and track your progress.</p>
                         </div>
+                        <span class="auth-choice-card__meta"><span th:text="#{auth.choice.clientAction}">Start training</span><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg></span>
                     </div>
                 </a>
 
@@ -36,6 +44,7 @@
                             <h2 class="auth-choice-card__title" th:text="#{auth.role.trainer}">Trainer</h2>
                             <p class="auth-choice-card__description" th:text="#{auth.signupChoice.trainer}">Showcase your profile and clients.</p>
                         </div>
+                        <span class="auth-choice-card__meta"><span th:text="#{auth.choice.trainerAction}">Build your practice</span><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg></span>
                     </div>
                 </a>
 
@@ -50,6 +59,7 @@
                             <h2 class="auth-choice-card__title" th:text="#{auth.role.gym}">Gym</h2>
                             <p class="auth-choice-card__description" th:text="#{auth.signupChoice.gym}">Manage your gym and trainers.</p>
                         </div>
+                        <span class="auth-choice-card__meta"><span th:text="#{auth.choice.gymAction}">Apply for access</span><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg></span>
                     </div>
                 </a>
             </div>
@@ -58,11 +68,8 @@
                 <span th:text="#{auth.login.haveAccount}">Already have an account?</span>
                 <a th:href="@{/login}" class="auth-link" th:text="#{auth.login.submit}">Log in</a>
             </p>
+            </div>
         </div>
     </div>
-
-    <th:block th:fragment="pageStyles">
-        <link rel="stylesheet" th:href="@{/css/bundles/auth.css(v=${assetVersion})}">
-    </th:block>
 
 </th:block>

@@ -1,20 +1,43 @@
 <th:block xmlns:th="http://www.thymeleaf.org"
-          th:replace="~{base :: layout('Login', ~{::pageStyles}, ~{::content}, ~{::pageScripts})}">
-
-    <th:block th:fragment="pageStyles">
-        <link rel="stylesheet" th:href="@{/css/bundles/auth.css(v=${assetVersion})}">
-    </th:block>
+          th:replace="~{base :: layout(#{ui.01186}, null, ~{::content}, ~{::pageScripts})}">
 
     <div th:fragment="content"
-         class="auth-container auth-container--login animate-fade-in"
+         class="auth-container auth-container--login guest-experience guest-auth"
+         data-guest-scene
          th:attr="data-login-server-role=${preselectedRole},data-login-error=${loginError},data-client-hint=#{auth.login.clientHint},data-trainer-hint=#{auth.login.trainerHint},data-gym-hint=#{auth.login.gymHint},data-client-signup-url=@{/signup/client},data-trainer-signup-url=@{/signup/trainer},data-gym-signup-url=@{/signup/gym}">
+        <div class="guest-auth__stage">
+            <header class="guest-auth__assurance">
+                <span class="guest-auth__brand-mark" aria-hidden="true"></span>
+                <div class="guest-auth__intro">
+                    <span class="guest-auth__signal-line" aria-hidden="true"></span>
+                    <h1 class="auth-heading" th:text="#{auth.login.title}">Welcome back</h1>
+                    <p class="auth-subheading" th:text="#{auth.login.subtitle}">Log in to continue.</p>
+                </div>
+                <div class="auth-role-story"
+                     data-auth-role-story
+                     th:attr="data-client-eyebrow=#{auth.experience.client.eyebrow},
+                              data-client-title=#{auth.experience.client.title},
+                              data-client-copy=#{auth.experience.client.workspace},
+                              data-trainer-eyebrow=#{auth.experience.trainer.eyebrow},
+                              data-trainer-title=#{auth.experience.trainer.title},
+                              data-trainer-copy=#{auth.experience.trainer.copy},
+                              data-gym-eyebrow=#{auth.experience.gym.eyebrow},
+                              data-gym-title=#{auth.experience.gym.title},
+                              data-gym-copy=#{auth.experience.gym.copy}">
+                    <p class="auth-role-story__eyebrow" data-auth-role-eyebrow th:text="#{auth.experience.client.eyebrow}">Your client space</p>
+                    <p class="auth-role-story__title" data-auth-role-title th:text="#{auth.experience.client.title}">Training, progress and support in one place.</p>
+                    <p class="auth-role-story__copy" data-auth-role-copy th:text="#{auth.experience.client.workspace}">Open your programme, check your training plan and pick up where you left off.</p>
+                </div>
+                <span class="guest-auth__assurance-rail" aria-hidden="true"></span>
+            </header>
 
-        <div class="auth-card auth-card--login">
+            <div class="auth-card auth-card--login guest-auth__panel">
             <div class="auth-accent-bar"></div>
 
-            <div class="mb-6 mt-4 text-center">
-                <h1 class="auth-heading" th:text="#{auth.login.title}">Welcome back</h1>
-                <p class="auth-subheading" th:text="#{auth.login.subtitle}">Log in to continue.</p>
+            <div class="auth-panel-heading">
+                <p class="auth-workspace-kicker" th:text="#{auth.experience.secureAccess}">Secure access</p>
+                <p class="auth-panel-heading__copy" th:if="${selectedCoachName == null}" th:text="#{auth.experience.chooseRole}">Choose your account type to reveal the right credentials.</p>
+                <p class="auth-panel-heading__copy" th:if="${selectedCoachName != null}" th:text="#{ui.trainer.intent.resume(${selectedCoachName})}"></p>
             </div>
 
             <div th:if="${isDevMode}" class="auth-alert auth-alert--dev auth-alert--stacked" role="alert">
@@ -24,16 +47,24 @@
                         <line x1="12" y1="8" x2="12" y2="12"/>
                         <line x1="12" y1="16" x2="12.01" y2="16"/>
                     </svg>
-                    <strong class="auth-dev-alert__title">Development Mode Active</strong>
+                    <strong class="auth-dev-alert__title" th:text="#{ui.01164}">Development Mode Active</strong>
                 </div>
-                <p class="auth-dev-alert__copy">Some platform features may be restricted or behave differently. This environment allows testing of authentication and user features without affecting production data.</p>
+                <p class="auth-dev-alert__copy" th:text="#{ui.01165}">Some platform features may be restricted or behave differently. This environment allows testing of authentication and user features without affecting production data.</p>
                 <div class="auth-dev-alert__demo">
-                    <strong>Demo account available</strong> - Username: <code class="auth-dev-alert__code">demo_client</code> / Password: <code class="auth-dev-alert__code">Demo123!</code>
+                    <strong th:text="#{ui.01166}">Demo account available</strong> <th:block th:text="#{ui.01167}">- Username:</th:block> <code class="auth-dev-alert__code">demo_client</code> <th:block th:text="#{ui.01168}">/ Password:</th:block> <code class="auth-dev-alert__code">Demo123!</code>
                 </div>
             </div>
 
+            <noscript>
+                <nav class="auth-native-roles" th:attr="aria-label=#{ui.01169}">
+                    <a th:href="@{/login(role='client')}" th:text="#{auth.role.client}" th:attr="aria-current=${preselectedRole == 'client'} ? 'page' : null">Client</a>
+                    <a th:href="@{/login(role='trainer')}" th:text="#{auth.role.trainer}" th:attr="aria-current=${preselectedRole == 'trainer'} ? 'page' : null">Trainer</a>
+                    <a th:href="@{/login(role='gym')}" th:text="#{auth.role.gym}" th:attr="aria-current=${preselectedRole == 'gym'} ? 'page' : null">Gym</a>
+                </nav>
+            </noscript>
+
             <div class="mb-6">
-                <div class="role-slider" id="roleSlider" role="tablist" aria-label="Login type">
+                <div class="role-slider" id="roleSlider" role="tablist" aria-label="Login type" th:attr="aria-label=#{ui.01169}">
                     <span class="role-slider__indicator" aria-hidden="true"></span>
                     <button type="button" id="loginRoleClient" class="role-slider__option" th:classappend="${preselectedRole == 'client'} ? ' active' : ''" data-role="client" data-index="0" role="tab" aria-controls="emailFields" th:attr="aria-selected=${preselectedRole == 'client'}" th:text="#{auth.role.client}">Client</button>
                     <button type="button" id="loginRoleTrainer" class="role-slider__option" th:classappend="${preselectedRole == 'trainer'} ? ' active' : ''" data-role="trainer" data-index="1" role="tab" aria-controls="emailFields" th:attr="aria-selected=${preselectedRole == 'trainer'}" th:text="#{auth.role.trainer}">Trainer</button>
@@ -55,7 +86,7 @@
                     <span th:case="'disabled'" th:text="#{auth.error.disabled}">Account disabled. Contact support.</span>
                     <span th:case="'locked'" th:text="#{auth.error.locked}">Too many attempts. Try again later.</span>
                     <span th:case="'throttled'" th:text="#{auth.error.throttled}">Too many attempts. Try again later.</span>
-                    <span th:case="'social'">Social sign-in could not be completed. Check the selected account type and provider configuration.</span>
+                    <span th:case="'social'" th:text="#{ui.01170}">Social sign-in could not be completed. Check the selected account type and provider configuration.</span>
                     <span th:case="*">
                         <span th:if="${preselectedRole == 'trainer'}" th:text="#{auth.error.invalid.trainer}">We could not verify that trainer credential combination.</span>
                         <span th:if="${preselectedRole == 'gym'}" th:text="#{auth.error.invalid.gym}">We could not verify that gym credential combination.</span>
@@ -66,10 +97,6 @@
             </div>
 
             <div th:if="${param.logout}" class="auth-alert auth-alert--success" role="alert">
-                <span th:text="#{auth.logout}">You've been signed out.</span>
-            </div>
-
-            <div th:if="${param.expired}" class="auth-alert auth-alert--success" role="alert">
                 <span th:text="#{auth.logout}">You've been signed out.</span>
             </div>
 
@@ -102,6 +129,7 @@
                             <input
                                 type="text"
                                 id="username"
+                                th:disabled="${preselectedRole == 'gym'}"
                                 name="username"
                                 th:attr="name=${preselectedRole != 'gym'} ? 'username' : null"
                                 required
@@ -111,7 +139,7 @@
                         </div>
 
                         <fieldset id="trainerCodeField" class="auth-inline-section mt-4" th:classappend="${preselectedRole == 'trainer'} ? ' auth-inline-section--expanded' : ' auth-inline-section--collapsed'" th:hidden="${preselectedRole != 'trainer'}" th:attr="aria-hidden=${preselectedRole != 'trainer'},inert=${preselectedRole != 'trainer'} ? 'inert' : null,aria-invalid=${loginError == 'invalid' and preselectedRole == 'trainer'},aria-describedby=${loginError == 'invalid' and preselectedRole == 'trainer'} ? 'trainerCodeHint loginError' : 'trainerCodeHint'">
-                            <legend class="auth-field__label">Trainer code</legend>
+                            <legend class="auth-field__label" th:text="#{ui.01171}">Trainer code</legend>
                             <div class="code-input-group code-input-group--trainer">
                                 <input
                                     type="text"
@@ -120,7 +148,7 @@
                                     placeholder="****"
                                     class="code-input-part"
                                     aria-label="Trainer code segment 1 of 3"
-                                    autocomplete="off" />
+                                    autocomplete="off"  th:attr="aria-label=#{ui.01172}"/>
                                 <span class="code-input-separator">-</span>
                                 <input
                                     type="text"
@@ -129,7 +157,7 @@
                                     placeholder="****"
                                     class="code-input-part"
                                     aria-label="Trainer code segment 2 of 3"
-                                    autocomplete="off" />
+                                    autocomplete="off"  th:attr="aria-label=#{ui.01173}"/>
                                 <span class="code-input-separator">-</span>
                                 <input
                                     type="text"
@@ -138,10 +166,15 @@
                                     placeholder="****"
                                     class="code-input-part"
                                     aria-label="Trainer code segment 3 of 3"
-                                    autocomplete="off" />
+                                    autocomplete="off"  th:attr="aria-label=#{ui.01174}"/>
                             </div>
-                            <input type="hidden" name="trainerCode" id="trainerCodeFull" />
-                            <p id="trainerCodeHint" class="mt-2 text-xs text-gray-500 text-center">Enter or paste your 12-character trainer authorisation code.</p>
+                            <input type="hidden" name="trainerCode" id="trainerCodeFull" disabled />
+                            <noscript th:if="${preselectedRole == 'trainer'}">
+                                <input type="text" name="trainerCode" class="auth-field__input" required
+                                       minlength="12" maxlength="12" pattern="[A-Za-z0-9]{12}" autocomplete="off"
+                                       aria-describedby="trainerCodeHint" th:attr="aria-label=#{ui.01171}"/>
+                            </noscript>
+                            <p id="trainerCodeHint" class="mt-2 text-xs text-gray-500 text-center" th:text="#{ui.01175}">Enter or paste your 12-character trainer authorisation code.</p>
                         </fieldset>
 
                         <div class="mt-4">
@@ -153,12 +186,13 @@
                                 <input
                                 type="password"
                                 id="password"
+                                th:disabled="${preselectedRole == 'gym'}"
                                 name="password"
                                 th:attr="name=${preselectedRole != 'gym'} ? 'password' : null"
                                     required
                                     autocomplete="current-password"
                                     class="auth-field__input auth-field__input--with-icon" />
-                                <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password">
+                                <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password" th:attr="aria-label=#{ui.01176}">
                                     <svg class="h-5 w-5" id="eyeIcon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -170,10 +204,11 @@
 
                     <div id="gymFields" class="auth-fields-block space-y-4" th:classappend="${preselectedRole == 'gym'} ? ' auth-fields-block--active' : ' auth-fields-block--inactive'" role="tabpanel" aria-labelledby="loginRoleGym" th:hidden="${preselectedRole != 'gym'}" th:attr="aria-hidden=${preselectedRole != 'gym'},inert=${preselectedRole != 'gym'} ? 'inert' : null">
                         <div>
-                            <label for="gymUsername" class="auth-field__label">Gym username</label>
+                            <label for="gymUsername" class="auth-field__label" th:text="#{ui.01177}">Gym username</label>
                             <input
                                 type="text"
                                 id="gymUsername"
+                                th:disabled="${preselectedRole != 'gym'}"
                                 name="gymUsername"
                                 th:attr="name=${preselectedRole == 'gym'} ? 'username' : null"
                                 required
@@ -183,7 +218,7 @@
                         </div>
 
                         <fieldset class="auth-code-fieldset" th:attr="aria-invalid=${loginError == 'invalid' and preselectedRole == 'gym'},aria-describedby=${loginError == 'invalid' and preselectedRole == 'gym'} ? 'gymCodeHint loginError' : 'gymCodeHint'">
-                            <legend class="auth-field__label">Gym secret code</legend>
+                            <legend class="auth-field__label" th:text="#{ui.01178}">Gym secret code</legend>
                             <div class="code-input-group code-input-group--gym">
                                 <input
                                     type="text"
@@ -193,7 +228,7 @@
                                     inputmode="numeric"
                                     class="code-input-part"
                                     aria-label="Gym secret code segment 1 of 4"
-                                    autocomplete="one-time-code" />
+                                    autocomplete="one-time-code"  th:attr="aria-label=#{ui.01179}"/>
                                 <span class="code-input-separator">-</span>
                                 <input
                                     type="text"
@@ -203,7 +238,7 @@
                                     inputmode="numeric"
                                     class="code-input-part"
                                     aria-label="Gym secret code segment 2 of 4"
-                                    autocomplete="off" />
+                                    autocomplete="off"  th:attr="aria-label=#{ui.01180}"/>
                                 <span class="code-input-separator">-</span>
                                 <input
                                     type="text"
@@ -213,7 +248,7 @@
                                     inputmode="numeric"
                                     class="code-input-part"
                                     aria-label="Gym secret code segment 3 of 4"
-                                    autocomplete="off" />
+                                    autocomplete="off"  th:attr="aria-label=#{ui.01181}"/>
                                 <span class="code-input-separator">-</span>
                                 <input
                                     type="text"
@@ -223,27 +258,33 @@
                                     inputmode="numeric"
                                     class="code-input-part"
                                     aria-label="Gym secret code segment 4 of 4"
-                                    autocomplete="off" />
+                                    autocomplete="off"  th:attr="aria-label=#{ui.01182}"/>
                             </div>
-                            <input type="hidden" name="gymSecretCode" id="gymSecretCodeFull" />
-                            <p id="gymCodeHint" class="mt-2 text-xs text-gray-500 text-center">Enter or paste your 16-digit gym secret code.</p>
+                            <input type="hidden" name="gymSecretCode" id="gymSecretCodeFull" disabled />
+                            <noscript th:if="${preselectedRole == 'gym'}">
+                                <input type="password" name="gymSecretCode" class="auth-field__input" required
+                                       minlength="16" maxlength="16" pattern="[0-9]{16}" inputmode="numeric" autocomplete="off"
+                                       aria-describedby="gymCodeHint" th:attr="aria-label=#{ui.01178}"/>
+                            </noscript>
+                            <p id="gymCodeHint" class="mt-2 text-xs text-gray-500 text-center" th:text="#{ui.01183}">Enter or paste your 16-digit gym secret code.</p>
                         </fieldset>
 
                         <div>
                             <div class="flex items-center justify-between mb-2">
-                                <label for="gymPassword" class="auth-field__label !mb-0">Gym password</label>
+                                <label for="gymPassword" class="auth-field__label !mb-0" th:text="#{ui.01184}">Gym password</label>
                                 <a th:href="@{/forgot-password}" class="text-xs font-semibold auth-link" th:text="#{auth.login.forgot}">Forgot password?</a>
                             </div>
                             <div class="auth-field__input-wrapper">
                                 <input
                                     type="password"
                                     id="gymPassword"
+                                    th:disabled="${preselectedRole != 'gym'}"
                                     name="gymPass"
                                     th:attr="name=${preselectedRole == 'gym'} ? 'password' : null"
                                     required
                                     autocomplete="current-password"
                                     class="auth-field__input auth-field__input--with-icon" />
-                                <button type="button" class="password-toggle" id="toggleGymPassword" aria-label="Show gym password">
+                                <button type="button" class="password-toggle" id="toggleGymPassword" aria-label="Show gym password" th:attr="aria-label=#{ui.01185}">
                                     <svg class="h-5 w-5" id="gymEyeIcon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -268,6 +309,7 @@
                     <a id="roleSignupLink" th:href="${signupPath}" class="auth-link" th:text="#{auth.login.signup}">Sign up</a>
                 </p>
             </form>
+            </div>
         </div>
     </div>
 

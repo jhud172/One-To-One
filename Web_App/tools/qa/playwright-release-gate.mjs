@@ -33,6 +33,7 @@ const journeys = [
     routes: [
       { label: "home", path: "/" },
       { label: "pricing", path: "/pricing" },
+      { label: "trainers", path: "/explore" },
     ],
   },
   {
@@ -126,17 +127,20 @@ async function openPage(page, url, timeout = 60_000) {
   const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout });
   await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
   await page.waitForTimeout(250);
+  await assertDirectEntry(page);
   return response;
 }
 
-async function completeTourIfVisible(page) {
-  const skip = page.locator("#siteTourSkip");
-  if (!(await skip.count()) || !(await skip.isVisible().catch(() => false))) return;
-  await Promise.all([
-    page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 10_000 }).catch(() => {}),
-    skip.click(),
-  ]);
-  await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
+async function assertDirectEntry(page) {
+  const path = new URL(page.url()).pathname;
+  const intrusion = await page.evaluate(() => ({
+    mounted: Boolean(document.querySelector("#siteTour, #siteTourSkip, #chatFab, [data-site-tour], [href*='/tutorial/start']")),
+    requested: performance.getEntriesByType("resource").map(entry => new URL(entry.name).pathname)
+      .filter(url => /^\/(?:js\/(?:public\/site-tour|chat\/chat)\.js|css\/bundles\/(?:assistant|tutorial)\.css|chat\/(?:api|history)(?:\/|$))/.test(url)),
+  }));
+  if (path === "/tutorial" || intrusion.mounted || intrusion.requested.length) {
+    throw new Error(`Unexpected tour or chat on ${path}: ${JSON.stringify(intrusion)}`);
+  }
 }
 
 async function login(page, journey) {
@@ -167,7 +171,7 @@ async function login(page, journey) {
     page.locator("#loginForm button[type='submit']").click(),
   ]);
   await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
-  await completeTourIfVisible(page);
+  await assertDirectEntry(page);
 
   if (new URL(page.url()).pathname.startsWith("/login")) {
     throw new Error(`${journey.id} demo login did not leave the login page.`);
@@ -257,6 +261,8 @@ async function runResponsive(browser) {
     try {
       for (const route of journey.routes) {
         for (const width of widths) {
+          // Resizing the previous page can start lazy requests that the next navigation cancels.
+          await page.goto("about:blank");
           const height = width === 390 ? 844 : width < 1024 ? 900 : 1000;
           await page.setViewportSize({ width, height });
           const runtime = trackRuntime(page);
@@ -451,6 +457,7 @@ async function runPerformance(browser) {
       const failed = samples.some(({ error, status }) => error || status !== 200)
         || metrics.fcp === null
         || metrics.fcp > 3_000
+        || (journey.id === "public" && metrics.lcp === null)
         || (metrics.lcp !== null && metrics.lcp > 4_000)
         || metrics.load === null
         || metrics.load > 7_000
@@ -465,11 +472,9 @@ async function runPerformance(browser) {
 }
 
 async function runLighthouse(browser) {
-  const npxCommand = process.platform === "win32"
-    ? process.execPath
-    : "npx";
-  const npxPrefixArgs = process.platform === "win32"
-    ? [path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npx-cli.js")]
+  const npmCommand = process.platform === "win32" ? process.execPath : "npm";
+  const npmPrefixArgs = process.platform === "win32"
+    ? [process.env.npm_execpath || path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", "npm-cli.js")]
     : [];
   for (const journey of journeys) {
     const { context, page } = await createSession(browser, journey);
@@ -487,8 +492,11 @@ async function runLighthouse(browser) {
         ? "performance,accessibility,best-practices,seo"
         : "performance,accessibility,best-practices";
       const lighthouseArgs = [
+        "exec",
         "--yes",
-        `lighthouse@${lighthouseVersion}`,
+        `--package=lighthouse@${lighthouseVersion}`,
+        "--",
+        "lighthouse",
         `${baseUrl}${journey.primaryPath}`,
         "--quiet",
         "--output=json",
@@ -499,7 +507,7 @@ async function runLighthouse(browser) {
       ];
       if (cookieHeader) lighthouseArgs.push(`--extra-headers=${headersPath}`);
 
-      const run = spawnSync(npxCommand, [...npxPrefixArgs, ...lighthouseArgs], {
+      const run = spawnSync(npmCommand, [...npmPrefixArgs, ...lighthouseArgs], {
         cwd: process.cwd(),
         env: { ...process.env, CHROME_PATH: chromium.executablePath() },
         encoding: "utf8",

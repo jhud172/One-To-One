@@ -75,6 +75,9 @@ class PublicPageConsistencyContractTest {
 
     @Test
     void homeInteractivePreviewsRemainAccessibleAndSeparated() throws IOException {
+        String cover = read("src/main/resources/templates/public-views/home/fragments/logo-experience.html");
+        String trainerPhoto = "th:src=\"@{/img/home/role-trainer.webp(v=${assetVersion})}\"";
+        assertThat(cover).contains(trainerPhoto).contains("fetchpriority=\"high\"");
         String home = read("src/main/resources/templates/public-views/home/public.html");
         String css = read("src/main/resources/static/css/components/misc/home-public.css");
         String script = read("src/main/resources/static/js/public/public-page.js");
@@ -84,9 +87,7 @@ class PublicPageConsistencyContractTest {
                 .contains("data-preview-tab=\"today\"")
                 .contains("data-workspace-tab=\"client\"")
                 .contains("aria-controls=\"workspace-client\"")
-                .contains("class=\"brand-object__depth brand-object__depth--far\"")
-                .contains("class=\"brand-object__reflection\"")
-                .contains("th:src=\"@{/img/logo.png}\"")
+                .contains("public-views/home/fragments/logo-experience :: experience")
                 .contains("data-product-nav=\"coach\"")
                 .contains("data-complete-exercise")
                 .contains("data-demo-reset")
@@ -99,19 +100,17 @@ class PublicPageConsistencyContractTest {
                 .contains("th:src=\"@{/img/home/verified-coach-alex.webp}\"")
                 .contains("data-workspace-scene")
                 .contains("th:src=\"@{/img/home/role-client.webp}\"")
-                .contains("th:src=\"@{/img/home/role-trainer.webp}\"")
+                .contains(trainerPhoto)
                 .contains("th:src=\"@{/img/home/role-gym.webp}\"")
+                .contains("class=\"home-final-motion\"")
                 .contains("data-final-cta")
+                .contains("data-final-cta-panel")
                 .contains("class=\"home-final__route home-final__route--primary\"")
                 .contains("class=\"home-final__route home-final__route--secondary\"")
                 .contains("th:src=\"@{/img/brand/tab_logo.png}\"")
                 .doesNotContain("<style", "style=\"");
         assertThat(css)
                 .contains(".workspace-panel[hidden]")
-                .contains("@keyframes brandFloat")
-                .contains("@keyframes brandOrbitOuter")
-                .contains("--stage-rotate-x")
-                .contains("translateZ(72px)")
                 .contains("@keyframes coachDrawerIn")
                 .contains(".standard-proof__panel[hidden]")
                 .contains("--standard-pointer-x")
@@ -120,6 +119,7 @@ class PublicPageConsistencyContractTest {
                 .contains("--workspace-image-x")
                 .contains(".workspace-panel__image")
                 .contains("--final-rotate-x")
+                .contains(".home-final-motion")
                 .contains("@keyframes finalMarkFloat")
                 .contains(".home-final__route:focus-visible")
                 .contains("@media (hover: none), (pointer: coarse)")
@@ -136,10 +136,6 @@ class PublicPageConsistencyContractTest {
                 .contains("supportsStageTilt")
                 .contains("supportsFinePointerMotion")
                 .contains("usesCoarsePointer")
-                .contains("interactionBounds")
-                .contains("Math.exp(-11 * elapsed)")
-                .contains("requestAnimationFrame(animateBrandPose)")
-                .contains("pointercancel")
                 .contains("createStandardExperience")
                 .contains("data-standard-controller")
                 .contains("supportsProofDepth")
@@ -147,7 +143,20 @@ class PublicPageConsistencyContractTest {
                 .contains("supportsWorkspaceDepth")
                 .contains("supportsFinalDepth")
                 .contains("data-final-cta")
+                .contains("animateFinalPose")
+                .contains("syncFinalTargetToPointer")
+                .contains("window.addEventListener('scroll', syncFinalTargetToPointer")
+                .contains("Math.exp(-responsiveness * elapsed)")
                 .contains("prefers-reduced-motion");
+    }
+
+    @Test
+    void homeWorkspaceImagesExistAndAreNotEmpty() throws IOException {
+        assertPublicImageExists("role-client.webp");
+        assertPublicImageExists("role-trainer.webp");
+        assertPublicImageExists("role-gym.webp");
+        assertPublicImageExists("one-to-one-sculpture-v2.png");
+        assertPublicImageExists("one-to-one-sculpture-v2.webp");
     }
 
     @Test
@@ -158,14 +167,23 @@ class PublicPageConsistencyContractTest {
         assertThat(script)
                 .contains("setMorphTarget(trigger)")
                 .contains("const activeTrigger = setMorphTarget(trigger)")
-                .contains("bounceTrigger(activeTrigger, 'is-launching-notice', 520)");
+                .contains("bounceTrigger(activeTrigger, 'is-launching-notice', 520)")
+                .contains("syncNavbarDock")
+                .contains("navbar.classList.contains('navheader--hidden')")
+                .contains("new MutationObserver(() => syncNavbarDock())")
+                .contains("new ResizeObserver(() => syncNavbarDock({ animate: false }))");
         assertThat(css)
                 .contains("var(--dev-notice-target-x)")
                 .contains("var(--dev-notice-target-y)")
                 .contains("var(--dev-notice-target-scale-x)")
                 .contains("var(--dev-notice-target-scale-y)")
+                .contains("left: 50%")
+                .contains("transform: translateX(-50%)")
+                .contains("var(--dev-notice-navbar-height)")
+                .contains(".dev-mode-notification.is-navbar-detached")
                 .contains("@keyframes devNoticeIn")
-                .contains("@keyframes devNoticeOut");
+                .contains("@keyframes devNoticeOut")
+                .contains("@keyframes devNoticeDockBounce");
     }
 
     @Test
@@ -224,8 +242,8 @@ class PublicPageConsistencyContractTest {
                 .contains("hasPassedHowItWorks")
                 .contains("toTopTrigger.getClientRects().length > 0")
                 .contains("visibleTriggerBottom <= navigationOffset")
-                .contains("window.addEventListener('scroll', queueDepthUpdate, { passive: true })")
-                .contains("prefersReducedMotion || usesCoarsePointer")
+                .contains("window.addEventListener('scroll', queueToTopUpdate, { passive: true })")
+                .doesNotContain("getElementById('opening-overlay')", "setTimeout(finishOverlay")
                 .contains("!devModeNotification || usesCoarsePointer")
                 .contains("toTop.tabIndex");
     }
@@ -236,5 +254,16 @@ class PublicPageConsistencyContractTest {
 
     private static String read(String relativePath) throws IOException {
         return Files.readString(Path.of(relativePath));
+    }
+
+    private static void assertPublicImageExists(String filename) throws IOException {
+        Path image = Path.of("src/main/resources/static/img/home", filename);
+
+        assertThat(image)
+                .as("Homepage workspace image should be packaged as a public static resource: %s", filename)
+                .isRegularFile();
+        assertThat(Files.size(image))
+                .as("Homepage workspace image should contain image data: %s", filename)
+                .isGreaterThan(0L);
     }
 }

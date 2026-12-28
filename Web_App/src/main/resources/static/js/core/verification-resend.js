@@ -1,6 +1,8 @@
 (function () {
     "use strict";
 
+    document.querySelector("[data-verification-error]")?.focus();
+
     const resendForms = document.querySelectorAll("[data-verification-resend-form]");
     if (!resendForms.length) {
         return;
@@ -45,13 +47,14 @@
             }, 1000);
         }
 
+        let submitting = false;
         form.addEventListener("submit", (event) => {
-            if (remaining > 0) {
+            if (remaining > 0 || submitting) {
                 event.preventDefault();
                 return;
             }
-            remaining = 30;
-            render();
+            submitting = true;
+            form.setAttribute("aria-busy", "true");
         });
     });
 })();

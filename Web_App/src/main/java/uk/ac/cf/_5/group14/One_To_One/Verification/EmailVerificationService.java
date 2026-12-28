@@ -17,12 +17,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.extern.slf4j.Slf4j;
 import uk.ac.cf._5.group14.One_To_One.Membership.EmailService;
+import uk.ac.cf._5.group14.One_To_One.Membership.EmailDeliveryException;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Users.UserRepository;
 
 @Slf4j
 @Service
 public class EmailVerificationService {
+
+    public static final String PENDING_EMAIL_SESSION = "PENDING_EMAIL_VERIFICATION";
+    public static final String DELIVERY_NOTICE_SESSION = "EMAIL_VERIFICATION_DELIVERY_NOTICE";
 
     private static final int MAX_ATTEMPTS = 5;
     private static final long RESEND_COOLDOWN_SECONDS = 30;
@@ -47,13 +51,9 @@ public class EmailVerificationService {
     }
 
     @Transactional
-    public void sendVerification(User user) {
-        if (user == null) {
-            return;
-        }
-
-        if (user.isEmailVerified()) {
-            return;
+    public boolean sendVerification(User user) {
+        if (user == null || user.isEmailVerified()) {
+            return false;
         }
 
         String token = UUID.randomUUID().toString();
@@ -68,7 +68,14 @@ public class EmailVerificationService {
         tokenRepository.save(entity);
 
         String link = baseUrl + "/verify/email?token=" + token;
-        emailService.sendEmailVerification(user, link, plainCode, expiresAt);
+        try {
+            emailService.sendEmailVerification(user, link, plainCode, expiresAt);
+            return true;
+        } catch (EmailDeliveryException ex) {
+            tokenRepository.delete(entity);
+            log.warn("Email verification was not accepted for user {}", user.getId());
+            return false;
+        }
     }
 
     @Transactional
@@ -95,7 +102,7 @@ public class EmailVerificationService {
             user.setEmailVerifiedAt(now);
             userRepository.save(user);
         } else {
-            log.warn("Email verification token {} has no user", token);
+            log.warn("Email verification token has no user");
         }
         tokenRepository.save(entity);
         return Optional.empty();

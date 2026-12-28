@@ -1,0 +1,219 @@
+/* Version 2.0: one continuous, theme-aware connection journey. */
+html .home-experience.home-cosmos {
+    --home-ink: var(--v2-ink);
+    --home-paper: var(--v2-page);
+    --home-cream: var(--v2-raised);
+    --home-night: var(--v2-page);
+    --home-night-soft: var(--v2-surface);
+    --home-line: var(--v2-border);
+    --home-mint: var(--v2-accent);
+    --home-green: var(--v2-accent);
+    --home-green-deep: var(--v2-accent);
+    background: var(--v2-page);
+    color: var(--v2-ink);
+    color-scheme: inherit;
+    font-family: var(--v2-font);
+}
+html .home-experience.home-cosmos :is(.home-hero, .home-product, .home-standard, .home-workspaces, .home-final) {
+    background: var(--v2-page);
+    color: var(--v2-ink);
+}
+html .home-experience.home-cosmos .home-hero::after { background: linear-gradient(transparent, var(--v2-page)); }
+html .home-experience.home-cosmos .home-hero::before { background: none; }
+.home-cosmos .home-brand-wordmark {
+    margin: 0 0 1.5rem;
+    color: var(--v2-ink);
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    line-height: 1.15;
+    font-weight: 750;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+}
+.home-cosmos .home-brand-wordmark > span:first-child { font-weight: 400; }
+.home-cosmos .home-brand-connection { color: var(--v2-connection); }
+html .home-experience.home-cosmos .home-hero h1 { color: var(--v2-ink); font-size: clamp(2.5rem, 3.9vw, 3.75rem); line-height: 1.08; max-width: 17ch; margin-top:1rem; letter-spacing: -0.045em; }
+html .home-experience.home-cosmos :is(h1, h2, h3) em { font-family: inherit; font-weight: inherit; font-style: normal; color: var(--v2-accent); }
+html .home-experience.home-cosmos :is(.home-standard__heading, .home-workspaces__intro) h2 em { color: var(--v2-accent); }
+html .home-experience.home-cosmos :is(.home-hero__lead, .home-trust, .home-section-intro > p, .home-workspaces__intro > div:last-child > p, .workspace-panel__copy > p, .workspace-panel__copy li, .home-member-loop small, .home-final__copy > p, .home-final__support) { color: var(--v2-muted); }
+html .home-experience.home-cosmos :is(.home-kicker, .home-workspaces__intro > div:last-child > span, .workspace-tab__index, .home-final__topline) { color: var(--v2-accent); }
+html .home-experience.home-cosmos :is(.home-section-intro h2, .home-standard__heading h2, .home-workspaces__intro h2, .workspace-panel__copy h3, .home-member-loop strong, .workspace-tab__label strong, .home-final__copy h2) { color: var(--v2-ink); }
+html .home-experience.home-cosmos .home-button--primary { background: var(--v2-accent); color: var(--v2-on-accent); box-shadow: none; }
+html .home-experience.home-cosmos .home-button--primary:hover { background: var(--v2-accent-hover); }
+html .home-experience.home-cosmos .home-button--ghost { background: transparent; color: var(--v2-accent); border-color: var(--v2-control-border); }
+html .home-experience.home-cosmos .home-scroll-cue { background: var(--v2-surface); color: var(--v2-muted); border-color: var(--v2-border); }
+html .home-experience.home-cosmos :is(.home-member-loop article, .home-final__surface) { border-color: var(--v2-border); }
+html .home-experience.home-cosmos .home-member-loop article:hover { background: transparent; }
+html .home-experience.home-cosmos .home-member-loop article > span { background: var(--v2-accent-soft); color: var(--v2-accent); border-color: var(--v2-border); }
+html .home-experience.home-cosmos .workspace-tabs button { color: var(--v2-muted); }
+html .home-experience.home-cosmos .workspace-tabs button.is-active { color: var(--v2-accent); }
+html .home-experience.home-cosmos :is(.workspace-panel, .workspace-panel__copy, .home-final__surface) { background: var(--v2-surface); border-color: var(--v2-border); }
+.home-cosmos .home-hero__layout { padding-top: clamp(2rem, 5vh, 3.5rem); padding-bottom: 5rem; column-gap:clamp(2rem, 4vw, 4rem); }
+html .home-experience.home-cosmos .home-hero, .home-cosmos .home-hero__layout { min-height: 0; }
+.home-cosmos .home-hero__copy { padding-top:0; grid-row:1 / 4; align-self:center; max-width:34rem; }
+.home-cosmos .home-hero h1 > :is(span,em) { display:block; }
+.home-cosmos .home-hero__lead { margin-top:1.25rem; max-width:40ch; font-size:1rem; line-height:1.7; }
+.home-cosmos .home-hero .home-kicker { font-size:.6875rem; letter-spacing:.12em; line-height:1.6; }
+.home-cosmos .home-actions { margin-top:1.75rem; gap:.75rem; }
+.home-cosmos .home-trust { font-size:.75rem; line-height:1.6; gap:.75rem 1.25rem; margin-top:1.5rem; }
+.home-cosmos .logo-topline { padding-inline:0; min-height:0; justify-content:center; }
+.home-cosmos .logo-topline .logo-eyebrow { font-size:.6875rem; letter-spacing:.12em; text-align:center; }
+html .home-experience.home-cosmos :is(.home-section-intro h2,.home-standard__heading h2,.home-workspaces__intro h2,.home-final__copy h2) { font-size:clamp(1.9rem,3.2vw,3rem); max-width:24ch; line-height:1.12; letter-spacing:-.035em; text-wrap:balance; }
+.home-cosmos .logo-viewport { height: clamp(320px, 48svh, 480px); }
+.home-cosmos .logo-topline .logo-eyebrow { color: var(--v2-muted); }
+html:not(.dark) .home-cosmos :is(.cosmos-horizon, .cosmos-world) { opacity: 0.12; }
+.home-cosmos .home-hero__atmosphere { opacity: 0.12; }
+/* Keep the preview background with its existing theme-specific controls and text. */
+html:not(.dark) .home-experience.home-cosmos .product-stage { background: var(--v2-surface); }
+html .home-experience.home-cosmos .workspace-snapshot :is(.workspace-snapshot__label, small, div > span) { color: #b7ccdd; }
+html .home-experience.home-cosmos .workspace-snapshot :is(strong, div > b) { color: #e6f3ff; }
+
+/* The inner network is a deliberate dark visual stage in both themes. */
+.home-cosmos .logo-inspector { border: 1px solid #2b3b53; }
+.home-cosmos .logo-inspector :is(h2, h3, p) { color: inherit; }
+@media (max-width: 900px) {
+    .home-cosmos .home-hero__layout { padding-top: 1.75rem; }
+    .home-cosmos .home-brand-wordmark { font-size:1.75rem; }
+    .home-cosmos .home-hero__copy { grid-row:1; align-self:start; max-width:36rem; }
+    html .home-experience.home-cosmos .home-hero h1 { font-size:clamp(2.5rem,5.5vw,3.5rem); }
+    .home-cosmos .logo-topline { margin-top: 1.5rem; }
+    .home-cosmos .logo-viewport { height: 360px; }
+}
+@media (max-width: 600px) {
+    .home-cosmos .home-brand-wordmark { margin-bottom:1.25rem; font-size:1.5rem; }
+    html .home-experience.home-cosmos .home-hero h1 { font-size:clamp(2rem,8.2vw,2.75rem); }
+    .home-cosmos .home-hero__lead { margin-top: 1rem; }
+    .home-cosmos .logo-viewport { height: clamp(300px, 80vw, 350px); }
+    .home-cosmos .home-hero__layout { padding-bottom: 4.5rem; }
+}
+body.version-two .v2-preview-label { margin-bottom: .75rem; font-size: .75rem; font-weight: 700; color: var(--v2-muted); }
+body.version-two .home-cosmos .logo-open { display: inline-flex; gap: .65rem; width: auto; height: auto; min-height: 44px; padding: .65rem 1rem; border: 1px solid var(--v2-control-border); border-radius: var(--v2-radius-control); opacity: 1; transform: none; background: var(--v2-surface); color: var(--v2-accent); font-size: .8125rem; font-weight: 700; }
+body.version-two .home-cosmos .logo-open:hover { background: var(--v2-accent-soft); }
+body.version-two .home-cosmos .logo-mouse-cue { width: 16px; height: 22px; }
+body.version-two .home-cosmos .logo-cue-press, body.version-two .home-cosmos .logo-cue-ring { animation: none; }
+body.version-two .home-cosmos .logo-experience { user-select: text; -webkit-user-select: text; }
+body.version-two .home-cosmos .logo-close { min-height: 44px; color: var(--v2-accent); border: 1px solid var(--v2-control-border); border-radius: var(--v2-radius-control); background: var(--v2-surface); }
+body.version-two .home-cosmos .logo-close:hover { background: var(--v2-accent-soft); }
+body.version-two .home-cosmos .logo-modes { background: #101827; border-color: #2b3b53; backdrop-filter: none; }
+body.version-two .home-cosmos .logo-modes::before { background: #174459; }
+body.version-two .home-cosmos .logo-modes button { min-height: 44px; color: #b7c5d9; }
+body.version-two .home-cosmos .logo-modes button[aria-pressed="true"] { color: #49daff; }
+body.version-two .home-cosmos .logo-node-labels button[aria-pressed="true"] { background: #174459; color: #f4f8ff; border-color: #49daff; }
+body.version-two .home-cosmos .logo-fallback-destinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: 1rem; }
+body.version-two .home-cosmos .logo-fallback-destinations a { padding: .75rem; min-height: 44px; border: 1px solid var(--v2-control-border); border-radius: var(--v2-radius-control); background: var(--v2-surface); color: var(--v2-accent); text-align: center; }
+
+/* Keep all view controls below the complete sculpture drawing area. */
+.logo-view-controls { display:none; min-width:0; }
+.logo-experience[data-expanded="true"] .logo-view-controls { display:grid; justify-items:center; gap:.75rem; padding-block:.25rem 1.25rem; }
+.logo-view-controls .logo-modes { position:relative; inset:auto; transform:none; width:min(100%, 23rem); box-sizing:border-box; }
+.logo-view-controls .logo-modes button { flex:1 1 0; width:auto; min-width:0; overflow-wrap:anywhere; line-height:1.3; }
+.logo-view-controls .logo-manipulation { margin:0; width:100%; }
+.logo-view-controls .logo-manipulation p { background:transparent; color:#a9bdd0; padding-inline:.75rem; }
+@media (max-width:900px) {
+    .home-cosmos .logo-viewport canvas { mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 10%,#000 94%,transparent); }
+    .home-cosmos .logo-topline { padding-inline:0; gap:.75rem; align-items:center; }
+    .home-cosmos .logo-topline .logo-eyebrow { min-width:0; max-width:none; flex:1; font-size:.6875rem; letter-spacing:.12em; line-height:1.6; }
+    .home-cosmos .logo-topline .logo-close { flex:0 0 auto; padding:.625rem .75rem; }
+    .home-cosmos .logo-view-controls { margin-bottom:.25rem; }
+    .home-cosmos .logo-experience[data-details="true"] .logo-inspector { padding:1.5rem; border-radius:20px; }
+    .home-cosmos .logo-journey-heading { grid-template-columns:1fr; gap:.75rem; padding-bottom:1rem; }
+    .home-cosmos .logo-inspector h2 { font-size:clamp(1.75rem, 4.8vw, 2.5rem); max-width:18ch; margin:.5rem 0 0; }
+    .home-cosmos .logo-intro { max-width:48ch; font-size:.8125rem; line-height:1.65; }
+}
+@media (max-width:600px) {
+    .home-cosmos .logo-experience[data-details="true"] .logo-inspector { padding:1.125rem; border-radius:18px; }
+    .home-cosmos .logo-journey-path { grid-template-columns:repeat(2,minmax(0,1fr)); padding:.5rem 0; margin:.5rem 0 1rem; gap:.625rem; }
+    .home-cosmos .logo-journey-path::before { display:none; }
+    .home-cosmos .logo-journey-path button { grid-template-columns:32px minmax(0,1fr); grid-template-rows:auto auto; gap:2px .625rem; min-height:72px; padding:.75rem; border:1px solid #2b3b53; border-radius:12px; background:#101c2e; }
+    .home-cosmos .logo-journey-path button[aria-pressed="true"] { border-color:#49daff; background:#122c3e; }
+    .home-cosmos .logo-journey-path button::after { display:none; }
+    .home-cosmos .logo-journey-path .journey-planet { grid-column:1; grid-row:1 / 3; width:32px; height:32px; margin:0; align-self:center; }
+    .home-cosmos .logo-journey-path button[aria-pressed="true"] .journey-planet { transform:none; }
+    .home-cosmos .logo-journey-path strong { font-size:.8125rem; overflow-wrap:anywhere; }
+    .home-cosmos .logo-journey-body { padding-block:1.25rem; }
+    .home-cosmos .logo-story h3, .home-cosmos .logo-construction h3 { font-size:1.625rem; }
+    .home-cosmos .logo-utility { width:100%; }
+    .home-cosmos .logo-utility button { flex:1; min-height:44px; border:1px solid #2b3b53; border-radius:10px; }
+}
+
+/* Connection descriptions are revealed by the scene, rather than a permanent panel. */
+.home-cosmos .logo-experience:not(.logo-fallback) .logo-journey-heading,
+.home-cosmos .logo-experience:not(.logo-fallback) .logo-journey-path { display:none; }
+.home-cosmos .logo-inspector-reveal { grid-column:2; max-width:42rem; justify-self:center; }
+.home-cosmos .logo-inspector { position:relative; }
+.home-cosmos .logo-experience[data-details="true"] .logo-inspector { padding:1.25rem; }
+.home-cosmos .logo-journey-body { padding:1rem 0; border:0; }
+.home-cosmos .logo-story { min-height:180px; gap:1.25rem; }
+.home-cosmos .logo-story h3 { font-size:clamp(1.4rem,2.2vw,1.8rem); }
+.home-cosmos .logo-story p { font-size:.8125rem; line-height:1.65; }
+.home-cosmos .logo-story-art { min-height:180px; }
+.home-cosmos .story-photo { width:140px; height:140px; }
+.home-cosmos .story-orbit { width:180px; height:150px; }
+.home-cosmos .story-satellite { right:calc(50% - 80px); bottom:20px; width:34px; height:34px; }
+.logo-detail-close { position:relative; display:block; margin-inline-start:auto; width:44px; height:44px; border:1px solid #88b9db55; border-radius:50%; background:#112d42; color:#e9f7ff; font-size:24px; cursor:pointer; transition:background .2s,transform .2s; }
+.logo-detail-close:hover { background:#1b4b60; transform:rotate(90deg); }
+.logo-experience:is([data-mode="exploded"], .logo-fallback) .logo-detail-close { display:none; }
+.home-cosmos .logo-story:not([hidden]) { animation:logo-detail-enter .28s ease both; }
+@keyframes logo-detail-enter { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.home-cosmos .logo-node-labels button { min-height:44px; }
+@media (max-width:900px) { .home-cosmos .logo-inspector-reveal { grid-column:1; width:100%; } }
+@media (max-width:600px) { .home-cosmos .logo-story { grid-template-columns:1fr; } .home-cosmos .logo-story-art { display:none; } }
+@media (prefers-reduced-motion:reduce) { .logo-detail-close { transition:none; } .home-cosmos .logo-story:not([hidden]) { animation:none; } }
+
+/* Keep the first screen focused on coaching. The model opens on request. */
+.home-cosmos .logo-experience[data-expanded="false"] .logo-viewport {
+  border-radius:clamp(1.25rem,2.5vw,2.25rem);
+  background:var(--v2-surface);
+  box-shadow:0 22px 55px -32px #002a4777;
+}
+.home-cosmos .logo-experience[data-expanded="false"] .logo-topline {display:none}
+.home-cosmos .coaching-cover {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:82% 48%;
+    pointer-events:none;
+    transition:opacity .25s ease;
+}
+.home-cosmos .logo-experience[data-expanded="true"] .coaching-cover { opacity:0; }
+.home-cosmos .logo-experience[data-expanded="false"] :is(.logo-poster, canvas) { visibility:hidden; }
+.home-cosmos .logo-experience[data-expanded="false"] .logo-viewport::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(0deg,#051b308f,transparent 38%);
+    pointer-events:none;
+    z-index:0;
+}
+.home-cosmos .logo-launch { z-index:1; }
+.home-cosmos .home-hero__layout { padding-bottom:6.25rem; }
+@media (prefers-reduced-motion:reduce) {
+    .home-cosmos .coaching-cover { transition:none; }
+}
+.home-cosmos .logo-experience[data-expanded="false"] .logo-launch {justify-content:start;inset:auto 1rem 1rem;}
+.home-cosmos .logo-experience[data-expanded="false"] .logo-viewport:focus-within {outline:3px solid var(--v2-accent);outline-offset:4px}
+html .home-experience.home-cosmos .home-hero h1 {font-size:clamp(2.5rem,4.3vw,4.4rem);max-width:18ch}
+.home-cosmos .home-hero__lead {max-width:46ch}
+.home-cosmos .home-trust {font-size:.82rem}
+@media (max-width:900px){
+  .home-cosmos .logo-experience[data-expanded="false"] .logo-viewport {margin-top:1.5rem}
+  .home-cosmos .logo-experience[data-expanded="false"] .logo-viewport {height:clamp(230px,66vw,370px)}
+}
+@media (max-width:600px){
+  html .home-experience.home-cosmos .home-hero h1 {font-size:clamp(1.95rem,9vw,2.75rem);}
+  .home-cosmos .home-trust {display:flex; flex-wrap:wrap; flex-direction:row; font-size:.75rem; gap:.5rem .8rem}
+}
+
+.home-cosmos .logo-launch[hidden] { display:none; }
+.home-cosmos .logo-experience[data-expanded="true"] .logo-topline { justify-content:space-between; }
+body.version-two .home-cosmos .logo-close {
+    min-height:44px;
+    border:1px solid var(--v2-control-border);
+    border-radius:var(--v2-radius-control);
+    color:var(--v2-accent);
+    background:var(--v2-surface);
+    padding:.5rem .875rem;
+}
+body.version-two .home-cosmos .logo-open[aria-busy] { cursor:progress; }
+.home-cosmos .home-hero .home-button:is(:hover, :focus-visible) { transform:none; }

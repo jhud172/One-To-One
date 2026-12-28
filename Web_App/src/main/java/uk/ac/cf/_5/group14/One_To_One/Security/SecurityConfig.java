@@ -12,6 +12,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -38,6 +39,7 @@ public class SecurityConfig {
 
     private static final String[] ENDPOINTS_WHITELIST = {
             "/img/**",
+            "/models/one-to-one/**",
             "/css/**",
             "/js/**",
             "/webjars/**",
@@ -49,6 +51,7 @@ public class SecurityConfig {
             "/home-public",
             "/about",
             "/faq",
+            "/birthday/mission-vi",
             "/pricing",
             "/pricing/**",
             "/explore",
@@ -70,7 +73,6 @@ public class SecurityConfig {
                     "/verify/email/code",
                     "/verify/email/send",
             "/verify/email/confirm",
-                    "/verify/phone/code",
                     "/api/mobile/auth/**"
     };
     
@@ -90,7 +92,25 @@ public class SecurityConfig {
      * To disable dev mode:
      * 1. Set environment variable: DEV_MODE=false (or unset)
      * 2. Restart the application
-     */
+    */
+
+    @Bean
+    @Order(Ordered.HIGHEST_PRECEDENCE)
+    public SecurityFilterChain birthdayExperienceSecurityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                .securityMatcher(
+                        "/birthday/**",
+                        "/css/birthday/**",
+                        "/js/birthday/**",
+                        "/img/birthday/**"
+                )
+                .authorizeHttpRequests(request -> request.anyRequest().permitAll())
+                .requestCache(cache -> cache.disable())
+                .securityContext(context -> context.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.disable())
+                .build();
+    }
 
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE + 1)
@@ -118,11 +138,15 @@ public class SecurityConfig {
                             request
                             // Static assets and public pages: always open
                             .requestMatchers(ENDPOINTS_WHITELIST).permitAll()
+                            .requestMatchers(HttpMethod.GET, "/trainers/*/profile").permitAll()
+                            .requestMatchers("/reviews/**").authenticated()
                             .requestMatchers("/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                             .requestMatchers("/api/mobile/**").permitAll()
                             .requestMatchers(HttpMethod.POST, "/chat/ask").permitAll()
                             .requestMatchers("/dashboard/public", "/client/dashboard/public").permitAll()
-                            // Leaderboard: keep protected â€” not open in dev mode
+                            .requestMatchers("/confirm-logout").authenticated()
+                            .requestMatchers("/verify/phone/**").authenticated()
+                            // Leaderboard: keep protected — not open in dev mode
                             .requestMatchers("/levels/**").authenticated()
                             // Trainers area: keep role requirements
                             .requestMatchers("/trainer/**").hasRole("TRAINER")
@@ -133,7 +157,8 @@ public class SecurityConfig {
                             .requestMatchers("/chat", "/chat/**", "/chatv2/**").authenticated()
                             .requestMatchers("/admin/gym-applications", "/admin/gym-applications/**").hasAnyRole("PLATFORM_ADMIN", "SUPER_ADMIN")
                             .requestMatchers("/admin/dashboard", "/admin/feedback", "/admin/feedback/**", "/admin/outreach/**", "/admin/dev-pages/**")
-                            .hasAnyRole("GYM_ADMIN", "PLATFORM_ADMIN", "SUPER_ADMIN")
+                            .hasAnyRole("PLATFORM_ADMIN", "SUPER_ADMIN")
+                            .requestMatchers("/admin/**").hasAnyRole("PLATFORM_ADMIN", "SUPER_ADMIN")
                             .requestMatchers("/trainers/**").hasRole("CLIENT")
                             // Training Vault: keep protected
                             .requestMatchers("/vault/**").authenticated()
@@ -149,14 +174,17 @@ public class SecurityConfig {
                             // All other routes: open for dev browsing
                             .anyRequest().permitAll();
                         } else {
-                            // Normal mode: keep existing security configuration unchanged.
+                            // Public profile reads are separate from protected coaching/review actions.
                             request
                             .requestMatchers(ENDPOINTS_WHITELIST).permitAll()
+                            .requestMatchers(HttpMethod.GET, "/trainers/*/profile").permitAll()
+                            .requestMatchers("/reviews/**").authenticated()
                             .requestMatchers("/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                             .requestMatchers("/api/mobile/**").permitAll()
                             .requestMatchers(HttpMethod.POST, "/chat/ask").permitAll()
                             .requestMatchers("/dashboard/public", "/client/dashboard/public").permitAll()
                             .requestMatchers("/confirm-logout").authenticated()
+                            .requestMatchers("/verify/phone/**").authenticated()
                             .requestMatchers("/trainer/**").hasRole("TRAINER")
                             .requestMatchers("/gym/**").hasRole("GYM_ADMIN")
                             .requestMatchers("/super-admin/**").hasAnyRole("PLATFORM_ADMIN", "SUPER_ADMIN")
@@ -164,7 +192,7 @@ public class SecurityConfig {
                             .requestMatchers("/trainers/**").hasRole("CLIENT")
                             .requestMatchers("/admin/gym-applications", "/admin/gym-applications/**").hasAnyRole("PLATFORM_ADMIN", "SUPER_ADMIN")
                             .requestMatchers("/admin/dashboard", "/admin/feedback", "/admin/feedback/**", "/admin/outreach/**", "/admin/dev-pages/**")
-                            .hasAnyRole("GYM_ADMIN", "PLATFORM_ADMIN", "SUPER_ADMIN")
+                            .hasAnyRole("PLATFORM_ADMIN", "SUPER_ADMIN")
                             .requestMatchers("/admin/**").hasAnyRole("PLATFORM_ADMIN", "SUPER_ADMIN")
                             .requestMatchers("/merch/**").authenticated()
                             .requestMatchers("/dashboard", "/dashboard/**", "/client/dashboard", "/client/dashboard/**").authenticated()
