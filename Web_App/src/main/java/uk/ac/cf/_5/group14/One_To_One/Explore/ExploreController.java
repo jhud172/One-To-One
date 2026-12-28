@@ -256,7 +256,7 @@ public class ExploreController {
 
         public String getFormattedPricePerSession() {
             Integer price = getPricePerSession();
-            return price == null ? null : "£" + price + " / session";
+            return price == null ? null : "£" + price;
         }
 
         public String getLocation() {

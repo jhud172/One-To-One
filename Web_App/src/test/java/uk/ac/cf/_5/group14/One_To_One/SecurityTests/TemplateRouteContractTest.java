@@ -227,7 +227,8 @@ class TemplateRouteContractTest {
     void trainerDirectoryUsesFormattedPresentationPrice() throws IOException {
         String template = read("src/main/resources/templates/client-views/explore/index.html");
 
-        assertThat(template).contains("th:text=\"${card.formattedPricePerSession}\"");
+        assertThat(template).contains("th:text=\"${card.formattedPricePerSession}\"")
+                .contains("th:text=\"#{ui.directory.rate(${card.formattedPricePerSession})}\"");
         assertThat(template).doesNotContain("th:text=\"'£' + card.pricePerSession");
     }
 

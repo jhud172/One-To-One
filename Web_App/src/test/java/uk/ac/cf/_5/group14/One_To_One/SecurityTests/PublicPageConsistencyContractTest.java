@@ -75,6 +75,9 @@ class PublicPageConsistencyContractTest {
 
     @Test
     void homeInteractivePreviewsRemainAccessibleAndSeparated() throws IOException {
+        String cover = read("src/main/resources/templates/public-views/home/fragments/logo-experience.html");
+        String trainerPhoto = "th:src=\"@{/img/home/role-trainer.webp(v=${assetVersion})}\"";
+        assertThat(cover).contains(trainerPhoto).contains("fetchpriority=\"high\"");
         String home = read("src/main/resources/templates/public-views/home/public.html");
         String css = read("src/main/resources/static/css/components/misc/home-public.css");
         String script = read("src/main/resources/static/js/public/public-page.js");
@@ -97,7 +100,7 @@ class PublicPageConsistencyContractTest {
                 .contains("th:src=\"@{/img/home/verified-coach-alex.webp}\"")
                 .contains("data-workspace-scene")
                 .contains("th:src=\"@{/img/home/role-client.webp}\"")
-                .contains("th:src=\"@{/img/home/role-trainer.webp}\"")
+                .contains(trainerPhoto)
                 .contains("th:src=\"@{/img/home/role-gym.webp}\"")
                 .contains("class=\"home-final-motion\"")
                 .contains("data-final-cta")

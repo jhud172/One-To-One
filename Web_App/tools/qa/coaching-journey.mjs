@@ -37,6 +37,10 @@ async function journey(width) {
   page.on("request", req => requested.push(new URL(req.url()).pathname));
   await visit(page, "/");
   await checkPage(page, "home");
+  const photo = await page.locator(".coaching-cover").evaluate(el => ({ src: el.src, width: el.naturalWidth }));
+  assert.ok(photo.width > 0 && new URL(photo.src).searchParams.has("v"));
+  assert.equal(await page.locator("#workspace-trainer img").first().evaluate(el => el.src), photo.src);
+  assert.equal(requested.filter(url => url.endsWith("/role-trainer.webp")).length, 1);
   assert.ok(!requested.some(url => /logo-experience.bundle|sculpture\.glb|chat\.js|assistant\.css|site-tour/.test(url)));
   if (mobile) {
     await page.locator("#siteNavButton").click();
@@ -115,8 +119,23 @@ try {
   await plain.locator(".coach-compare").waitFor();
   await checkPage(plain, "without-script");
   await plain.close();
+  for (const [code, unit] of [["cy", "y sesiwn"], ["de", "pro Einheit"], ["ar", "للجلسة"]]) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    page.setDefaultTimeout(10000);
+    page.on("pageerror", error => errors.push(error.message));
+    await visit(page, "/");
+    await page.locator(".language-selector__trigger:visible").first().click();
+    await page.locator('[data-language-option="' + code + '"]:visible').first().click();
+    await page.locator('html[data-lang="' + code + '"]').waitFor();
+    await visit(page, "/explore");
+    assert.equal(await page.locator("html").getAttribute("dir"), code === "ar" ? "rtl" : "ltr");
+    const price = await page.locator(".guest-trainer-card__price p").first().innerText();
+    assert.ok(price.includes("£") && price.includes(unit), code + " trainer price was not localised");
+    await checkPage(page, "directory-" + code);
+    await page.close();
+  }
   assert.deepEqual(errors, []);
-  console.log("Coaching journey passed at 390 and 1366 px, plus 320 px without JavaScript.");
+  console.log("Coaching journey passed at 390 and 1366 px, plus 320 px without JavaScript and Welsh, German and Arabic prices.");
 } finally {
   await fs.writeFile(path.join(out, "checks.json"), JSON.stringify({ shots, errors }, null, 2));
   await browser.close();

@@ -171,7 +171,8 @@
                             <h3><a th:href="@{/trainers/{id}/profile(id=${card.trainer.id})}" th:text="${card.trainer.fullName}"></a></h3>
                             <dl>
                                 <dt th:text="#{ui.00549}">Price per session</dt>
-                                <dd th:text="${card.pricePerSession == null} ? #{ui.00565} : ${card.formattedPricePerSession}"></dd>
+                                <dd th:if="${card.pricePerSession != null}" th:text="${card.formattedPricePerSession}"></dd>
+                                <dd th:unless="${card.pricePerSession != null}" th:text="#{ui.00565}">Contact for pricing</dd>
                                 <dt th:text="#{ui.00546}">Location</dt>
                                 <dd th:text="${#strings.isEmpty(card.location)} ? #{ui.directory.notListed} : ${card.location}"></dd>
                                 <dt th:text="#{ui.00548}">Training styles</dt>
@@ -237,7 +238,7 @@
                         </div>
 
                         <div class="guest-trainer-card__price">
-                            <p th:if="${card.pricePerSession != null}" th:text="${card.formattedPricePerSession}">£45 / session</p>
+                            <p th:if="${card.pricePerSession != null}" th:text="#{ui.directory.rate(${card.formattedPricePerSession})}">£45 / session</p>
                             <p th:if="${card.pricePerSession == null}" th:text="#{ui.00565}">Contact for pricing</p>
                             <th:block th:if="${#lists.size(compareIds) < 3 or compareIds.contains(card.trainer.id)}">
                                 <th:block th:replace="~{::compareAction(${card})}"></th:block>
