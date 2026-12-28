@@ -216,6 +216,19 @@ class StripeWebhookServiceTest {
     }
 
     @Test
+    void placeholderSigningSecretIsRejectedBeforeProcessingThePayload() throws Exception {
+        var service = new StripeWebhookService(platformSubscriptionService, paymentProviderService, premiumCheckout,
+                eventStore, Clock.systemUTC());
+        ReflectionTestUtils.setField(service, "webhookSecret", " 2Bd ");
+        String payload = """
+                {"id":"evt_placeholder","type":"invoice.payment_failed","data":{"object":{"subscription":"sub_1"}}}
+                """;
+        assertThat(service.isConfigured()).isFalse();
+        assertThat(service.handleWebhook(payload, signature("2Bd", payload, currentTimestamp())).accepted()).isFalse();
+        org.mockito.Mockito.verifyNoInteractions(platformSubscriptionService, paymentProviderService, premiumCheckout, eventStore);
+    }
+
+    @Test
     void handleWebhook_rejectsInvalidSignature() {
         StripeWebhookService service = new StripeWebhookService(
                 platformSubscriptionService,

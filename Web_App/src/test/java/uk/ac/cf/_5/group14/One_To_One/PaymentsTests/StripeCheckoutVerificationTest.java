@@ -86,7 +86,36 @@ class StripeCheckoutVerificationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "   ", "False", " false "})
+    @ValueSource(strings = {"2bd", " 2BD ", "2bD", "FALSE", " "})
+    void placeholderApiKeysNeverReachStripe(String missing) {
+        var provider = intercepted(chain -> { throw new AssertionError("Unexpected network request"); });
+        ReflectionTestUtils.setField(provider, "secretKey", missing);
+        allowSimulation(provider, "test");
+        assertThat(provider.isConfigured()).isFalse();
+        assertThat(provider.isSimulationMode()).isFalse();
+        assertThatThrownBy(() -> create(provider, PlatformPlan.MONTHLY)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> provider.inspectCheckout(SESSION_ID, 5L, PlatformPlan.MONTHLY, ATTEMPT))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> provider.expireCheckout(SESSION_ID)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> provider.verifyCheckoutSession(SESSION_ID)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> provider.updateSubscriptionCancellation("sub_test", true))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> provider.currentSubscriptionState("sub_test", "cus_test"))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void placeholderSigningSecretStopsCreationButNotExistingSubscriptionChecks() {
+        var provider = provider(SESSION);
+        ReflectionTestUtils.setField(provider, "webhookSecret", " 2Bd ");
+        assertThat(provider.isConfigured()).isFalse();
+        assertThat(provider.verifyCheckoutSession(SESSION_ID).active()).isTrue();
+        assertThat(provider.currentSubscriptionState("sub_test", "cus_test").status())
+                .isEqualTo(PlatformSubscriptionStatus.ACTIVE);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   ", "False", " false ", "2bd", " 2BD "})
     void hostedCheckoutRequiresSignedUpdatesButLocalSimulationDoesNot(String missing) {
         var provider = new StripePaymentProviderService();
         ReflectionTestUtils.setField(provider, "secretKey", "checkout-fixture");

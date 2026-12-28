@@ -129,6 +129,16 @@ The Release gate now runs `bash tools/qa/render-startup.sh` after packaging. It 
 
 The production instance had no attached disk. Preserve any existing uploads before replacing it. Keep the existing card encryption key, storage boundaries and older application artefact for recovery. Leave the additive database changes intact on rollback and reconcile any pending hosted sessions before reopening checkout.
 
+## Recovery and provider checks
+
+The [Linux container check](https://github.com/jhud172/One-To-One/actions/runs/52362750762) for ddd426cf passed under the hard memory limit. All 1,257 local Java checks passed for that revision. The existing hosted migration checksums were compared with the scripts packaged in the JAR. The staging checksums matched V1 through V7 and the production checksums matched V2 through V11. Production V1 is a baseline record.
+
+With synthetic PostgreSQL data, the roster included legacy and active affiliations, omitted ended and pending ones and used the latest review when submission times matched. A local rebuild of c0b12cbb restarted on V13 using the same temporary encryption key as its successor. The previous build passed readiness, six public pages and a further 60 requests. This exercises application rollback without downgrading the database. It cannot restore an unmounted filesystem or reverse a provider transaction.
+
+The staging runbook identifies an invalid provider placeholder. Premium, signed webhooks and merchandise now reject that placeholder before contacting the payment provider. Simulated merchandise purchases require the same explicit local or test configuration as simulated subscriptions. Check provider delivery separately with authorised test accounts. A disabled payment route is never evidence of a completed sale.
+
+The focused run passed all 235 billing and merchandise tests. The updated Render package also migrated a disposable staging schema from V7 to V13, leaving the local public schema and its test record unchanged. With placeholder keys, pricing showed a temporary outage and support link, with no demo or hosted checkout links. Readiness and six guest routes passed.
+
 ## Next goal for paid launch and retention
 
 Make it possible to complete one paid checkout, start coaching and come back for the next session with confidence. Track external acceptance independently of local implementation. Verify each step in an approved sandbox before promotion.
