@@ -10,20 +10,23 @@
         >
             <div class="logo-topline">
                 <span class="logo-eyebrow" th:text="#{logo.eyebrow}">ONE TO ONE / CONNECTED BY DESIGN</span>
+                <button type="button" class="logo-close" data-logo-close th:text="#{logo.close}">Fold the logo</button>
             </div>
             <div class="logo-workspace">
                 <div class="logo-viewport" data-logo-stage>
+                    <img class="coaching-cover" th:src="@{/img/home/role-trainer.webp(v=${assetVersion})}"
+                         width="1440" height="900" th:alt="#{home.250.workspaces.trainer.image.alt}" alt="A trainer coaching a client through a strength exercise" fetchpriority="high" />
                     <picture>
-                        <source type="image/webp" th:attr="srcset=@{/models/one-to-one/sculpture-poster.webp(v=${assetVersion})}">
+                        <source type="image/webp" th:attr="data-srcset=@{/models/one-to-one/sculpture-poster.webp(v=${assetVersion})}">
                         <img
                             class="logo-poster"
                             data-logo-poster
                             draggable="false"
-                            th:src="@{/models/one-to-one/sculpture-poster.png(v=${assetVersion})}"
+                            th:attr="data-src=@{/models/one-to-one/sculpture-poster.png(v=${assetVersion})}"
                             width="1100"
                             height="1100"
                             alt=""
-                            fetchpriority="high"
+                            fetchpriority="low"
                         />
                     </picture>
                     <canvas
@@ -44,7 +47,7 @@
                     <p id="logo-hint" class="logo-sr-only" th:text="#{logo.hint}">
                         Move your pointer or use arrow keys to rotate. Press Enter to open connections.
                     </p>
-                    <div class="logo-launch">
+                    <div class="logo-launch" hidden>
                         <button
                             type="button"
                             class="logo-open"

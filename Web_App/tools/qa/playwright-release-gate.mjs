@@ -33,6 +33,7 @@ const journeys = [
     routes: [
       { label: "home", path: "/" },
       { label: "pricing", path: "/pricing" },
+      { label: "trainers", path: "/explore" },
     ],
   },
   {
@@ -126,17 +127,20 @@ async function openPage(page, url, timeout = 60_000) {
   const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout });
   await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
   await page.waitForTimeout(250);
+  await assertDirectEntry(page);
   return response;
 }
 
-async function completeTourIfVisible(page) {
-  const skip = page.locator("#siteTourSkip");
-  if (!(await skip.count()) || !(await skip.isVisible().catch(() => false))) return;
-  await Promise.all([
-    page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 10_000 }).catch(() => {}),
-    skip.click(),
-  ]);
-  await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
+async function assertDirectEntry(page) {
+  const path = new URL(page.url()).pathname;
+  const intrusion = await page.evaluate(() => ({
+    mounted: Boolean(document.querySelector("#siteTour, #siteTourSkip, #chatFab, [data-site-tour], [href*='/tutorial/start']")),
+    requested: performance.getEntriesByType("resource").map(entry => new URL(entry.name).pathname)
+      .filter(url => /^\/(?:js\/(?:public\/site-tour|chat\/chat)\.js|css\/bundles\/(?:assistant|tutorial)\.css|chat\/(?:api|history)(?:\/|$))/.test(url)),
+  }));
+  if (path === "/tutorial" || intrusion.mounted || intrusion.requested.length) {
+    throw new Error(`Unexpected tour or chat on ${path}: ${JSON.stringify(intrusion)}`);
+  }
 }
 
 async function login(page, journey) {
@@ -167,7 +171,7 @@ async function login(page, journey) {
     page.locator("#loginForm button[type='submit']").click(),
   ]);
   await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => {});
-  await completeTourIfVisible(page);
+  await assertDirectEntry(page);
 
   if (new URL(page.url()).pathname.startsWith("/login")) {
     throw new Error(`${journey.id} demo login did not leave the login page.`);
@@ -453,6 +457,7 @@ async function runPerformance(browser) {
       const failed = samples.some(({ error, status }) => error || status !== 200)
         || metrics.fcp === null
         || metrics.fcp > 3_000
+        || (journey.id === "public" && metrics.lcp === null)
         || (metrics.lcp !== null && metrics.lcp > 4_000)
         || metrics.load === null
         || metrics.load > 7_000

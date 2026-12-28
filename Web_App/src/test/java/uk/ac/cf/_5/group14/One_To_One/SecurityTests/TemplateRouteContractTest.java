@@ -23,7 +23,7 @@ class TemplateRouteContractTest {
         String template = read("src/main/resources/templates/public-views/home/user.html");
 
         assertThat(template).contains("th:href=\"@{/inbox}\"");
-        assertThat(template).contains("th:href=\"@{/chat}\"");
+        assertThat(template).contains("th:href=\"@{/faq(ask=true)}\"");
         assertThat(template).contains("Open Coach");
         assertThat(template).doesNotContain("th:href=\"@{/client/messages}\"");
     }
@@ -32,7 +32,8 @@ class TemplateRouteContractTest {
     void gymDashboardUsesGymSpecificOperationalRoutes() throws IOException {
         String template = read("src/main/resources/templates/gym-views/dashboard/gym-dashboard.html");
 
-        assertThat(template).contains("href=\"/gym/dashboard\"");
+        assertThat(template).contains("href=\"/gym/admin/trainers/affiliations\"");
+        assertThat(template).doesNotContain("href=\"/gym/dashboard\"");
         assertThat(template).contains("href=\"/gym/admin/trainers\"");
         assertThat(template).contains("href=\"/gym/admin/memberships\"");
         assertThat(template).contains("href=\"/support\"");
@@ -131,16 +132,16 @@ class TemplateRouteContractTest {
     }
 
     @Test
-    void navbarUsesCanonicalCharlieAndRoleSpecificOperationalRoutes() throws IOException {
+    void navbarUsesHelpCentreAndRoleSpecificOperationalRoutes() throws IOException {
         String template = read("src/main/resources/templates/universal-fragments/layout/navbar.html");
 
-        assertThat(template).contains("th:href=\"@{/chat}\"");
+        assertThat(template).contains("th:href=\"@{/faq(ask=true)}\"");
         assertThat(template).contains("th:href=\"@{/inbox}\"");
         assertThat(template).contains("th:href=\"@{/gym/admin/trainers}\"");
         assertThat(template).contains("th:href=\"@{/gym/admin/memberships}\"");
         assertThat(template).contains("th:href=\"@{/super-admin/verification/queue}\"");
         assertThat(template).contains("th:href=\"@{/admin/feedback}\"");
-        assertThat(template).contains("aria-label=\"Charlie\"");
+        assertThat(template).doesNotContain("aria-label=\"Charlie\"", "/tutorial", "data-site-tour-replay", "@{/chat}");
         assertThat(template).doesNotContain("th:href=\"@{/trainer/messages}\"");
         assertThat(template).doesNotContain("id=\"mobileChatToggle\"");
     }
@@ -162,7 +163,7 @@ class TemplateRouteContractTest {
     void clientDashboardShellExposesCoachAsCanonicalAiAction() throws IOException {
         String template = read("src/main/resources/templates/client-views/dashboard/fragments/client-dashboard-shell.html");
 
-        assertThat(template).contains("th:href=\"@{/chat}\"");
+        assertThat(template).contains("th:href=\"@{/faq(ask=true)}\"");
         assertThat(template).contains("Open coach");
     }
 
@@ -179,13 +180,13 @@ class TemplateRouteContractTest {
     }
 
     @Test
-    void globalChatWidgetUsesCoachWordingAndCleanAsciiText() throws IOException {
+    void requestedHelpKeepsAnAccessibleComposerWithoutAnAvatarOrGreeting() throws IOException {
         String template = read("src/main/resources/templates/universal-fragments/chat/chat-widget.html");
 
-        assertThat(template).contains("aria-label=\"Open Charlie\"");
+        assertThat(template).doesNotContain("chatFab", "charlieWelcome", "charlie-avatar.svg");
         assertThat(template).contains("<label class=\"sr-only\" for=\"chatInput\" th:text=\"#{ui.02962}\">Message Charlie</label>");
         assertThat(template).contains("<textarea id=\"chatInput\"");
-        assertThat(template).contains("Log in to use coach");
+        assertThat(template).contains("aria-labelledby=\"helpChatTitle\"", "id=\"chatForm\"");
         assertThat(template).contains("Mark all read");
         assertThat(template).doesNotContain("aria-label=\"Open chat\"");
         assertThat(template).doesNotContain("MessageÃ¢â‚¬Â¦");
@@ -195,13 +196,13 @@ class TemplateRouteContractTest {
     }
 
     @Test
-    void globalChatWidgetSeparatesGuestAndPremiumNavigation() throws IOException {
+    void helpSeparatesGuestAndPremiumNavigation() throws IOException {
         String template = read("src/main/resources/templates/universal-fragments/chat/chat-widget.html");
         String css = read("src/main/resources/static/css/components/chat/chat-widget.css");
         String script = read("src/main/resources/static/js/chat/chat.js");
 
         assertThat(template)
-                .contains("chat-tabs-premium--guest")
+                .contains("chat-input--text-only")
                 .contains("<button sec:authorize=\"isAuthenticated()\"\n                        type=\"button\"\n                        id=\"chatProChatBtn\"")
                 .contains("chat-tab-btn--premium")
                 .contains("chat-tab-btn--locked")
@@ -209,11 +210,14 @@ class TemplateRouteContractTest {
                 .contains("Chat+ is a Premium workspace")
                 .contains("View Premium");
         assertThat(css)
-                .contains(".chat-tabs-premium--guest")
+                .contains(".chat-input-container.chat-input--text-only")
                 .contains(".chat-tabs-premium--member")
                 .contains(".chat-plus-access-notice.is-open")
                 .contains("grid-template-areas: \"camera message send\"");
         assertThat(script)
+                .doesNotContain("localStorage", "sessionStorage", "getWelcome", "charlieDashboardPrompt")
+                .contains("isAuthenticated ? \"/chat/api\" : \"/chat/ask\"")
+                .contains("window.location.href = \"/chat\"")
                 .contains("setChatPlusAccessOpen")
                 .contains("chatPlusAccessNotice")
                 .contains("proChatBtn.getAttribute(\"aria-expanded\") === \"true\"");

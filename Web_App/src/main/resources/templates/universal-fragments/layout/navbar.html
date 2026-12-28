@@ -91,27 +91,6 @@
             <span th:text="#{nav.calendar}">Calendar</span>
         </a>
 
-        <!-- Charlie -->
-        <a th:href="@{/chat}"
-           class="navlink group"
-           th:classappend="${pageTitle != null and (pageTitle.contains('Charlie') or pageTitle.contains('Coach') or pageTitle.contains('Command Centre'))} ? ' navlink-active' : ''">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 class="navicon"
-                  th:classappend="${pageTitle != null and (pageTitle.contains('Charlie') or pageTitle.contains('Coach') or pageTitle.contains('Command Centre'))} ? ' navicon-active' : ''">
-                <path d="M12 3v4" />
-                <path d="M12 17v4" />
-                <path d="M4.93 4.93l2.83 2.83" />
-                <path d="M16.24 16.24l2.83 2.83" />
-                <path d="M3 12h4" />
-                <path d="M17 12h4" />
-                <path d="M4.93 19.07l2.83-2.83" />
-                <path d="M16.24 7.76l2.83-2.83" />
-                <circle cx="12" cy="12" r="3" />
-            </svg>
-            <span th:text="#{ui.02943}">Charlie</span>
-        </a>
-
         <!-- Leaderboard -->
         <a th:href="@{/levels}"
            class="navlink group"
@@ -544,22 +523,6 @@
                                     <span th:text="#{nav.calendar}">Calendar</span>
                                 </a>
 
-                                <a th:href="@{/chat}" class="navlink group"
-                                           th:classappend="${pageTitle != null and (pageTitle.contains('Charlie') or pageTitle.contains('Coach') or pageTitle.contains('Command Centre'))} ? ' navlink-active' : ''">
-                                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="navicon" th:classappend="${pageTitle != null and (pageTitle.contains('Charlie') or pageTitle.contains('Coach') or pageTitle.contains('Command Centre'))} ? ' navicon-active' : ''">
-                                        <path d="M12 3v4" />
-                                        <path d="M12 17v4" />
-                                        <path d="M4.93 4.93l2.83 2.83" />
-                                        <path d="M16.24 16.24l2.83 2.83" />
-                                        <path d="M3 12h4" />
-                                        <path d="M17 12h4" />
-                                        <path d="M4.93 19.07l2.83-2.83" />
-                                        <path d="M16.24 7.76l2.83-2.83" />
-                                        <circle cx="12" cy="12" r="3" />
-                                    </svg>
-                                    <span th:text="#{ui.02943}">Charlie</span>
-                                </a>
-
                                 <a th:href="@{/client/trainers}" class="navlink group"
                                            th:classappend="${pageTitle != null and pageTitle.contains('Trainers')} ? ' navlink-active' : ''">
                                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="navicon" th:classappend="${pageTitle != null and pageTitle.contains('Trainers')} ? ' navicon-active' : ''">
@@ -692,37 +655,13 @@
                             <span th:text="#{nav.menu.quickActions}">Quick actions</span>
                         </button>
 
-                        <a th:href="@{/tutorial(restart=true)}"
-                           class="nav-mobile-action"
-                           data-site-tour-replay
-                           th:attr="aria-label=#{nav.menu.replayTour}">
+                        <a th:href="@{/faq(ask=true)}" class="nav-mobile-action">
                             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                 class="navicon">
-                                <path d="M3 12a9 9 0 1 0 3-6.7" />
-                                <path d="M3 4v6h6" />
+                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="navicon">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M9 9a3 3 0 1 1 4 2.83 1.5 1.5 0 0 0-1 1.42V14m0 3h.01" />
                             </svg>
-                            <span th:text="#{nav.menu.replayTour}">Replay website tour</span>
-                        </a>
-
-                        <a sec:authorize="hasAnyRole('CLIENT','USER') and !hasAnyRole('TRAINER','GYM_ADMIN','PLATFORM_ADMIN','SUPER_ADMIN')"
-                           th:href="@{/chat}"
-                           class="nav-mobile-action"
-                           aria-label="Charlie" th:attr="aria-label=#{ui.02943}">
-                            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                 class="navicon">
-                                <path d="M12 3v4" />
-                                <path d="M12 17v4" />
-                                <path d="M4.93 4.93l2.83 2.83" />
-                                <path d="M16.24 16.24l2.83 2.83" />
-                                <path d="M3 12h4" />
-                                <path d="M17 12h4" />
-                                <path d="M4.93 19.07l2.83-2.83" />
-                                <path d="M16.24 7.76l2.83-2.83" />
-                                <circle cx="12" cy="12" r="3" />
-                            </svg>
-                            <span th:text="#{ui.02943}">Charlie</span>
+                            <span th:text="#{ui.01546}">Help centre</span>
                         </a>
                     </div>
                 </div>

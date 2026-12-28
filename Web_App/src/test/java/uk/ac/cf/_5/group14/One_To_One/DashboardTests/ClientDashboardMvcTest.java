@@ -257,6 +257,49 @@ class ClientDashboardMvcTest {
     }
 
     @Test
+    void onlyCurrentCoachOutstandingWorkLeadsWhenTodaysCalendarIsClear() throws Exception {
+        User trainer = buildTrainer();
+        TrainerClientLink activeLink = buildActiveLink(46L, trainer.getId());
+        given(trainerClientLinkRepository.findActiveByClientId(1L)).willReturn(Optional.of(activeLink));
+        given(userRepository.findById(trainer.getId())).willReturn(Optional.of(trainer));
+        MessageThread thread = new MessageThread(client.getId(), trainer.getId(), 46L, null);
+        ReflectionTestUtils.setField(thread, "id", 78L);
+        given(messageThreadRepository.findByLinkId(46L)).willReturn(Optional.of(thread));
+
+        var previous = new AssignedWorkout();
+        previous.setId(81L);
+        previous.setTrainerUserId(23L);
+        var finished = new AssignedWorkout();
+        finished.setId(82L);
+        finished.setTrainerUserId(trainer.getId());
+        finished.setCompleted(true);
+        var current = new AssignedWorkout();
+        current.setId(83L);
+        current.setTrainerUserId(trainer.getId());
+        given(trainerAssignmentService.listWorkoutsForClient(1L)).willReturn(List.of(previous, finished, current));
+
+        var scheduled = dashboardActions();
+        assertThat(scheduled.getPrimaryCard().getKey()).isEqualTo("task");
+        assertThat(scheduled.getUpcoming().getTitle()).isEqualTo("Daily priority check-in");
+        assertThat(scheduled.getSecondaryCards()).extracting(card -> card.getKey())
+                .containsExactly("workout", "assignment", "meal");
+        given(calendarTaskRepository.findByUserAndDateOrderByTime(any(User.class), any(LocalDate.class))).willReturn(List.of());
+        given(scheduleOccurrenceRepository.findByUserAndDate(any(User.class), any(LocalDate.class))).willReturn(List.of());
+        var clear = dashboardActions();
+        assertThat(clear.getPrimaryCard().getHref()).isEqualTo("/client/plan#workout-83");
+        assertThat(clear.getPrimaryCard().getCtaLabel()).isEqualTo("Open assigned workout");
+        assertThat(clear.getUpcoming().getTitle()).isEqualTo("Recovery circuit");
+        current.setCompleted(true);
+        assertThat(dashboardActions().getAllCards()).extracting(card -> card.getKey()).containsExactly("meal");
+    }
+
+    private ClientDashboardActionHubView dashboardActions() throws Exception {
+        var result = mvc.perform(get("/dashboard").with(user("ava").roles("CLIENT")))
+                .andExpect(status().isOk()).andReturn();
+        return (ClientDashboardActionHubView) result.getModelAndView().getModel().get("actionHub");
+    }
+
+    @Test
     void dashboardRendersPendingTrainerState() throws Exception {
         User trainer = buildTrainer();
         TrainerClientLink pendingLink = new TrainerClientLink(client.getId(), trainer.getId(), TrainerClientLinkStatus.REQUESTED);
@@ -346,6 +389,7 @@ class ClientDashboardMvcTest {
                 .containsEntry("activeClientCount", 1).containsEntry("pendingClientCount", 1)
                 .containsEntry("trainerDisplayName", trainer.getFirstName());
         String html = result.getResponse().getContentAsString();
+        assertThat(html.indexOf("trainer-review-queue")).isNotNegative().isLessThan(html.indexOf("trainer-client-priorities"));
         assertThat(html.indexOf("trainer-client-priorities")).isLessThan(html.indexOf("trainer-personal-schedule"));
         assertThat(html).contains("/trainer/clients#clientRequests", "Your planned workouts");
     }

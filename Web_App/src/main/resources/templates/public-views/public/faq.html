@@ -201,6 +201,8 @@
                            data-faq-support
                            class="guest-action guest-action--primary"
                            th:text="#{ui.01470}">Contact support</a>
+                        <a id="askForHelp" th:if="${@environment.getProperty('app.ui.includeChatbot') != 'false'}" th:href="@{/faq(ask=true)}" class="guest-action guest-action--secondary"
+                           th:text="#{ui.02942}">Open Charlie</a>
                         <a th:href="@{/policies/privacy}"
                            class="guest-action guest-action--secondary"
                            th:text="#{ui.01567}">Read privacy information</a>

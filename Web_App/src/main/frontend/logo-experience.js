@@ -122,9 +122,10 @@ async function initialise(root) {
     }
     function openExperience() {
         if (state.expanded) return;
-        returnFocus = document.activeElement;
+        returnFocus = entryButton;
         state.expanded = true;
         root.dataset.expanded = 'true';
+        find('.coaching-cover').setAttribute('aria-hidden', 'true');
         entryButton.setAttribute('aria-expanded', 'true');
         markMode('network', true);
         if (root.classList.contains('logo-fallback')) revealInspector(true);
@@ -133,6 +134,7 @@ async function initialise(root) {
     function closeExperience() {
         state.expanded = false;
         root.dataset.expanded = 'false';
+        find('.coaching-cover').removeAttribute('aria-hidden');
         entryButton.setAttribute('aria-expanded', 'false');
         revealInspector(false);
         markMode('sculpture');
@@ -227,7 +229,8 @@ async function initialise(root) {
         warmLight.color.set(right);
         wake();
     }
-    find('[data-logo-open]').addEventListener('click', openExperience);
+    entryButton.addEventListener('click', openExperience);
+    find('[data-logo-close]').addEventListener('click', closeExperience);
     find('[data-logo-implode]').addEventListener('click', () => markMode('sculpture'));
     root.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && state.expanded) {
@@ -344,6 +347,7 @@ async function initialise(root) {
         interactionBounds = stage.getBoundingClientRect();
     });
     stage.addEventListener('pointermove', (event) => {
+        if (!state.expanded) return;
         if (state.mode === 'exploded') {
             if (!gesture || gesture.id !== event.pointerId) return;
             const dx = event.clientX - gesture.x;
@@ -436,20 +440,8 @@ async function initialise(root) {
         }
     });
 
-    // Keep the poster and the page usable while the visitor is still reading.
-    if (!root.contains(document.activeElement)) {
-        await new Promise((resolve) => {
-            const intent = new AbortController();
-            const begin = () => {
-                intent.abort();
-                resolve();
-            };
-            for (const event of ['pointermove', 'pointerdown', 'focusin']) {
-                root.addEventListener(event, begin, { passive: true, signal: intent.signal });
-            }
-        });
-    }
-
+    // The lightweight launcher requests this module only after explicit activation.
+    openExperience();
     announce(root.dataset.statusLoading);
     try {
         renderer = new THREE.WebGLRenderer({
@@ -529,7 +521,7 @@ async function initialise(root) {
 
     function showFallback() {
         root.dataset.ready = 'fallback';
-        if (document.activeElement === canvas) entryButton.focus({ preventScroll: true });
+        if (document.activeElement === canvas) find('[data-logo-mode="network"]').focus({ preventScroll: true });
         canvas.hidden = true;
         root.classList.add('logo-fallback');
         announce(root.dataset.statusFallback);
@@ -748,7 +740,7 @@ async function initialise(root) {
             Math.abs(turn - state.rotation) > 0.001 ||
             Math.abs(tilt - state.tilt) > 0.001 ||
             pulse > 0;
-        const ambient = !state.paused && state.speed > 0 && !reducedMotion.matches;
+        const ambient = state.expanded && !state.paused && state.speed > 0 && !reducedMotion.matches;
         if (
             needsSceneFrame({
                 visible,

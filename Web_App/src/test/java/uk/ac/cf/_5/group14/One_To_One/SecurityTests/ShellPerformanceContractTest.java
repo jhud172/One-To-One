@@ -64,7 +64,7 @@ class ShellPerformanceContractTest {
         String base = read("src/main/resources/templates/base.html");
 
         assertThat(base)
-                .contains("/css/bundles/assistant.css")
+                .doesNotContain("/css/bundles/assistant.css", "tutorial.css", "site-tour.js", "chat/chat.js")
                 .contains("/css/bundles/authenticated-shell.css")
                 .contains("th:each=\"styleBundle : ${uiStyleBundles}\"")
                 .contains("/js/public/guest-experience.js")
@@ -127,7 +127,7 @@ class ShellPerformanceContractTest {
                 .contains("--shell-floating-control-gap")
                 .contains("--shell-floating-control-clearance")
                 .contains("padding-bottom: calc(var(--shell-platform-panel-height) + var(--shell-local-dock-height) + var(--shell-floating-control-clearance))");
-        assertThat(chat).contains("bottom: calc(var(--shell-platform-panel-height");
+        assertThat(chat).contains(".help-centre", ".chat-panel-premium").doesNotContain(".chat-fab-premium");
         assertThat(quickActions).contains("bottom: calc(var(--shell-platform-panel-height");
         assertThat(dashboard)
                 .contains("bottom: calc(var(--shell-platform-panel-height) + var(--shell-local-dock-height) + 0.35rem)")

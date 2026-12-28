@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import uk.ac.cf._5.group14.One_To_One.Config.DevModeProperties;
+import uk.ac.cf._5.group14.One_To_One.Explore.TrainerSelection;
 import uk.ac.cf._5.group14.One_To_One.GymApplications.GymApplication;
 import uk.ac.cf._5.group14.One_To_One.GymApplications.GymApplicationService;
 import uk.ac.cf._5.group14.One_To_One.GymProfile.GymProfile;
@@ -30,6 +31,9 @@ public class UserController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private TrainerSelection trainerSelection;
 
     @Autowired
     private TrainerProfileService trainerProfileService;
@@ -65,11 +69,12 @@ public class UserController {
     }
 
     @GetMapping("/signup/client")
-    public String showClientSignup(Model model) {
+    public String showClientSignup(Model model, HttpSession session) {
         if (isAuthenticatedUser()) {
             return "redirect:/dashboard";
         }
         applyAuthLayout(model);
+        trainerSelection.name(session).ifPresent(name -> model.addAttribute("selectedCoachName", name));
         model.addAttribute("signupForm", new ClientSignupForm());
         return "public-views/auth/signup-client";
     }
@@ -84,6 +89,7 @@ public class UserController {
             return "redirect:/dashboard";
         }
         applyAuthLayout(model);
+        trainerSelection.name(session).ifPresent(name -> model.addAttribute("selectedCoachName", name));
 
         // check for validation errors
         if (result.hasErrors()) {
@@ -278,6 +284,18 @@ public class UserController {
         return "public-views/auth/confirm-logout";
     }
 
+    @GetMapping(value = "/login", params = "coach")
+    public String selectCoach(@RequestParam("coach") String coach, HttpSession session) {
+        if (isAuthenticatedUser()) {
+            return "redirect:/explore";
+        }
+        if (!trainerSelection.select(session, coach)) {
+            return "redirect:" + TrainerSelection.UNAVAILABLE;
+        }
+        // Keep the choice in the session across retries, signup and email verification.
+        return "redirect:/login?role=client";
+    }
+
     // login page
     @GetMapping("/login")
     public String showLoginForm(@RequestParam(value = "expired", required = false) String expired,
@@ -298,6 +316,9 @@ public class UserController {
                 ? role
                 : "client";
         model.addAttribute("preselectedRole", selectedRole);
+        if ("client".equals(selectedRole)) {
+            trainerSelection.name(session).ifPresent(name -> model.addAttribute("selectedCoachName", name));
+        }
         model.addAttribute("signupPath", switch (selectedRole) {
             case "trainer" -> "/signup/trainer";
             case "gym" -> "/signup/gym";

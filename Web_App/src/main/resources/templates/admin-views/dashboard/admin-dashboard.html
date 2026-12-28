@@ -10,21 +10,34 @@
             </div>
         </header>
 
-        <section class="dashboard-surface" data-site-tour="admin-dashboard">
+        <nav class="dashboard-queues" th:attr="aria-label=#{ui.00061}">
+            <a class="dashboard-queue" th:href="@{/admin/feedback(status='NEW')}"
+               th:classappend="${feedbackNewCount > 0} ? 'dashboard-queue--priority'">
+                <span th:text="#{ui.00066}">New tickets</span>
+                <strong th:text="${feedbackNewCount}">0</strong>
+            </a>
+            <a class="dashboard-queue" th:href="@{/admin/feedback(status='ONGOING')}">
+                <span th:text="#{ui.00067}">Ongoing issues</span>
+                <strong th:text="${feedbackOngoingCount}">0</strong>
+            </a>
+            <a class="dashboard-queue" sec:authorize="hasAnyRole('PLATFORM_ADMIN','SUPER_ADMIN')" th:href="@{/admin/gym-applications}"
+               th:classappend="${feedbackNewCount == 0 and gymApplicationCount > 0} ? 'dashboard-queue--priority'">
+                <span th:text="#{ui.00069}">Open gym applications</span>
+                <strong th:text="${gymApplicationCount}">0</strong>
+            </a>
+            <a class="dashboard-queue" href="#admin-waitlist">
+                <span th:text="#{ui.00068}">Waitlist signups</span>
+                <strong th:text="${waitlistCount}">0</strong>
+            </a>
+        </nav>
+
+        <section class="dashboard-surface">
             <div class="dashboard-section-header">
                 <div>
                     <h2 class="dashboard-section-title" th:text="#{ui.00070}">Operations shortcuts</h2>
                 </div>
             </div>
             <div class="dashboard-shortcuts">
-                <a th:href="@{/admin/feedback}" class="dashboard-shortcut dashboard-shortcut--primary">
-                    <div class="dashboard-shortcut__title" th:text="#{ui.00002}">Support inbox</div>
-                    <div class="dashboard-shortcut__copy" th:text="#{ui.00072}">Triage feedback and keep issues moving.</div>
-                </a>
-                <a sec:authorize="hasAnyRole('PLATFORM_ADMIN','SUPER_ADMIN')" th:href="@{/admin/gym-applications}" class="dashboard-shortcut">
-                    <div class="dashboard-shortcut__title" th:text="#{ui.00073}">Gym applications</div>
-                    <div class="dashboard-shortcut__copy" th:text="#{ui.00074}">Review new gym onboarding requests before accounts go live.</div>
-                </a>
                 <a th:href="@{/admin/moderation}" class="dashboard-shortcut"><div class="dashboard-shortcut__title" th:text="#{ui.moderation.title}">Review moderation</div><div class="dashboard-shortcut__copy" th:text="#{ui.moderation.summary}">A decision resolves every pending report for that review.</div></a>
                 <a th:href="@{/admin/merch}" class="dashboard-shortcut">
                     <div class="dashboard-shortcut__title" th:text="#{ui.00075}">Merch controls</div>
@@ -41,33 +54,13 @@
             </div>
         </section>
 
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="dashboard-metric p-4">
-                <p class="dashboard-metric__label" th:text="#{ui.00065}">Unread feedback</p>
-                <p class="dashboard-metric__value mt-2 text-3xl font-bold" th:text="${feedbackUnreadCount}">0</p>
-            </div>
-            <div class="dashboard-metric p-4">
-                <p class="dashboard-metric__label" th:text="#{ui.00066}">New tickets</p>
-                <p class="dashboard-metric__value mt-2 text-3xl font-bold" th:text="${feedbackNewCount}">0</p>
-            </div>
-            <div class="dashboard-metric p-4">
-                <p class="dashboard-metric__label" th:text="#{ui.00067}">Ongoing issues</p>
-                <p class="dashboard-metric__value mt-2 text-3xl font-bold" th:text="${feedbackOngoingCount}">0</p>
-            </div>
-            <div class="dashboard-metric p-4">
-                <p class="dashboard-metric__label" th:text="#{ui.00068}">Waitlist signups</p>
-                <p class="dashboard-metric__value mt-2 text-3xl font-bold" th:text="${waitlistCount}">0</p>
-            </div>
-            <div sec:authorize="hasAnyRole('PLATFORM_ADMIN','SUPER_ADMIN')" class="dashboard-metric p-4">
-                <p class="dashboard-metric__label" th:text="#{ui.00069}">Open gym applications</p>
-                <p class="dashboard-metric__value mt-2 text-3xl font-bold" th:text="${gymApplicationCount}">0</p>
-            </div>
-        </div>
-
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <section class="dashboard-surface">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="dashboard-section-title" th:text="#{ui.00002}">Support inbox</h2>
+                    <div>
+                        <h2 class="dashboard-section-title" th:text="#{ui.00002}">Support inbox</h2>
+                        <p class="dashboard-section-meta"><span th:text="#{ui.00065}">Unread feedback</span> <strong th:text="${feedbackUnreadCount}">0</strong></p>
+                    </div>
                     <a th:href="@{/admin/feedback}" class="dashboard-inline-action"><th:block th:text="#{ui.00081}">Open full inbox</th:block> <span aria-hidden="true">&rarr;</span></a>
                 </div>
                 <div class="space-y-3" th:if="${latestFeedback != null and !#lists.isEmpty(latestFeedback)}">
@@ -136,7 +129,7 @@
             </section>
         </div>
 
-        <section class="dashboard-surface">
+        <section id="admin-waitlist" tabindex="-1" class="dashboard-surface">
             <h2 class="dashboard-section-title mb-4" th:text="#{ui.00092}">Dev go-live waitlist</h2>
             <div th:if="${waitlistEntries == null or #lists.isEmpty(waitlistEntries)}" class="dashboard-empty-state">
                 <h3 class="dashboard-empty-state__title" th:text="#{ui.00093}">No waitlist signups yet</h3>

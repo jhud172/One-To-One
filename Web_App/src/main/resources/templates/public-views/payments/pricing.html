@@ -6,10 +6,15 @@
          data-guest-scene
          th:with="sub=${platformSubscription},
                   isInfinite=${sub != null and sub.plan.name() == 'INFINITE'},
-                  isActive=${sub != null and (sub.status.name() == 'ACTIVE' or sub.status.name() == 'EXPIRES')},
-                  isExpired=${sub != null and sub.status.name() == 'CANCELLED'}">
+                  isExpired=${sub != null and sub.checkoutAllowed},
+                  isPastDue=${sub != null and !isInfinite and sub.status.name() == 'PAST_DUE'},
+                  isActive=${sub != null and !isExpired and !isPastDue}">
 
         <div class="guest-shell guest-pricing__alerts">
+            <div th:if="${subscriptionUpdated}" class="guest-notice guest-notice--success" role="status"
+                 th:text="#{ui.00728}">Subscription updated.</div>
+            <div th:if="${subscriptionError}" class="guest-notice guest-notice--danger" role="alert"
+                 th:text="${subscriptionError}">Subscription update failed.</div>
             <div th:if="${pricingSuccess}"
                  class="guest-notice guest-notice--success"
                  role="status">
@@ -26,7 +31,11 @@
                  class="guest-notice guest-notice--warning"
                  role="status">
                 <span class="guest-notice__signal" aria-hidden="true"></span>
-                <span th:text="#{ui.01438}">Secure subscription checkout is not configured yet. Pricing is visible, but hosted payment is unavailable in this environment.</span>
+                <span th:text="#{billing.premium.unavailable}">Checkout is temporarily unavailable.</span>
+            </div>
+            <div th:if="${paymentSimulationMode}" class="guest-notice guest-notice--warning" role="status">
+                <span class="guest-notice__signal" aria-hidden="true"></span>
+                <span th:text="#{billing.premium.demo}">Demo checkout only. Use test card details. No money will be taken.</span>
             </div>
         </div>
 
@@ -36,7 +45,7 @@
             <div class="guest-shell guest-pricing__hero-grid">
                 <div>
                     <h1 class="guest-title" th:text="#{ui.01439}">Platform Premium</h1>
-                    <p class="guest-lead" th:text="#{ui.01441}">Premium adds deeper dashboards, weekly insight and priority support without changing your core coaching relationship.</p>
+                    <p class="guest-lead" th:text="#{billing.premium.summary}">Personalise your profile, colour-code custom exercises and get inbox reminders when a timed health condition ends.</p>
                 </div>
 
                 <div class="guest-pricing__meter" aria-hidden="true">
@@ -61,7 +70,7 @@
                             class="guest-heading"
                             th:text="#{ui.01442}">Choose a plan</h2>
                     </div>
-                    <p class="guest-lead" th:text="#{ui.01444}">Both paid plans include the same Premium features. Only the billing period changes.</p>
+                    <p class="guest-lead" th:text="#{billing.premium.scope}">Trainer sessions and gym memberships are separate. Both plans include the same Premium features.</p>
                 </div>
 
                 <div class="guest-pricing__account-states">
@@ -81,8 +90,13 @@
                         <span class="guest-notice__signal" aria-hidden="true"></span>
                         <div>
                             <strong th:text="#{ui.01447}">Subscription ended</strong>
-                            <p th:text="#{ui.01448}">Reactivate below to restore Premium features.</p>
+                            <p th:if="${paymentProviderConfigured}" th:text="#{ui.01448}">Reactivate below to restore Premium features.</p>
                         </div>
+                    </div>
+
+                    <div th:if="${isPastDue}" class="guest-notice guest-notice--warning" role="status">
+                        <span class="guest-notice__signal" aria-hidden="true"></span>
+                        <span th:text="#{billing.premium.pastDue}">A payment is overdue. Contact support about your current subscription before starting another.</span>
                     </div>
 
                     <div th:if="${isActive and !isInfinite}"
@@ -90,11 +104,20 @@
                          role="status">
                         <span class="guest-notice__signal" aria-hidden="true"></span>
                         <div>
-                            <strong th:text="#{ui.01445}">Premium active</strong>
-                            <p>
-                                <th:block th:text="#{ui.01449}">Manage your active subscription from your</th:block>
-                                <a th:href="@{/profile}" th:text="#{ui.01450}">profile</a>.
-                            </p>
+                            <strong th:text="${sub.cancelAtPeriodEnd} ? #{ui.00889} : #{ui.01445}">Premium active</strong>
+                            <th:block th:if="${clientBillingProfile}">
+                                <p th:if="${!sub.cancelAtPeriodEnd}" th:text="#{billing.premium.manage}">To change billing periods, cancel renewal in your profile and choose a new plan once your current period ends.</p>
+                                <a th:href="@{/profile#open-purchases-drawer}" th:text="#{ui.01455}">Manage subscription</a>
+                            </th:block>
+                            <details th:unless="${clientBillingProfile}">
+                                <summary class="cursor-pointer" th:text="#{ui.01455}">Manage subscription</summary>
+                                <p th:text="#{ui.01503}">Access continues until the end of the current period.</p>
+                                <form th:action="@{/profile/subscription/cancel}" method="post">
+                                    <input type="hidden" name="cancelAtPeriodEnd" th:value="${!sub.cancelAtPeriodEnd}" />
+                                    <button type="submit" class="guest-action guest-action--secondary"
+                                            th:text="${sub.cancelAtPeriodEnd} ? #{ui.00893} : #{ui.00892}">Cancel at period end</button>
+                                </form>
+                            </details>
                         </div>
                     </div>
                 </div>
@@ -113,15 +136,15 @@
 
                         <div class="guest-plan__heading">
                             <div>
-                                <h3 th:text="${plan.displayName}">Monthly</h3>
-                                <span class="guest-plan__badge" th:text="${plan.badge}">Plan</span>
+                                <h3 th:text="${plan.plan.name() == 'YEARLY'} ? #{ui.01765} : #{ui.00969}">Monthly</h3>
+                                <span class="guest-plan__badge" th:text="${plan.plan.name() == 'YEARLY'} ? #{billing.premium.saving(${plan.annualSaving})} : #{billing.premium.flexible}">Pay monthly</span>
                             </div>
                             <span class="guest-plan__index"
                                   aria-hidden="true"
                                   th:text="${plan.plan.name() == 'YEARLY'} ? '02' : '01'">01</span>
                         </div>
 
-                        <p class="guest-plan__price" th:text="${plan.priceLabel}">&#163;12 / month</p>
+                        <p class="guest-plan__price" th:text="${plan.plan.name() == 'YEARLY'} ? #{billing.premium.yearlyPrice(${plan.amount})} : #{billing.premium.monthlyPrice(${plan.amount})}">&#163;12 / month</p>
                         <p th:if="${plan.plan.name() == 'YEARLY'}"
                            class="guest-plan__billing"
                            th:text="#{ui.01452}">Equivalent to &#163;9 per month, billed annually.</p>
@@ -140,33 +163,19 @@
                                           stroke-width="2"
                                           d="M5 13l4 4L19 7"/>
                                 </svg>
-                                <span th:text="${benefit}">Feature</span>
+                                <span th:text="#{${benefit}}">Feature</span>
                             </li>
                         </ul>
 
                         <div class="guest-plan__footer">
-                            <th:block th:if="${sub == null or (isExpired and sub.plan.name() != plan.plan.name())}">
+                            <th:block th:if="${paymentProviderConfigured and (sub == null or isExpired)}">
                                 <a th:href="@{/pricing/checkout(plan=${plan.plan})}"
                                    class="guest-action guest-plan__action"
                                    th:classappend="${plan.plan.name() == 'YEARLY'} ? ' guest-action--primary' : ' guest-action--secondary'"
-                                   th:text="#{ui.01275}">Get started</a>
+                                   th:text="${isExpired and sub.plan == plan.plan} ? #{ui.01454} : #{ui.01275}">Get started</a>
                             </th:block>
-                            <th:block th:if="${isExpired and sub.plan.name() == plan.plan.name()}">
-                                <a th:href="@{/pricing/checkout(plan=${plan.plan})}"
-                                   class="guest-action guest-action--primary guest-plan__action"
-                                   th:text="#{ui.01454}">Reactivate now</a>
-                            </th:block>
-                            <th:block th:if="${isActive and !isInfinite and sub != null and sub.plan.name() == plan.plan.name()}">
-                                <a th:href="@{/profile}"
-                                   class="guest-action guest-action--secondary guest-plan__action"
-                                   th:text="#{ui.01455}">Manage subscription</a>
-                            </th:block>
-                            <th:block th:if="${isActive and !isInfinite and sub != null and sub.plan.name() != plan.plan.name()}">
-                                <a th:href="@{/pricing/checkout(plan=${plan.plan})}"
-                                   class="guest-action guest-plan__action"
-                                   th:classappend="${plan.plan.name() == 'YEARLY'} ? ' guest-action--primary' : ' guest-action--secondary'"
-                                   th:text="#{ui.01456}">Switch to this plan</a>
-                            </th:block>
+                            <a th:if="${isPastDue or (!paymentProviderConfigured and !isActive)}" th:href="@{/support}"
+                               class="guest-action guest-action--secondary guest-plan__action" th:text="#{ui.01470}">Contact support</a>
                             <th:block th:if="${isInfinite}">
                                 <span class="guest-action guest-action--secondary guest-plan__action guest-plan__action--disabled"
                                       aria-disabled="true"
@@ -195,18 +204,18 @@
                 <div class="guest-pricing__feature-ledger guest-ledger">
                     <article>
                         <span aria-hidden="true">01</span>
-                        <h3 th:text="#{ui.01460}">Deeper progress insight</h3>
-                        <p th:text="#{ui.01461}">Premium dashboards, richer analytics and weekly summaries make patterns easier to see.</p>
+                        <h3 th:text="#{billing.premium.profile}">Profile customisation</h3>
+                        <p th:text="#{billing.premium.profileDetail}">Choose a banner and avatar ring, then show up to six milestones on your profile.</p>
                     </article>
                     <article>
                         <span aria-hidden="true">02</span>
-                        <h3 th:text="#{ui.01462}">Priority guidance</h3>
-                        <p th:text="#{ui.01463}">Receive priority Charlie access and faster support handling when you need help.</p>
+                        <h3 th:text="#{billing.premium.exercises}">Exercise colours</h3>
+                        <p th:text="#{billing.premium.exerciseDetail}">Give your custom exercises colour tags to help you spot them in your library.</p>
                     </article>
                     <article>
                         <span aria-hidden="true">03</span>
-                        <h3 th:text="#{ui.01464}">Trainer collaboration</h3>
-                        <p th:text="#{ui.01465}">Share clearer progress signals with your trainer to support useful programme decisions.</p>
+                        <h3 th:text="#{billing.premium.followups}">Health follow-ups</h3>
+                        <p th:text="#{ui.00798}">Premium members receive inbox follow-ups when timed conditions end.</p>
                     </article>
                 </div>
             </div>
@@ -224,7 +233,7 @@
                         th:text="#{ui.01467}">Check the details or ask us first.</h2>
                 </div>
                 <div class="guest-marketing__final-copy">
-                    <p class="guest-lead" th:text="#{ui.01468}">Platform Premium is separate from gym membership and renews until cancelled. Subscription controls remain available from your profile.</p>
+                    <p class="guest-lead" th:text="#{ui.01507}">Subscriptions renew automatically unless cancelled before the period end.</p>
                     <div class="guest-actions">
                         <a th:href="@{/faq}"
                            class="guest-action guest-action--primary"

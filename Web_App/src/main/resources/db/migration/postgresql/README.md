@@ -39,3 +39,9 @@ behaviour. Hosted requests use the order ID as their provider idempotency key
 and saved item snapshots as their line item. Unknown hosted results keep stock
 reserved for reconciliation. Apply and verify this migration separately on
 staging PostgreSQL; local H2 checks do not prove that deployment acceptance.
+
+`V12__workout_feedback_sharing.sql` adds a non-null `feedback_shared` flag.
+Apply it before the updated web application reads assignments. Old assignments
+and new inserts from earlier versions default to private feedback. Check this
+on a restored copy before release. If the application is rolled back, keep the
+additive column and its values. Do not drop the column to reverse the release.

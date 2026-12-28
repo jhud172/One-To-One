@@ -36,7 +36,8 @@
 
             <div class="auth-panel-heading">
                 <p class="auth-workspace-kicker" th:text="#{auth.experience.secureAccess}">Secure access</p>
-                <p class="auth-panel-heading__copy" th:text="#{auth.experience.chooseRole}">Choose your account type to reveal the right credentials.</p>
+                <p class="auth-panel-heading__copy" th:if="${selectedCoachName == null}" th:text="#{auth.experience.chooseRole}">Choose your account type to reveal the right credentials.</p>
+                <p class="auth-panel-heading__copy" th:if="${selectedCoachName != null}" th:text="#{ui.trainer.intent.resume(${selectedCoachName})}"></p>
             </div>
 
             <div th:if="${isDevMode}" class="auth-alert auth-alert--dev auth-alert--stacked" role="alert">

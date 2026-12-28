@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -107,6 +108,16 @@ public class HomePageController {
     public ModelAndView aboutPage() {
         ModelAndView mav = new ModelAndView("public-views/public/about");
         mav.addObject("pageDescription", "See how One To One connects clients, verified trainers and visible progress in one focused coaching relationship.");
+        return mav;
+    }
+
+    @GetMapping(value = "/faq", params = "ask=true")
+    public ModelAndView helpPage(@Value("${app.ui.includeChatbot:true}") boolean assistantEnabled) {
+        if (!assistantEnabled) {
+            return new ModelAndView("redirect:/faq");
+        }
+        ModelAndView mav = new ModelAndView("public-views/public/help");
+        mav.addObject("helpRequested", true);
         return mav;
     }
 

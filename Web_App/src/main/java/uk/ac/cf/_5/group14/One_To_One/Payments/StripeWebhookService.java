@@ -44,7 +44,11 @@ public class StripeWebhookService {
     }
 
     public boolean isConfigured() {
-        String normalized = webhookSecret == null ? "" : webhookSecret.trim();
+        return hasSigningSecret(webhookSecret);
+    }
+
+    static boolean hasSigningSecret(String secret) {
+        String normalized = secret == null ? "" : secret.trim();
         return !normalized.isBlank() && !"false".equalsIgnoreCase(normalized);
     }
 
@@ -105,12 +109,16 @@ public class StripeWebhookService {
             return new StripeWebhookHandlingResult(false, "Verified checkout does not match event metadata.");
         }
 
-        platformSubscriptionService.activateSubscription(
+        var subscription = platformSubscriptionService.activateSubscription(
                 userId,
                 plan,
                 verification.customerId(),
                 verification.subscriptionId(),
                 verification.currentPeriodEnd());
+        if (!verification.matchesSubscription(subscription)) {
+            log.warn("Ignoring a completed checkout that conflicts with the current platform subscription.");
+            return new StripeWebhookHandlingResult(true, "Conflicting checkout ignored. Review the existing subscription.");
+        }
         return new StripeWebhookHandlingResult(true, "Platform subscription activated from checkout completion.");
     }
 
@@ -119,9 +127,16 @@ public class StripeWebhookService {
         Instant currentPeriodEnd = StripeSubscriptionPayload.periodEnd(object);
         boolean cancelAtPeriodEnd = object.path("cancel_at_period_end").asBoolean(false);
         String status = object.path("status").asText("");
-        boolean active = "active".equalsIgnoreCase(status) || "trialing".equalsIgnoreCase(status);
-
-        platformSubscriptionService.syncProviderSubscription(subscriptionId, currentPeriodEnd, cancelAtPeriodEnd, active);
+        if ("active".equalsIgnoreCase(status) || "trialing".equalsIgnoreCase(status)) {
+            platformSubscriptionService.syncProviderSubscription(subscriptionId, currentPeriodEnd, cancelAtPeriodEnd, true);
+        } else if ("canceled".equalsIgnoreCase(status) || "incomplete_expired".equalsIgnoreCase(status)) {
+            platformSubscriptionService.cancelByProviderSubscriptionId(subscriptionId, currentPeriodEnd);
+        } else if (!status.isBlank()) {
+            // Non-terminal provider states must not open a second purchase.
+            platformSubscriptionService.markPaymentFailed(subscriptionId);
+        } else {
+            return new StripeWebhookHandlingResult(false, "Missing subscription status.");
+        }
         return new StripeWebhookHandlingResult(true, "Platform subscription sync applied.");
     }
 

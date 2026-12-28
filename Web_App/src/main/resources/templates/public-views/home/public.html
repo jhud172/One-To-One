@@ -24,25 +24,24 @@
 
             <div class="home-shell home-hero__layout">
                 <div class="home-hero__copy">
-                    <p class="home-brand-wordmark" th:attr="aria-label=#{logo.brandName}"><th:block th:text="#{logo.brandFirst}">One</th:block> <span th:text="#{logo.brandLink}">To</span> <th:block th:text="#{logo.brandFirst}">One</th:block><span class="home-brand-connection" aria-hidden="true">.</span></p>
-                    <p class="home-kicker"><span></span><th:block th:text="#{home.004.hero.kicker}">For people ready to make training stick</th:block></p>
-                    <h1 id="home-hero-title"><span th:text="#{home.005.hero.title.first}">Find the right coach.</span> <em th:text="#{home.006.hero.title.emphasis}">Keep showing up.</em></h1>
-                    <p class="home-hero__lead" th:text="#{home.007.hero.lead}">Join One To One for a verified trainer, a plan built around your life and progress you can actually see—so every return has a purpose.</p>
+                    <p class="home-kicker"><span></span><th:block th:text="#{home.004.hero.kicker}">One-to-one coaching</th:block></p>
+                    <h1 id="home-hero-title"><span th:text="#{home.005.hero.title.first}">Find your trainer.</span> <em th:text="#{home.006.hero.title.emphasis}">Start with a plan.</em></h1>
+                    <p class="home-hero__lead" th:text="#{home.007.hero.lead}">Compare verified coaches by training style, location and price. Follow your workouts and share feedback with your coach between sessions.</p>
 
                     <div class="home-actions" th:attr="aria-label=#{home.008.hero.actions.label}">
-                        <a th:href="@{/signup}" class="home-button home-button--primary">
-                            <span th:text="#{home.009.hero.action.join}">Join as a client</span>
+                        <a th:href="@{/explore}" class="home-button home-button--primary">
+                            <span th:text="#{home.010.hero.action.explore}">Compare trainers</span>
                             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg>
                         </a>
-                        <a th:href="@{/explore}" class="home-button home-button--ghost">
-                            <span th:text="#{home.010.hero.action.explore}">Explore verified trainers</span>
+                        <a th:href="@{/signup}" class="home-button home-button--ghost">
+                            <span th:text="#{home.009.hero.action.join}">Create an account</span>
                             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
                         </a>
                     </div>
 
                     <div class="home-trust" th:attr="aria-label=#{home.011.hero.trust.label}">
                         <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg><th:block th:text="#{home.012.hero.trust.verified}">UK verified trainers</th:block></span>
-                        <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16 5v4.6c0 3.8-2.5 6.3-6 7.6-3.5-1.3-6-3.8-6-7.6V5l6-2.2Z"/></svg><th:block th:text="#{home.013.hero.trust.connected}">Your plan, feedback and progress in one place</th:block></span>
+                        <span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.8 16 5v4.6c0 3.8-2.5 6.3-6 7.6-3.5-1.3-6-3.8-6-7.6V5l6-2.2Z"/></svg><th:block th:text="#{home.013.hero.trust.connected}">Browse before you join</th:block></span>
                     </div>
                 </div>
 
@@ -216,7 +215,7 @@
                         <div class="standard-proof__light" aria-hidden="true"></div>
                         <header class="standard-proof__bar">
                             <div class="standard-proof__brand">
-                                <img th:src="@{/img/brand/tab_logo.png}" src="/img/brand/tab_logo.png" alt="">
+                                <img loading="lazy" decoding="async" th:src="@{/img/brand/tab_logo.png}" src="/img/brand/tab_logo.png" alt="">
                                 <span><small th:text="#{ui.01376}">One To One</small><strong th:text="#{home.149.standard.proof.layer}">Trust layer</strong></span>
                             </div>
                             <span class="standard-proof__live" th:text="#{v2.preview.label}">Illustrative preview</span>
@@ -225,7 +224,7 @@
                         <div class="standard-proof__viewport">
                             <article id="standard-panel-credentials" class="standard-proof__panel is-active" role="tabpanel" aria-labelledby="standard-tab-credentials" data-standard-panel="credentials">
                                 <figure class="standard-coach">
-                                    <img th:src="@{/img/home/verified-coach-alex.webp}" src="/img/home/verified-coach-alex.webp" th:alt="#{home.151.standard.coach.image.alt}" alt="Coach Alex Morgan in a training studio">
+                                    <img loading="lazy" decoding="async" th:src="@{/img/home/verified-coach-alex.webp}" src="/img/home/verified-coach-alex.webp" th:alt="#{home.151.standard.coach.image.alt}" alt="Coach Alex Morgan in a training studio">
                                     <figcaption><span th:text="#{home.152.standard.coach.initials}">AM</span><p><strong th:text="#{home.153.standard.coach.name}">Alex Morgan</strong><small th:text="#{home.154.standard.coach.role}">Strength coach · Cardiff</small></p></figcaption>
                                 </figure>
                                 <div class="standard-credential">
@@ -247,7 +246,7 @@
                                         <span th:text="#{home.167.standard.record.updated}">Updated today · 08:14</span>
                                     </div>
                                     <div class="standard-record__people">
-                                        <img th:src="@{/img/home/verified-coach-alex.webp}" src="/img/home/verified-coach-alex.webp" alt="">
+                                        <img loading="lazy" decoding="async" th:src="@{/img/home/verified-coach-alex.webp}" src="/img/home/verified-coach-alex.webp" alt="">
                                         <div><strong th:text="#{home.168.standard.record.people}">Alex + Maya</strong><small th:text="#{home.169.standard.record.plan}">Lower strength · Week 4</small></div>
                                         <b th:text="#{home.170.standard.record.connected}">Connected</b>
                                     </div>
@@ -348,7 +347,7 @@
                             <h3 th:text="#{home.237.workspaces.client.title}">Join for a plan you will actually come back to.</h3>
                             <p th:text="#{home.238.workspaces.client.copy}">Match with a verified trainer, know what to do next and keep every useful win visible between sessions.</p>
                             <ul><li th:text="#{home.239.workspaces.client.benefit.one}">A trainer you can trust</li><li th:text="#{home.240.workspaces.client.benefit.two}">A plan shaped around your life</li><li th:text="#{home.241.workspaces.client.benefit.three}">Feedback and progress in one place</li></ul>
-                            <a th:href="@{/signup}" class="workspace-panel__action"><th:block th:text="#{home.242.workspaces.client.action}">Join as a client</th:block> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a>
+                            <a th:href="@{/signup/client}" class="workspace-panel__action"><th:block th:text="#{home.242.workspaces.client.action}">Join as a client</th:block> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a>
                         </div>
                         <aside class="workspace-snapshot" th:attr="aria-label=#{home.243.workspaces.client.snapshot.label}">
                             <span class="workspace-snapshot__label" th:text="#{home.244.workspaces.client.snapshot.period}">This week</span><strong th:text="#{home.245.workspaces.client.snapshot.value}">3 / 4</strong><small th:text="#{home.246.workspaces.client.snapshot.copy}">sessions complete</small>
@@ -358,14 +357,14 @@
                     </article>
 
                     <article id="workspace-trainer" class="workspace-panel" role="tabpanel" aria-labelledby="workspace-tab-trainer" data-workspace-panel="trainer" data-workspace-scene hidden>
-                        <img class="workspace-panel__image" th:src="@{/img/home/role-trainer.webp}" src="/img/home/role-trainer.webp" width="1440" height="960" loading="lazy" decoding="async" th:alt="#{home.250.workspaces.trainer.image.alt}" alt="A personal trainer coaching a client through a controlled strength movement">
+                        <img class="workspace-panel__image" th:src="@{/img/home/role-trainer.webp(v=${assetVersion})}" src="/img/home/role-trainer.webp" width="1440" height="960" loading="lazy" decoding="async" th:alt="#{home.250.workspaces.trainer.image.alt}" alt="A personal trainer coaching a client through a controlled strength movement">
                         <div class="workspace-panel__shade" aria-hidden="true"></div>
                         <div class="workspace-panel__copy">
                             <span class="workspace-panel__number" th:text="#{home.251.workspaces.trainer.eyebrow}">02 / Trainer membership</span>
                             <h3 th:text="#{home.252.workspaces.trainer.title}">Join to turn good coaching into a business clients stay with.</h3>
                             <p th:text="#{home.253.workspaces.trainer.copy}">Build programmes, understand adherence and keep every client conversation connected to the work that matters.</p>
                             <ul><li th:text="#{home.254.workspaces.trainer.benefit.one}">Professional verified profile</li><li th:text="#{home.255.workspaces.trainer.benefit.two}">Programmes, check-ins and scheduling</li><li th:text="#{home.256.workspaces.trainer.benefit.three}">Secure payments and client retention</li></ul>
-                            <a th:href="@{/signup?role=trainer}" class="workspace-panel__action"><th:block th:text="#{home.257.workspaces.trainer.action}">Join as a trainer</th:block> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a>
+                            <a th:href="@{/signup/trainer}" class="workspace-panel__action"><th:block th:text="#{home.257.workspaces.trainer.action}">Join as a trainer</th:block> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a>
                         </div>
                         <aside class="workspace-snapshot" th:attr="aria-label=#{home.258.workspaces.trainer.snapshot.label}">
                             <span class="workspace-snapshot__label" th:text="#{home.259.workspaces.trainer.snapshot.period}">Active clients</span><strong th:text="#{home.260.workspaces.trainer.snapshot.value}">18</strong><small th:text="#{home.261.workspaces.trainer.snapshot.copy}">15 progressing well</small>
@@ -382,7 +381,7 @@
                             <h3 th:text="#{home.267.workspaces.gym.title}">Join to make every coaching relationship easier to run.</h3>
                             <p th:text="#{home.268.workspaces.gym.copy}">Give your trainers one connected system while standards, memberships and coaching performance stay clearly in view.</p>
                             <ul><li th:text="#{home.269.workspaces.gym.benefit.one}">Coaching floor overview</li><li th:text="#{home.270.workspaces.gym.benefit.two}">Membership and team administration</li><li th:text="#{home.271.workspaces.gym.benefit.three}">Verified trainers and visible standards</li></ul>
-                            <a th:href="@{/signup?role=gym}" class="workspace-panel__action"><th:block th:text="#{home.272.workspaces.gym.action}">Join as a gym</th:block> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a>
+                            <a th:href="@{/signup/gym}" class="workspace-panel__action"><th:block th:text="#{home.272.workspaces.gym.action}">Join as a gym</th:block> <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4"/></svg></a>
                         </div>
                         <aside class="workspace-snapshot" th:attr="aria-label=#{home.273.workspaces.gym.snapshot.label}">
                             <span class="workspace-snapshot__label" th:text="#{home.274.workspaces.gym.snapshot.period}">Trainer capacity</span><strong th:text="#{home.275.workspaces.gym.snapshot.value}">84%</strong><small th:text="#{home.276.workspaces.gym.snapshot.copy}">healthy coverage</small>
@@ -448,7 +447,8 @@
     </div>
 
     <th:block th:fragment="pageScripts">
-        <script th:src="@{/js/public/logo-experience.bundle.js(v=${assetVersion})}" defer></script>
+        <script th:src="@{/js/public/logo-launch.js(v=${assetVersion})}"
+                th:attr="data-experience=@{/js/public/logo-experience.bundle.js(v=${assetVersion})}" defer></script>
         <script th:src="@{/js/public/public-page.js(v=${assetVersion})}" defer></script>
         <script th:src="@{/js/public/public-sections.js(v=${assetVersion})}" defer></script>
     </th:block>

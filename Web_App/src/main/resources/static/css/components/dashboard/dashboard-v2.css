@@ -145,10 +145,102 @@ body.version-two .app-dashboard .cd-context-panel { background: var(--v2-raised)
 .gym-operations-metrics > div { padding: 1rem; background: var(--v2-raised); border-radius: var(--v2-radius-control); }
 .gym-operations-metrics dt { color: var(--v2-muted); font-size: 0.875rem; }
 .gym-operations-metrics dd { font-size: 2rem; font-weight: 650; color: var(--v2-ink); margin: 0; }
-.gym-operations-next { margin-block-start: 1rem; }
+.gym-operations-next { min-width: 0; }
+.gym-operations-overview .dashboard-section-header { flex-wrap: wrap; }
+.gym-operations-overview .dashboard-action { text-align: center; white-space: normal; }
+.gym-operations-metrics a { display: inline-block; text-underline-offset: .18em; }
+.gym-operations-metrics dt, .gym-operations-metrics dd { overflow-wrap: anywhere; }
 .gym-operational-calendar { margin-block: 1.5rem; }
 .gym-operational-calendar > summary { min-height: 44px; cursor: pointer; padding: 1rem; border: 1px solid var(--v2-border); border-radius: var(--v2-radius-control); color: var(--v2-ink); background: var(--v2-surface); font-weight: 650; }
 .gym-operational-calendar[open] > summary { margin-block-end: 1rem; }
 .gym-operational-calendar > summary:focus-visible { outline: 2px solid var(--v2-focus); outline-offset: 3px; }
-.gym-operations-overview a { color: var(--v2-accent); text-decoration: underline; }
+.gym-operations-metrics a { color: var(--v2-accent); text-decoration: underline; }
 @media (max-width: 600px) { .gym-operations-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Queue links keep the full count and destination available without JavaScript. */
+body.version-two .app-dashboard :is(.dashboard-page-title, .trainer-priority, .cd-action-card, .dashboard-shortcut) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+body.version-two .app-dashboard :is(.dashboard-shortcut, .quick-action-card):hover { transform: none; }
+body.version-two .app-dashboard :is(.dashboard-queue, .dashboard-shortcut, .gym-operations-overview a, .cd-action-card):focus-visible {
+    outline: 3px solid var(--v2-focus);
+    outline-offset: 3px;
+}
+body.version-two .app-dashboard--admin :is(#admin-waitlist, #admin-outreach-form, #dev-page-controls) {
+    scroll-margin-block-start: 7rem;
+}
+.dashboard-queues {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(.625rem, 1.5vw, 1.25rem);
+}
+.dashboard-queue {
+    display: grid;
+    align-content: space-between;
+    gap: .75rem;
+    padding: clamp(.875rem, 2.2vw, 1.5rem);
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--v2-ink);
+    background: var(--v2-surface);
+    border: 1px solid var(--v2-border);
+    border-radius: var(--v2-radius-panel);
+    text-decoration: none;
+}
+.dashboard-queue > span { font-size: .9375rem; font-weight: 650; line-height: 1.35; }
+.dashboard-queue > strong {
+    font-size: clamp(1.75rem, 3.5vw, 2.375rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+.dashboard-queue--priority {
+    border-inline-start: 3px solid var(--v2-accent);
+    background: var(--v2-accent-soft);
+}
+.dashboard-queue:hover { border-color: var(--v2-accent); }
+.dashboard-queue:is(:hover, :focus-visible) > span { text-decoration: underline; text-underline-offset: .2em; }
+body.version-two .app-dashboard--admin .dashboard-shortcut {
+    min-height: 0;
+    text-align: start;
+}
+body.version-two .app-dashboard--admin .dashboard-shortcut__copy { font-size: .875rem; }
+body.version-two .app-dashboard--trainer .trainer-review-queue .dashboard-action {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+}
+@media (max-width: 800px) {
+    .dashboard-queues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .gym-operations-next { width: 100%; }
+    body.version-two .app-dashboard--admin .dashboard-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.version-two .app-dashboard--admin .dashboard-shortcut {
+        min-height: 3.5rem;
+        justify-content: center;
+        padding: .875rem;
+    }
+    body.version-two .app-dashboard--admin .dashboard-shortcut__copy { display: none; }
+    body.version-two .trainer-review-queue .dashboard-section-header { align-items: stretch; }
+    body.version-two .trainer-priority { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keep the status intact beside a wrapping heading and separate the time from its label. */
+body.version-two .app-dashboard .cd-action-card__badge {
+    flex: 0 0 auto;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    letter-spacing: .07em;
+}
+body.version-two .app-dashboard .cd-action-card__heading { min-inline-size: 0; }
+body.version-two .app-dashboard .cd-action-card__metrics--hero > div:first-child {
+    display: grid;
+    gap: .15rem;
+    min-inline-size: 0;
+}
+body.version-two .app-dashboard .cd-action-card__metrics--hero { flex-wrap: wrap; }
+@media (max-width: 420px) {
+    body.version-two .app-dashboard .cd-action-card__hero { flex-wrap: wrap; gap: .6rem; }
+    body.version-two .app-dashboard .cd-action-card__heading { flex: 1 1 8rem; }
+}

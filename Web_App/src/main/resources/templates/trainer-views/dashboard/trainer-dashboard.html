@@ -6,13 +6,12 @@
             <header class="dashboard-page-header">
                 <div>
                     <h1 class="dashboard-page-title">
-                        <span class="dashboard-page-title__prefix" th:text="#{ui.00926}">Welcome back,</span>
                         <span class="dashboard-page-title__accent" th:text="${trainerDisplayName}">Trainer</span>
                     </h1>
-                    <p class="dashboard-page-subtitle" th:text="${trainerReady} ? #{ui.02404} : #{ui.02646}">Review today’s coaching work, then move directly into your clients and programmes.</p>
+                    <p th:if="${trainerReady}" class="dashboard-page-subtitle" th:text="#{ui.02404}">Review today’s coaching work, then move directly into your clients and programmes.</p>
                     <div class="trainer-dashboard-tools">
                         <a class="dashboard-action" th:href="@{/trainer/gyms}" th:text="#{ui.gymLink.title}">Gym connections</a>
-                        <a class="dashboard-action" th:href="@{/trainer/verification}" th:text="#{ui.proReview.title}">Professional verification</a>
+                        <a th:if="${trainerReady}" class="dashboard-action" th:href="@{/trainer/verification}" th:text="#{ui.proReview.title}">Professional verification</a>
                     </div>
                 </div>
                 <div class="dashboard-status" aria-label="Trainer workspace" th:attr="aria-label=#{ui.02406}">
@@ -21,41 +20,18 @@
                 </div>
             </header>
 
-            <section th:if="${trainerReady}" class="trainer-client-priorities" aria-label="Clients" th:attr="aria-label=#{ui.02414}">
-                <a class="trainer-priority trainer-priority--requests" th:href="@{/trainer/clients#clientRequests}">
-                    <span class="trainer-priority__label" th:text="#{ui.02639}">Client requests</span>
-                    <strong class="trainer-priority__count" th:text="${pendingClientCount}">0</strong>
-                    <span class="trainer-priority__action" th:text="${pendingClientCount > 0} ? #{ui.00933} : #{ui.02642}">Review</span>
-                </a>
-                <a class="trainer-priority" href="#trainer-reviews">
-                    <span class="trainer-priority__label" th:text="#{ui.trainerHome.awaiting}">Awaiting review</span>
-                    <strong class="trainer-priority__count" th:text="${coaching.awaitingReview}">0</strong>
-                    <span class="trainer-priority__action" th:text="#{ui.trainerHome.submitted}">Submitted client check-ins</span>
-                </a>
-                <a class="trainer-priority trainer-priority--messages" th:href="@{/inbox}">
-                    <span class="trainer-priority__label" th:text="#{ui.trainerHome.unread}">Unread messages</span>
-                    <strong class="trainer-priority__count" th:text="${coaching.unreadMessages}">0</strong>
-                    <span class="trainer-priority__action" th:text="#{ui.02419}">Client conversations</span>
-                </a>
-                <a class="trainer-priority" th:href="@{/trainer/clients#currentClientsList}">
-                    <span class="trainer-priority__label" th:text="#{ui.02597}">Active clients</span>
-                    <strong class="trainer-priority__count" th:text="${activeClientCount}">0</strong>
-                    <span class="trainer-priority__action" th:text="#{ui.02415}">Manage clients</span>
-                </a>
-            </section>
-
             <section th:if="${!trainerReady}" class="trainer-review-queue dashboard-surface" aria-labelledby="trainer-verification-title">
                 <h2 id="trainer-verification-title" class="dashboard-section-title" th:text="#{ui.proReview.title}">Professional verification</h2>
                 <p class="dashboard-section-meta" th:text="#{ui.02646}">Your trainer account needs verification before you can manage clients.</p>
                 <a class="dashboard-action dashboard-action--primary" th:href="@{/trainer/verification}" th:text="#{ui.proReview.title}">Professional verification</a>
             </section>
 
-            <section th:if="${trainerReady}" id="trainer-reviews" class="trainer-review-queue dashboard-surface" aria-labelledby="trainer-reviews-title">
+            <section th:if="${trainerReady}" id="trainer-reviews" class="trainer-review-queue dashboard-surface dashboard-surface--featured" aria-labelledby="trainer-reviews-title">
                 <div class="dashboard-section-header">
                     <div>
                         <p class="trainer-review-queue__eyebrow" th:text="#{ui.trainerHome.coaching}">Coaching priorities</p>
                         <h2 id="trainer-reviews-title" class="dashboard-section-title" th:text="#{ui.trainerHome.reviewTitle}">Start with your clients</h2>
-                        <p class="dashboard-section-meta" th:text="#{ui.trainerHome.reviewHelp}">Oldest submitted check-ins appear first. Opening this page marks no messages read.</p>
+                        <p th:if="${!#lists.isEmpty(coaching.reviews)}" class="dashboard-section-meta" th:text="#{ui.trainerHome.reviewHelp}">Oldest submitted check-ins appear first. Opening this page marks no messages read.</p>
                     </div>
                     <a th:if="${!#lists.isEmpty(coaching.reviews)}" class="dashboard-action dashboard-action--primary"
                        th:href="@{/checkins/trainer-review/{id}(id=${coaching.reviews[0].id})}" th:text="#{ui.trainerHome.nextReview}">Review oldest check-in</a>
@@ -83,10 +59,33 @@
                 <p th:if="${coaching.awaitingReview > 5}" class="dashboard-section-meta" th:text="#{ui.trainerHome.showingFive}">Showing the five oldest. Review more check-ins from each client’s workspace.</p>
             </section>
 
+            <section th:if="${trainerReady}" class="trainer-client-priorities" aria-label="Clients" th:attr="aria-label=#{ui.02414}">
+                <a class="trainer-priority trainer-priority--requests" th:href="@{/trainer/clients#clientRequests}">
+                    <span class="trainer-priority__label" th:text="#{ui.02639}">Client requests</span>
+                    <strong class="trainer-priority__count" th:text="${pendingClientCount}">0</strong>
+                    <span class="trainer-priority__action" th:text="${pendingClientCount > 0} ? #{ui.00933} : #{ui.02642}">Review</span>
+                </a>
+                <a class="trainer-priority" href="#trainer-reviews">
+                    <span class="trainer-priority__label" th:text="#{ui.trainerHome.awaiting}">Awaiting review</span>
+                    <strong class="trainer-priority__count" th:text="${coaching.awaitingReview}">0</strong>
+                    <span class="trainer-priority__action" th:text="#{ui.trainerHome.submitted}">Submitted client check-ins</span>
+                </a>
+                <a class="trainer-priority trainer-priority--messages" th:href="@{/inbox}">
+                    <span class="trainer-priority__label" th:text="#{ui.trainerHome.unread}">Unread messages</span>
+                    <strong class="trainer-priority__count" th:text="${coaching.unreadMessages}">0</strong>
+                    <span class="trainer-priority__action" th:text="#{ui.02419}">Client conversations</span>
+                </a>
+                <a class="trainer-priority" th:href="@{/trainer/clients#currentClientsList}">
+                    <span class="trainer-priority__label" th:text="#{ui.02597}">Active clients</span>
+                    <strong class="trainer-priority__count" th:text="${activeClientCount}">0</strong>
+                    <span class="trainer-priority__action" th:text="#{ui.02415}">Manage clients</span>
+                </a>
+            </section>
+
             <details class="trainer-personal-day">
                 <summary th:text="#{ui.trainerHome.personal}">Your personal schedule and week</summary>
             <section class="mb-8 card-neon card--emerald dashboard-surface dashboard-surface--featured trainer-personal-schedule">
-                <div class="flex items-center gap-3 mb-6" data-site-tour="trainer-dashboard">
+                <div class="flex items-center gap-3 mb-6">
                     <div class="p-3 rounded-xl bg-emerald-400/10 border border-emerald-400/30">
                         <svg class="h-7 w-7 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />

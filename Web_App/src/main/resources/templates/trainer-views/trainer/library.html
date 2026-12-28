@@ -1,6 +1,6 @@
 <th:block xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(#{ui.02705}, null, ~{::content}, null)}">
 <div th:fragment="content" class="client-workspace-v2 trainer-library-hub-v2">
-    <header class="detail-header" data-site-tour="trainer-library">
+    <header class="detail-header">
         <div class="detail-header-content"><div><h1 class="detail-title" th:text="#{ui.02705}">Trainer library</h1><p class="detail-subtitle" th:text="#{ui.02706}"></p></div><a class="detail-btn-secondary" th:href="@{/trainer/clients}" th:text="#{ui.02985}">Clients</a></div>
         <p th:if="${libraryShared}" class="checkin-feedback" role="status" th:text="#{ui.library.shareSaved}"></p>
         <p th:if="${libraryShareError}" class="profile-editor-errors" role="alert" th:text="#{ui.library.shareError}"></p>

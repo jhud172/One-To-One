@@ -3,7 +3,7 @@
      id="platformPanelRoot"
      class="platform-panel-root"
      th:with="authUser=${@authHelper.getAuthenticatedUser()}"
-     th:attr="data-role=${authUser != null and authUser.role != null ? authUser.role : 'USER'}">
+     th:attr="data-help-label=#{ui.01546},data-role=${authUser != null and authUser.role != null ? authUser.role : 'USER'}">
     <div class="platform-panel" aria-label="Platform navigation panel" th:attr="aria-label=#{ui.02990}">
         <div class="platform-panel__rail">
             <button type="button"

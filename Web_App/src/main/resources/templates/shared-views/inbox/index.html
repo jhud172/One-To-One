@@ -8,7 +8,7 @@
     <input type="hidden" id="inbox_csrf_header" th:value="${_csrf != null ? _csrf.headerName : ''}" />
 
     <div id="inboxPage" class="role-surface role-surface__page inbox-v2" th:attr="data-role-surface=${roleSurface.roleKey}, data-load-error=#{ui.inbox.loadError}, data-send-error=#{ui.inbox.sendError}, data-locked=#{ui.inbox.locked}, data-payment-error=#{ui.02093}, data-sent=#{ui.inbox.sent}, data-read=#{ui.inbox.read}, data-view-attachment=#{ui.inbox.viewAttachment}, data-mark-read=#{ui.inbox.markRead}, data-conversation=#{ui.02083}, data-notification=#{ui.02002}, data-open=#{ui.00451}, data-unread-label=#{ui.inbox.unreadLabel}">
-        <section class="role-surface__header" data-site-tour="inbox">
+        <section class="role-surface__header">
             <div class="px-6 py-6 sm:px-8">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div class="min-w-0">

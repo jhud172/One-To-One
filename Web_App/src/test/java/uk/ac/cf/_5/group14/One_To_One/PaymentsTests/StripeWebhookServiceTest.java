@@ -10,6 +10,8 @@ import uk.ac.cf._5.group14.One_To_One.Payments.PaymentSubscriptionVerification;
 import uk.ac.cf._5.group14.One_To_One.Payments.StripeWebhookHandlingResult;
 import uk.ac.cf._5.group14.One_To_One.Payments.StripeWebhookEventStore;
 import uk.ac.cf._5.group14.One_To_One.Payments.StripeWebhookService;
+import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformPlan;
+import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscription;
 import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformSubscriptionService;
 
 import javax.crypto.Mac;
@@ -63,10 +65,18 @@ class StripeWebhookServiceTest {
 
         when(paymentProviderService.verifyCheckoutSession("cs_test_123"))
                 .thenReturn(new PaymentSubscriptionVerification(true, "Stripe", "cus_1", "sub_1", Instant.parse("2026-04-27T00:00:00Z"), "Subscription activated.", 9L, uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformPlan.MONTHLY));
+        var current = new PlatformSubscription();
+        current.setUserId(9L);
+        current.setProviderCustomerId("cus_1");
+        current.setProviderSubId("sub_1");
+        current.setPlan(PlatformPlan.MONTHLY);
+        when(platformSubscriptionService.activateSubscription(9L, PlatformPlan.MONTHLY, "cus_1", "sub_1",
+                Instant.parse("2026-04-27T00:00:00Z"))).thenReturn(current);
 
         StripeWebhookHandlingResult result = service.handleWebhook(payload, signature("whsec_test", payload, currentTimestamp()));
 
         assertThat(result.accepted()).isTrue();
+        assertThat(result.message()).contains("activated");
         verify(platformSubscriptionService).activateSubscription(
                 9L,
                 uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformPlan.MONTHLY,
@@ -225,6 +235,19 @@ class StripeWebhookServiceTest {
 
         assertThat(result.accepted()).isFalse();
         assertThat(result.message()).contains("signature");
+    }
+
+    @Test
+    void pastDueUpdateDoesNotReportACancelledSubscription() throws Exception {
+        var service = new StripeWebhookService(platformSubscriptionService, paymentProviderService, eventStore, Clock.systemUTC());
+        ReflectionTestUtils.setField(service, "webhookSecret", "whsec_test");
+        String payload = """
+                {"type":"customer.subscription.updated","data":{"object":{"id":"sub_overdue","status":"past_due"}}}
+                """;
+        var result = service.handleWebhook(payload, signature("whsec_test", payload, currentTimestamp()));
+        assertThat(result.accepted()).isTrue();
+        verify(platformSubscriptionService).markPaymentFailed("sub_overdue");
+        org.mockito.Mockito.verifyNoMoreInteractions(platformSubscriptionService);
     }
 
     private String currentTimestamp() {

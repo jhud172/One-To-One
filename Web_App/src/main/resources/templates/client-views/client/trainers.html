@@ -35,7 +35,7 @@
                     <article th:each="link : ${pausedLinks}" class="connection-row"><h3 th:text="${trainersById[link.trainerUserId] != null ? trainersById[link.trainerUserId].fullName : ''}"></h3><a th:href="@{/inbox}" th:text="#{ui.02083}">Messages</a></article>
                 </div>
             </section>
-            <section class="detail-card connection-directory" data-site-tour="client-trainers-search">
+            <section class="detail-card connection-directory">
                 <h2 th:text="#{ui.00257}">Find Trainer</h2><p th:text="#{ui.coaching.available(${#lists.size(trainers)})}"></p>
                 <form method="get" th:action="@{/client/trainers}" class="connection-search">
                     <label for="trainerSearch" th:text="#{ui.00258}">Search trainers</label>

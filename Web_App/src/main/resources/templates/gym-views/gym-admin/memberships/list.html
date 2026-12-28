@@ -1,6 +1,6 @@
 <th:block xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(${pageTitle} ?: #{ui.00989}, null, ~{::content}, null)}">
 <div th:fragment="content" class="gym-operations-v2 gym-products-v2 mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <header class="gym-roster-header" data-site-tour="gym-memberships">
+    <header class="gym-roster-header">
         <div><h1 th:text="#{ui.00974}"></h1><p th:text="#{ui.00975}"></p></div>
         <nav><a th:href="@{/gym/dashboard}" th:text="#{ui.00945}"></a><a class="btn btn--primary" th:href="@{/gym/admin/memberships/create(search=${search},state=${state},page=${productsPage.number},size=${pageSize})}" th:text="#{ui.00972}"></a></nav>
     </header>

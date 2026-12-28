@@ -1,0 +1,22 @@
+<th:block xmlns:th="http://www.thymeleaf.org"
+          th:replace="~{base :: layout(#{ui.01546}, ~{::styles}, ~{::content}, ~{::scripts})}">
+    <th:block th:fragment="styles">
+        <link rel="stylesheet" th:href="@{/css/bundles/assistant.css(v=${assetVersion})}">
+    </th:block>
+
+    <div th:fragment="content" class="help-centre">
+        <header class="help-centre__guide">
+            <h1 th:text="#{ui.01546}">Help centre</h1>
+            <p th:text="#{ui.01548}">Find fast answers about trainers, coaching, payments and privacy.</p>
+            <nav class="help-centre__links" th:attr="aria-label=#{ui.02380}">
+                <a th:href="@{/faq}" th:text="#{ui.01469}">Read common questions</a>
+                <a th:href="@{/support}" th:text="#{ui.01470}">Contact support</a>
+            </nav>
+        </header>
+        <th:block th:replace="~{universal-fragments/chat/chat-widget :: chatWidget}"></th:block>
+    </div>
+
+    <th:block th:fragment="scripts">
+        <script th:src="@{/js/chat/chat.js(v=${assetVersion})}" defer></script>
+    </th:block>
+</th:block>

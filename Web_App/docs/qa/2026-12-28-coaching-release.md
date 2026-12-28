@@ -1,0 +1,110 @@
+# One-to-One coaching release
+
+## Goal
+
+Help someone choose a verified trainer, pick up where they left off after sign-in and get to their first workout. Make it easy to see what Premium buys and manage renewal. Keep the public site fast and the signed-in tools focused on the next action. Deliver a verified web release with rollback evidence.
+
+The platform is UK-first. Only enabled, verified trainers belong in public results. One client can have one active coach. Keep payments inside the platform, feedback private by default and the mobile API compatible.
+
+## Discovery prompt
+
+> Work read-only. Confirm the One-To-One repository, branch, remote SHA, worktree changes, applicable instructions and the running service before drawing conclusions. Read the existing handoff, audit checklist, CI workflow, Render blueprints and current code. Separate local, staging and production evidence.
+>
+> Trace a guest from the homepage through the directory, comparison, trainer profile, sign-in and verification. Follow a client request through the trainer response, assigned workout, completion and consent to share feedback. Follow Premium from price display through checkout, payment failure, recovery and cancellation. Inspect the gym roster and support queues with the right roles.
+>
+> Check each step for a missing action, unsupported commercial claim, wrong account, keyboard trap, inaccessible state or avoidable network request. Compare a photo-led coaching page against the existing interactive mark with identical copy and screen sizes. Record the first trainer and price positions at mobile width. For revenue, propose testable hypotheses and name the evidence needed. Never manufacture a result.
+>
+> Return a prioritised table of routes, observed problems, source paths, dependencies, fixes and acceptance tests. Keep provider and ownership decisions separate from local development.
+
+## Implementation prompt
+
+> Use the accepted discovery findings and the batches below. Work in an isolated checkout based on the verified remote and reviewed web changes. Preserve unrelated work and the shared API. Give independent owners distinct files for the shared shell, authentication, billing and role dashboards. One integrator owns localisation, generated bundles and the final package. Use the pinned Java and Node toolchains and lockfiles. Do not edit compiled assets as the source of truth.
+>
+> Open on content. Remove the welcome, tour, replay controls, unsolicited chat and eager history requests. Retain optional Help, genuine account history, separate notifications and existing entitlement checks. Keep obsolete tour URLs harmless. Respect system appearance, explicit preferences and reduced motion. Preserve the interactive sculpture behind a deliberate action.
+>
+> Make trainer choice the first public action. Use listed trainers and visible reviews. Preserve comparison through sorting and filtering. Keep trainer selection through authentication with a short expiry and recheck before showing the profile. Never submit a request on return. Use the same price data at checkout and on the pricing page. Block duplicate purchases by current subscribers. Never grant a plan based solely on a browser return or profile form. Show disabled, demo and hosted provider states honestly.
+>
+> Give each role a useful next step based on its own data. Check loading, empty, denied, failed, retry, back and refresh states. Verify the integrated package with the checks below. Fix regressions at their source, document any remaining risk and count only accepted work. Keep blocked weight in the denominator.
+
+## Production prompt
+
+> Check the exact remote head, deployment branch, service identity, current live SHA, canonical domain, database schema and rollback destination. Review every staged path for scope and private content. Push only the verified candidate to the authorised repository and confirm the remote SHA and required Release gate. Never bypass branch protection.
+>
+> Before promotion, verify that the existing target is production and confirm rollback ownership, durable uploads, migration compatibility, restore evidence, provider test lifecycles and the public terms for the services actually sold. Use sandbox data for provider tests. Never substitute staging for production, incur charges or use real customer data for a test.
+>
+> Promote the tested commit only within the authorised release. Confirm remote deployment status, readiness, public HTTP responses, metadata and the principal journeys on the intended hostname. Revert to the last known good application if a release regression appears. Preserve additive schema changes until a tested data-safe rollback is available. If a dependency is missing, state what failed and continue all independent checks. Report candidate, CI, staging and live results separately.
+
+## Acceptance ledger
+
+| Batch | Weight | Acceptance evidence |
+| --- | ---: | --- |
+| Inventory | 10% | Branch, prior work, public routes, role boundaries, existing service evidence and release risks recorded |
+| Direct entry | 15% | No tour, replay, floating launcher or chat resources on ordinary routes. Optional Help works for guests and members |
+| Trainer choice | 20% | Visible filters, shortlist up to three, recoverable selection, explicit review, expired and unlisted trainer checks |
+| Subscriptions | 15% | Consistent prices and benefits, existing-plan guards, provider verification, retry, overdue and renewal management tests |
+| Role workflows | 15% | Client assignment, trainer review, gym queue filters and admin tickets checked with appropriate permissions |
+| Quality | 15% | Clean package, complete suite, localised templates, browser journeys, accessibility and measured performance |
+| Release | 10% | Scoped remote SHA, CI acceptance, provider and data readiness, verified deployment and rollback path |
+
+## Evidence from 28 December 2026
+
+The release branch starts from `79802658` on `main`. Commit `aa1bdbcb` isolates 127 pre-existing website files reviewed for the release. The comparison below uses this local web baseline. Neither the mobile project nor unrelated workspace settings are part of the release.
+
+| Check | Observed locally |
+| --- | --- |
+| Homepage at 390 × 844 | Median transfer fell from 528,202 to 336,833 bytes across three fresh Chromium sessions per package, a 36.2% reduction. Requests fell from 30 to 28. No chat, tour, 3D bundle or model loaded on entry. |
+| Directory at 390 × 844 | First trainer card moved from 960 to 478 px from the top. The price moved from 1,167 to 705 px. Both were visible without scrolling on the tested phone layout. |
+| Guest and client | Chromium passed at 390 and 1,366 px. Checked the opt-in 3D view and focus return, filters, empty results, comparison across filters, clearing, Help, sign-in to the selected trainer without automatic submission and the obsolete tutorial URL. Comparison also worked at 320 px with JavaScript disabled. |
+| Other roles | Checked 15 dashboard links for trainers, gyms and administrators. At 320, 390 and 1,440 px there was no horizontal page overflow. Queue filters opened on the expected records. |
+| Packages and copy | Both npm installs used their lockfiles. The frontend build, six 3D clock tests, two DOM safety tests and all 42 localisation bundle checks passed. Template extraction found no missing eligible copy. The local JAR matched all 498 source assets, templates and properties checked. |
+| Packaged browser gate | Passed 96 responsive cases, 24 axe cases with no serious or critical findings, six throttled journeys and six Lighthouse checks. Median homepage LCP was 1,772 ms across three Slow 4G samples with 4× CPU slowdown. CLS was zero. |
+| Lighthouse | Performance scores were 92 for the homepage, 96 for sign-in, 79 for the client, 91 for the trainer and gym and 95 for the administrator. All six scored 100 for accessibility and best practices. Both public pages scored 100 for SEO. The earlier concurrent run missed the performance floor on two pages. The repeat used the original thresholds after deferring off-screen images. |
+| Java | The full local suite passed 1,149 tests in 223 suites with no skips. After the final webhook configuration guard, all 55 payment tests passed and the JAR rebuilt. New hosted checkouts require the provider key and webhook signing secret. Local simulation and existing subscription management retain their separate paths. |
+
+These are local measurements on synthetic data. Each transfer sample includes the navigation and completed resources 650 ms after load. The checks use a local database and simulated payments. Template key parity does not establish translation quality. Use the [Release gate history](https://github.com/jhud172/One-To-One/actions/workflows/release-gate.yml?query=branch%3AJames%2Fone-to-one-coaching-upgrade) for the clean Linux checkout and packaged browser tests.
+
+The production release remains on hold. Only a separate staging service responded to the readiness check. No release was deployed there. The deployment blueprints alone do not identify a live production service. The policies linked from checkout still require approved copy. The current terms pages show that review is pending.
+
+## Reproduce locally
+
+Run from `Web_App` with Java 21, Node 22.22.2 and npm 11.11.0. Use a disposable local checkout without live provider settings. The test card provider switch below belongs only to the loopback preview.
+
+```powershell
+npm ci
+npm ci --prefix tools/playwright-local
+npm run build:frontend
+npm run test:dom
+npm run test:3d
+npm run i18n:check
+.\gradlew.bat test bootJar --no-daemon
+java -jar build/libs/one-to-one.jar --spring.profiles.active=local --server.address=127.0.0.1 --server.port=18429 --app.site.base-url=http://127.0.0.1:18429 --app.email.provider=none --app.sms.provider=console --app.ai.enabled=false --app.payments.stripe.secret-key=false
+```
+
+In a second PowerShell session with the repository Playwright runtime installed, run the following against the same package.
+
+```powershell
+$env:AUDIT_BASE_URL = 'http://127.0.0.1:18429'
+node tools/qa/coaching-journey.mjs
+npm run qa:release
+```
+
+Keep screenshots and raw reports in ignored `output/playwright` folders. Never publish cookies, contact details, account histories or provider configuration. The December 15 local handoff is historical evidence. Its preview URL and results do not identify this build.
+
+## Measuring the outcome
+
+Compare visits to the directory, trainer profile reviews, explicit requests, accepted coaching relationships and first completed workouts. For Premium, compare checkout starts with confirmed activations, overdue payments and cancellations. Report the denominator and the time window. Use authorised aggregate data only. A click is not a sale. No revenue change has been measured.
+
+## Release dependencies
+
+The documented staging readiness endpoint responded with HTTP 200. The production decision in [Phase 4](../../../PHASE4_PRODUCTION_READINESS.md) still requires confirmed ownership, topology and provider evidence. The [staging runbook](../phase4-staging-runbook.md) describes staging only. Confirm the public base URL before trusting share links. Validate the V12 additive feedback migration on the target schema before serving the candidate, including the default of no sharing for existing workouts.
+
+Test overlapping first-time checkout sessions across plans and time windows before enabling real payments. Current retry protection covers the same member and plan in one five-minute window. Existing subscribers are blocked. A durable reservation across first-time checkout sessions is a separate release risk.
+
+## Next goal for paid launch and retention
+
+Make it possible to complete one paid checkout, start coaching and come back for the next session with confidence. Keep this work separate from the candidate above. Verify each step in an approved sandbox before promotion.
+
+1. **One open Premium checkout per member (35%).** Persist a reservation before opening a provider session. Reuse it on retries. Reconcile abandoned, expired and completed sessions before accepting a different plan. Prove simultaneous monthly and annual checkouts, delayed callbacks, provider failure and recovery across restarts. No scenario may create two billable subscriptions.
+2. **Launch checks (30%).** Verify the target domain, approved policies, provider events, delivery, database restore, durable uploads and rollback. Rehearse a cancellation and renewal failure with test credentials. Retain evidence without private payloads.
+3. **A reliable route to the first workout (25%).** Show actual trainer availability where supplied, handle time zones and stale slots and keep the existing request route when there is no schedule. Follow a request through acceptance, a first assignment and private completion. Provide a clear return to the next scheduled session.
+4. **Evidence of value (10%).** Compare the authorised aggregate counts above over equivalent periods. Check that staff, test accounts and repeated attempts do not inflate results. Keep raw personal data and workout content out of reports.

@@ -1,5 +1,4 @@
 /* Shared primitives only: route composition belongs in its page stylesheet. */
-body.version-two.has-platform-panel:has(#platformPanelTrack [data-action="charlie"]) #chatFab,
 body.version-two.has-platform-panel:has(#platformPanelTrack [data-action="actions"]) #quickActionsToggle {
     display: none;
 }

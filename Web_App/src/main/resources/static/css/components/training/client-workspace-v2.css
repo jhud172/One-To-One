@@ -347,3 +347,6 @@ body.version-two .client-workspace-v2 { width: 100%; max-width: 80rem; margin-in
 .review-workspace-v2 :is(input, textarea, button, a, fieldset):focus-visible,
 .review-workspace-v2 label:has(input:focus-visible) { outline: 2px solid var(--v2-accent); outline-offset: 3px; }
 .review-workspace-v2 textarea { scroll-margin-top: 7rem; }
+
+/* The sign-in return link should show the trainer's identity above the action. */
+.trainer-portfolio-v2 #request-trainer { scroll-margin-block-start: 7.5rem; }

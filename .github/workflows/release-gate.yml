@@ -35,7 +35,7 @@ jobs:
       - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: "22.22.0"
+          node-version-file: Web_App/.nvmrc
           cache: npm
           cache-dependency-path: |
             Web_App/package-lock.json
@@ -43,6 +43,7 @@ jobs:
 
       - name: Install JavaScript dependencies
         run: |
+          npm install --global npm@11.11.0
           npm ci
           npm ci --prefix tools/playwright-local
 
@@ -50,8 +51,12 @@ jobs:
         working-directory: Web_App/tools/playwright-local
         run: npx playwright install --with-deps chromium
 
-      - name: Build frontend assets and check the 3D clock
-        run: npm run build:frontend && npm run test:3d
+      - name: Build the frontend and check the 3D clock, DOM and translations
+        run: |
+          npm run build:frontend
+          npm run test:3d
+          npm run test:dom
+          npm run i18n:check
 
       - name: Run Java tests and build the release artefact
         run: |
@@ -64,6 +69,10 @@ jobs:
           test -n "$APP_JAR"
           java -jar "$APP_JAR" \
             --spring.profiles.active=local \
+            --app.email.provider=none \
+            --app.sms.provider=console \
+            --app.ai.enabled=false \
+            --app.payments.stripe.secret-key=false \
             --server.port=8081 > "$RUNNER_TEMP/one-to-one.log" 2>&1 &
           APP_PID=$!
           trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
@@ -79,6 +88,7 @@ jobs:
             sleep 2
           done
 
+          node tools/qa/coaching-journey.mjs
           npm run qa:release
 
       - name: Upload release-gate evidence

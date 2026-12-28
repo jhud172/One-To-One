@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { key: "gym-dashboard", label: "Gym dashboard", href: "/gym/dashboard", icon: "grid", roles: ["GYM_ADMIN"] },
         { key: "admin-dashboard", label: "Operations", href: "/admin/dashboard", icon: "grid", roles: ["PLATFORM_ADMIN", "SUPER_ADMIN"] },
         { key: "calendar", label: "Calendar", href: "/calendar", icon: "calendar", roles: ["USER", "CLIENT", "TRAINER"] },
-        { key: "charlie", label: "Charlie", href: "#charlie", icon: "spark", roles: ["USER", "CLIENT", "TRAINER", "GYM_ADMIN", "PLATFORM_ADMIN", "SUPER_ADMIN"] },
+        { key: "help", label: root.dataset.helpLabel || "Help centre", href: "/faq?ask=true", icon: "help", roles: ["USER", "CLIENT", "TRAINER", "GYM_ADMIN", "PLATFORM_ADMIN", "SUPER_ADMIN"] },
         { key: "actions", label: "Action Hub", href: "#actions", icon: "bolt", roles: ["USER", "CLIENT", "TRAINER"] },
         { key: "client-workouts", label: "My workouts", href: "/workout-management", icon: "dumbbell", roles: ["USER", "CLIENT"] },
         { key: "trainer-workouts", label: "Workout studio", href: "/workouts", icon: "dumbbell", roles: ["TRAINER"] },
@@ -63,6 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ];
 
     const iconPaths = {
+        help: "<circle cx='12' cy='12' r='9' fill='none' stroke='currentColor' stroke-width='1.8'/><path d='M9 9a3 3 0 1 1 4 2.83 1.5 1.5 0 0 0-1 1.42V14m0 3h.01' fill='none' stroke='currentColor' stroke-linecap='round' stroke-width='1.8'/>",
         grid: "<path d='M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round'/>",
         calendar: "<path d='M7 3v4M17 3v4M4 9h16M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'/>",
         spark: "<path d='M13 2 5 14h5l-1 8 8-12h-5z' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linejoin='round'/>",
@@ -93,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function normalizeState(input) {
         const validKeys = new Set(available.map(action => action.key));
         const selected = Array.isArray(input.selected)
-            ? input.selected.filter(key => validKeys.has(key)).slice(0, 7)
+            ? input.selected.map(key => key === "charlie" ? "help" : key).filter(key => validKeys.has(key)).slice(0, 7)
             : [];
         return {
             selected: selected.length ? selected : defaultKeys,
@@ -121,11 +122,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 link.className = "platform-panel__action";
                 link.href = action.href;
                 link.dataset.action = action.key;
-                if (action.key === "charlie" || action.key === "actions") {
-                    link.setAttribute("aria-controls", action.key === "charlie" ? "chatPanel" : "quickActionsShelf");
+                if (action.key === "actions") {
+                    link.setAttribute("aria-controls", "quickActionsShelf");
                     link.setAttribute("aria-expanded", "false");
                 }
-                link.innerHTML = `${renderIcon(action)}<span>${action.label}</span>`;
+                link.innerHTML = `${renderIcon(action)}<span></span>`;
+                link.querySelector("span").textContent = action.label;
                 link.addEventListener("click", handleActionClick);
                 track.appendChild(link);
             });
@@ -141,8 +143,9 @@ document.addEventListener("DOMContentLoaded", () => {
             item.innerHTML = `
                 <input type="checkbox" value="${action.key}" ${selected.has(action.key) ? "checked" : ""}>
                 <span class="platform-panel-option__icon">${renderIcon(action)}</span>
-                <span class="platform-panel-option__label">${action.label}</span>
+                <span class="platform-panel-option__label"></span>
             `;
+            item.querySelector(".platform-panel-option__label").textContent = action.label;
             const input = item.querySelector("input");
             input.addEventListener("change", () => toggleAction(action.key, input.checked));
             options.appendChild(item);
@@ -190,14 +193,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function handleActionClick(event) {
         const key = event.currentTarget.dataset.action;
-        if (key === "charlie") {
-            event.preventDefault();
-            if (typeof window.toggleChatPanel === "function") {
-                window.toggleChatPanel(event.currentTarget);
-            } else {
-                document.getElementById("chatFab")?.click();
-            }
-        }
         if (key === "actions") {
             event.preventDefault();
             if (typeof window.toggleQuickActionsShelf === "function") {

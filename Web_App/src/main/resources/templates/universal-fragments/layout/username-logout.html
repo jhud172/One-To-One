@@ -198,12 +198,9 @@
                                 <th:block th:text="#{ui.00567}">View profile</th:block>
                                 <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10h12M12 6l4 4-4 4"/></svg>
                             </a>
-                            <a th:href="@{/tutorial(restart=true)}"
-                               data-site-tour-replay
-                               class="floating-profile-card__action"
-                               aria-label="Replay website tour" th:attr="aria-label=#{ui.03026}">
-                                <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a7 7 0 1 0 2.3-5.2"/><path d="M3 3v5h5"/></svg>
-                                <th:block th:text="#{ui.03027}">Tour</th:block>
+                            <a th:href="@{/faq(ask=true)}" class="floating-profile-card__action">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.83 1.5 1.5 0 0 0-1 1.42V14m0 3h.01"/></svg>
+                                <th:block th:text="#{ui.01546}">Help centre</th:block>
                             </a>
                         </div>
 

@@ -11,7 +11,7 @@
             <div class="pointer-events-none absolute -bottom-16 left-12 h-72 w-72 rounded-full bg-indigo-500/10 blur-3xl"></div>
 
                 <div id="coachChat"
-                     th:attr="data-premium=${isPremium}, data-limit=${dailyLimit}, data-used=${dailyUsed}, data-remaining=${dailyRemaining}, data-days=#{ui.00539}, data-tasks=#{ui.01908}, data-workouts=#{ui.01909}, data-missed=#{ui.charlie.missed}, data-left-today=#{ui.01875}, data-loading=#{ui.02551}, data-no-messages=#{ui.02005}, data-new-chat=#{ui.01868}, data-greeting=#{ui.01883}, data-error=#{ui.charlie.error}"
+                     th:attr="data-premium=${isPremium}, data-limit=${dailyLimit}, data-used=${dailyUsed}, data-remaining=${dailyRemaining}, data-days=#{ui.00539}, data-tasks=#{ui.01908}, data-workouts=#{ui.01909}, data-missed=#{ui.charlie.missed}, data-left-today=#{ui.01875}, data-loading=#{ui.02551}, data-no-messages=#{ui.02005}, data-new-chat=#{ui.01868}, data-error=#{ui.charlie.error}"
                      class="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)_260px]">
 
                     <!-- Left sidebar: Conversations -->
@@ -42,7 +42,7 @@
                     <!-- Centre: Chat panel -->
                     <section class="chat-main rounded-2xl border border-slate-200/70 bg-white/90 shadow-lg backdrop-blur dark:border-slate-800/60 dark:bg-slate-950/80"
                              th:classappend="${isPremium} ? ' ring-1 ring-emerald-500/20 shadow-emerald-500/10' : ''">
-                        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 px-6 py-4 dark:border-slate-800/60" data-site-tour="charlie">
+                        <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 px-6 py-4 dark:border-slate-800/60">
                             <div>
                                 <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100" th:text="#{ui.01870}">Charlie — Pro Command Centre</h1>
                                 <p class="text-sm text-slate-500 dark:text-slate-400" th:text="#{ui.01871}">Context-aware assistant, always on.</p>
@@ -84,9 +84,8 @@
                             </div>
                             <div class="relative flex min-h-[60vh] flex-col">
                                 <div id="coachMessages" role="log" aria-live="polite" aria-relevant="additions text" th:attr="aria-label=#{ui.01866}" class="flex-1 space-y-4 overflow-auto px-6 py-6 text-sm">
-                                    <!-- Personalised zero-blank greeting (server-rendered) -->
-                                    <div th:if="${chatSummary != null}" id="chatGreetingCard" class="chat-greeting-card">
-                                        <div class="chat-greeting-card__title" th:text="${chatSummary.greeting()}">Good morning</div>
+                                    <!-- Current training summary -->
+                                    <div th:if="${chatSummary != null}" id="chatTrainingSummary" class="chat-greeting-card">
                                         <div class="chat-greeting-card__stats">
                                             <span class="chat-stat-pill">
                                                 <th:block th:text="#{ui.01878}">✓ Tasks</th:block>
@@ -108,11 +107,6 @@
                                                 Start your streak today!
                                             </span>
                                         </div>
-                                    </div>
-                                    <!-- Fallback if no summary -->
-                                    <div th:if="${chatSummary == null}"
-                                         class="rounded-2xl border border-slate-200/70 bg-slate-50 px-4 py-3 text-slate-700 shadow-sm dark:border-slate-800/60 dark:bg-slate-900/60 dark:text-slate-200" th:text="#{ui.01883}">
-                                        Ask about workouts, planning, or tomorrow's momentum.
                                     </div>
                                 </div>
 

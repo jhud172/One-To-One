@@ -117,16 +117,14 @@ class DashboardConsistencyContractTest {
     }
 
     @Test
-    void dashboardTourKeepsAVisibleFocusIndicatorAndTouchSizedSkipAction() throws IOException {
-        String stylesheet = read("src/main/resources/static/css/components/tutorial/site-tour.css");
+    void dashboardOpensWithoutATourAndHelpKeepsKeyboardFocusVisible() throws IOException {
+        String base = read("src/main/resources/templates/base.html");
+        String account = read("src/main/resources/templates/universal-fragments/layout/username-logout.html");
+        String style = read("src/main/resources/static/css/components/chat/chat-widget.css");
 
-        assertThat(stylesheet)
-                .contains(".site-tour__button:focus,")
-                .contains(".site-tour__skip:focus,")
-                .contains("min-width: 2.75rem")
-                .contains("min-height: 2.75rem")
-                .contains("outline: 3px solid var(--tour-accent-soft)")
-                .contains("outline-offset: 2px");
+        assertThat(base).doesNotContain("siteTour", "site-tour", "tutorial.css", "chatWidget");
+        assertThat(account).doesNotContain("/tutorial", "data-site-tour-replay").contains("@{/faq(ask=true)}");
+        assertThat(style).contains(":focus-visible", "outline: 3px solid currentColor", "outline-offset: 2px");
     }
 
     @Test

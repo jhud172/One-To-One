@@ -2287,3 +2287,10 @@ body.version-two .navheader .floating-profile-card__top .floating-profile-card__
   padding: .35rem .45rem; border-radius: .4rem;
   background: var(--v2-surface); color: var(--v2-ink); text-shadow: none;
 }
+
+/* Public navigation fits before the larger account controls do. */
+@media (min-width: 1152px) and (max-width: 1377px) {
+    .navheader__bar.navheader-bar-guest { grid-template-areas: "brand nav banner"; }
+    .navheader__bar.navheader-bar-guest .navheader__nav-slot { display: flex; }
+    .navheader__bar.navheader-bar-guest .navheader__toggle-slot { display: none; }
+}

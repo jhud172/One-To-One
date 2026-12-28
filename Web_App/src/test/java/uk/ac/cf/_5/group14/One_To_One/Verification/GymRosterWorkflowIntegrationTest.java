@@ -108,6 +108,10 @@ class GymRosterWorkflowIntegrationTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
             assertThat(dashboard.selectFirst("h1").text()).contains("Owned operations gym");
             assertThat(dashboard.select(".gym-operations-metrics dd").eachText()).startsWith("27", "14", "7", "7");
+            assertThat(dashboard.select(".gym-operations-next a").eachAttr("href"))
+                    .containsExactly("/gym/admin/trainers?review=NEEDS_INFO#trainer-results");
+            assertThat(dashboard.select(".gym-operations-metrics a").eachAttr("href"))
+                    .contains("/gym/admin/trainers?review=PENDING#trainer-results");
             assertThat(dashboard.select(".gym-operational-calendar[open]")).isEmpty();
         }
         var second = Jsoup.parse(mvc.perform(get("/gym/admin/trainers").param("lang", "en").param("page", "2").with(user(admin.getUsername()).roles("GYM_ADMIN")))

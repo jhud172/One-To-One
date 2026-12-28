@@ -274,7 +274,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if (request !== conversationRequest) return;
             activeId = id;
             clearMessages();
-            if (!data.length) addMessage("assistant", copy("greeting"));
             data.forEach(m => addMessage(m.role === "user" ? "user" : "assistant", m.content));
             announce("");
         } catch {
@@ -310,8 +309,8 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             if (!activeId) await createConversation();
             if (!activeId) throw new Error("conversation-missing");
-            const greetingCard = document.getElementById("chatGreetingCard");
-            if (greetingCard) greetingCard.hidden = true;
+            const trainingSummary = document.getElementById("chatTrainingSummary");
+            if (trainingSummary) trainingSummary.hidden = true;
             userRow = addMessage("user", text);
             addTyping();
             const res = await fetch(`/chat/conversations/${activeId}/messages`, {

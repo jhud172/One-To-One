@@ -166,11 +166,11 @@
             </div>
 
             <div class="cd-cta-row cd-cta-row--left">
-                <a th:href="@{/chat}" class="cd-button-chip" th:text="#{ui.00446}">Open coach</a>
+                <a th:href="@{/faq(ask=true)}" class="cd-button-chip" th:text="#{ui.00413}">Help</a>
                 <a th:if="${trainerRail.messageHref != null}" th:href="@{${trainerRail.messageHref}}" class="cd-button-chip cd-button-chip--solid" th:text="#{ui.00447}">Message trainer</a>
                 <a th:href="@{${trainerRail.planHref}}" class="cd-button-chip" th:text="${trainerRail.state == 'ACTIVE' ? #messages.msg(trainerRail.planCtaLabel) : trainerRail.planCtaLabel}">Open coaching plan</a>
                 <a th:if="${trainerRail.state == 'ACTIVE'}" th:href="@{/client/assigned-plan}" class="cd-button-chip" th:text="#{ui.plan.library}">Coach programme library</a>
-                <a th:href="@{${trainerRail.manageHref}}" class="cd-button-chip" th:text="#{ui.00448}">Manage</a>
+                <a th:if="${trainerRail.manageHref != trainerRail.planHref}" th:href="@{${trainerRail.manageHref}}" class="cd-button-chip" th:text="#{ui.00448}">Manage</a>
             </div>
         </section>
     </th:block>
@@ -319,7 +319,7 @@
                     <div class="cd-cta-row cd-cta-row--left">
                         <a th:if="${trainerRail.messageHref != null}" th:href="@{${trainerRail.messageHref}}" class="cd-button-chip cd-button-chip--solid" th:text="#{ui.00447}">Message trainer</a>
                         <a th:href="@{${trainerRail.planHref}}" class="cd-button-chip" th:text="${trainerRail.state == 'ACTIVE' ? #messages.msg(trainerRail.planCtaLabel) : trainerRail.planCtaLabel}">Open coaching plan</a>
-                        <a th:href="@{${trainerRail.manageHref}}" class="cd-button-chip" th:text="#{ui.00465}">Manage coaching</a>
+                        <a th:if="${trainerRail.manageHref != trainerRail.planHref}" th:href="@{${trainerRail.manageHref}}" class="cd-button-chip" th:text="#{ui.00465}">Manage coaching</a>
                     </div>
                 </div>
             </div>
@@ -399,7 +399,7 @@
         <h1 class="sr-only" th:text="#{ui.00480}">Client dashboard</h1>
 
         <section aria-label="Action hub" class="cd-panel cd-action-hub" data-action-hub th:attr="aria-label=#{ui.00481}">
-            <div class="cd-panel__header cd-panel__header--split" data-site-tour="client-dashboard">
+            <div class="cd-panel__header cd-panel__header--split">
                 <div class="cd-action-hub__intro">
                     <div class="cd-section-head">
                         <p class="cd-kicker" th:text="#{ui.00482}">Action Hub</p>
@@ -407,7 +407,7 @@
                     </div>
                     <div th:if="${actionHub.primaryCard != null}" class="cd-action-hub__route">
                         <p class="cd-action-hub__route-label" th:text="${actionHub.primaryCard.supportTitle}">Route</p>
-                        <p class="cd-action-hub__route-copy" th:text="${actionHub.primaryCard.supportText}">Clear the most time-sensitive task before the rest of the board fans out.</p>
+                        <p class="cd-action-hub__route-copy" th:text="${actionHub.primaryCard.supportText}">Open today’s calendar to complete or reschedule this task.</p>
                     </div>
                 </div>
                 <div class="cd-segmented cd-segmented--slider" role="navigation" aria-label="Action hub views" data-selected-tab="recommended" th:attr="aria-label=#{ui.00483}">

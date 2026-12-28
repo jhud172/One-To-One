@@ -3,7 +3,7 @@
     th:fragment="chatWidget"
     id="chatWidget"
     th:with="authUser=${@authHelper.getAuthenticatedUser()}, isPremium=${authUser != null ? @platformSubscriptionService.isPremium(authUser.id, @systemClock) : false}"
-    th:attr="data-premium=${isPremium},data-role=${authUser != null and authUser.role != null ? authUser.role.name() : 'GUEST'}">
+    th:attr="data-premium=${isPremium}">
 
     <input type="hidden" id="chat_csrf" name="chat_csrf"
            th:value="${_csrf != null ? _csrf.token : ''}"/>
@@ -15,8 +15,8 @@
          th:attr="data-authenticated=${#authorization.expression('isAuthenticated()')}"></div>
 
     <div id="chatLocalisation" hidden>
-        <span data-chat-copy="openCharlie" th:text="#{ui.02942}">Open Charlie</span>
-        <span data-chat-copy="closeCharlie" th:text="#{ui.02946}">Close Charlie</span>
+        <span data-chat-copy="error" th:text="#{ui.02728}">An error occurred. Please try again.</span>
+        <span data-chat-copy="loading" th:text="#{ui.02551}">Loading...</span>
         <span data-chat-copy="expandedAttachment" th:text="#{ui.02974}">Expanded chat attachment</span>
         <span data-chat-copy="attachedImage" th:text="#{ui.03033}">Attached image</span>
         <span data-chat-copy="image" th:text="#{ui.03034}">image</span>
@@ -43,71 +43,36 @@
         <span data-chat-copy="removeAttachment" th:text="#{ui.03055}">Remove attachment</span>
     </div>
 
-    <button type="button"
-            class="chat-fab-premium"
-            id="chatFab"
-            aria-label="Open Charlie"
-            aria-controls="chatPanel"
-            aria-expanded="false" th:attr="aria-label=#{ui.02942}">
-        <span class="chat-fab-pulse-ring" aria-hidden="true"></span>
-        <span class="chat-fab-notification-dot" id="chatNotificationDot"></span>
-        <span id="chatUnreadBadge"
-              class="chat-fab-unread-badge pointer-events-none absolute hidden min-w-[1.25rem] items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-semibold text-white shadow-lg"
-              aria-live="polite"></span>
-        <span class="chat-fab-icon" aria-hidden="true">
-            <img th:src="@{/img/chat/charlie-avatar.svg}" src="/img/chat/charlie-avatar.svg" alt=""
-                 class="chat-fab-avatar" loading="lazy" decoding="async" draggable="false" />
-        </span>
-    </button>
-
-    <div id="chatToastRegion"
-         class="fixed bottom-[5rem] right-4 sm:bottom-[6.5rem] sm:right-6 z-50 flex w-[22.5rem] max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-3rem)] flex-col gap-2">
-    </div>
-
-    <section id="chatPanel" aria-hidden="true" inert hidden
-              class="chat-panel-premium">
+    <section id="chatPanel" class="chat-panel-premium" aria-labelledby="helpChatTitle">
         <header class="chat-header-premium">
             <div class="chat-header-top">
                 <div class="chat-title-section">
-                    <div class="chat-badge-premium" aria-hidden="true">
-                        <img th:src="@{/img/chat/charlie-avatar.svg}" src="/img/chat/charlie-avatar.svg"
-                             alt="" class="chat-header-avatar" loading="lazy" decoding="async" />
-                    </div>
                     <div class="chat-title-text">
-                        <div class="chat-title-main" th:text="#{ui.02943}">Charlie</div>
+                        <h2 id="helpChatTitle" class="chat-title-main" th:text="#{ui.02943}">Charlie</h2>
                         <div class="chat-title-subtitle" th:text="#{ui.02944}">One To One AI Assistant</div>
                     </div>
                 </div>
 
                 <div class="chat-header-actions">
+                    <a sec:authorize="isAuthenticated()" th:href="@{/chatv2/history}"
+                       class="help-centre__history" th:text="#{ui.charlie.history}">History</a>
                     <button type="button"
                             class="chat-icon-btn-premium chat-tooltip-below"
                             id="chatClear"
-                            data-tooltip="Clear chat"
                             aria-label="Clear coach history"
+                            disabled
                             aria-haspopup="dialog"
                             aria-expanded="false"
-                            aria-controls="chatInlineClearConfirm" th:attr="aria-label=#{ui.02945}">
+                            aria-controls="chatInlineClearConfirm" th:attr="aria-label=#{ui.02945},data-tooltip=#{ui.02945}">
                         <svg viewBox="0 0 24 24" aria-hidden="true" class="chat-icon-svg">
                             <path d="M9 3h6m-9 4h12m-9 0v10m6-10v10M8 7l.6 11.2A2 2 0 0 0 10.6 20h2.8a2 2 0 0 0 2-1.8L16 7"
-                                  fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
-                        </svg>
-                    </button>
-                    <button type="button"
-                            class="chat-icon-btn-premium chat-tooltip-below"
-                            id="chatClose"
-                            data-tooltip="Close"
-                            aria-label="Close Charlie" th:attr="aria-label=#{ui.02946}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" class="chat-icon-svg">
-                            <path d="M6 6l12 12M18 6L6 18"
                                   fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
                         </svg>
                     </button>
                 </div>
             </div>
 
-            <div class="chat-tabs-premium"
-                 th:classappend="${#authorization.expression('isAuthenticated()')} ? ' chat-tabs-premium--member' : ' chat-tabs-premium--guest'"
+            <div sec:authorize="isAuthenticated()" class="chat-tabs-premium chat-tabs-premium--member"
                  aria-label="Charlie workspace" th:attr="aria-label=#{ui.02947}">
                 <button type="button"
                         id="chatTabNormal"
@@ -165,82 +130,28 @@
             </div>
         </header>
 
-        <div id="chatInlineToast" class="hidden border-b border-slate-200/60 bg-slate-50 px-4 py-2 text-xs text-slate-600 dark:border-slate-700/60 dark:bg-slate-900 dark:text-slate-200"></div>
+        <div id="chatInlineToast" role="status" class="hidden border-b border-slate-200/60 bg-slate-50 px-4 py-2 text-xs text-slate-600 dark:border-slate-700/60 dark:bg-slate-900 dark:text-slate-200"></div>
 
         <div class="chat-panel-content-wrapper" id="chatPanelContent" data-view="chat" data-clear-confirm="false">
             <div class="chat-panel-views" id="chatPanelViews">
                 <div id="chatChatView" class="chat-view-pane chat-view-pane-chat">
-                    <div class="chat-conversation-premium" id="chatBody">
-                        <div class="chat-message-wrapper assistant"
-                             th:if="${#authorization.expression('isAuthenticated()') and authUser != null and authUser.role != null and authUser.role.name() == 'CLIENT' and isPremium}">
-                            <div class="chat-message-bubble" id="charlieWelcome" th:text="#{ui.02953}">
-                                Welcome back. I am Charlie, your premium One To One assistant. I can guide your training, progress, planning, and platform navigation in real time. Choose your style in Pro Chat: trainer, friend, or professional.
-                            </div>
-                        </div>
-
-                        <div class="chat-message-wrapper assistant"
-                             th:if="${#authorization.expression('isAuthenticated()') and authUser != null and authUser.role != null and authUser.role.name() == 'CLIENT' and !isPremium}">
-                            <div class="chat-message-bubble" id="charlieWelcome" th:text="#{ui.02954}">
-                                Welcome back. I am Charlie, your One To One client assistant. You have 15 prompts per day on Starter access. I can answer questions, explain features, and guide you to pages like subscriptions, goals, and calendar.
-                            </div>
-                        </div>
-
-                        <div class="chat-message-wrapper assistant"
-                             th:if="${#authorization.expression('isAuthenticated()') and authUser != null and authUser.role != null and authUser.role.name() == 'TRAINER' and isPremium}">
-                            <div class="chat-message-bubble" id="charlieWelcome" th:text="#{ui.02955}">
-                                Welcome coach. I am Charlie, your premium trainer assistant. I can help you manage client workflows, planning, and platform navigation while keeping responses secure and professional.
-                            </div>
-                        </div>
-
-                        <div class="chat-message-wrapper assistant"
-                             th:if="${#authorization.expression('isAuthenticated()') and authUser != null and authUser.role != null and authUser.role.name() == 'TRAINER' and !isPremium}">
-                            <div class="chat-message-bubble" id="charlieWelcome" th:text="#{ui.02956}">
-                                Welcome coach. I am Charlie. You have 15 prompts per day on Starter access. I can help with client guidance, page navigation, and feature walkthroughs, but advanced in-app actions require Premium.
-                            </div>
-                        </div>
-
-                        <div class="chat-message-wrapper assistant"
-                             th:if="${#authorization.expression('isAuthenticated()') and authUser != null and authUser.role != null and authUser.role.name() == 'GYM_ADMIN' and isPremium}">
-                            <div class="chat-message-bubble" id="charlieWelcome" th:text="#{ui.02957}">
-                                Welcome gym admin. I am Charlie, your premium operations assistant. I can support trainer oversight, operational planning, and fast navigation across your workspace with secure guardrails.
-                            </div>
-                        </div>
-
-                        <div class="chat-message-wrapper assistant"
-                             th:if="${#authorization.expression('isAuthenticated()') and authUser != null and authUser.role != null and authUser.role.name() == 'GYM_ADMIN' and !isPremium}">
-                            <div class="chat-message-bubble" id="charlieWelcome" th:text="#{ui.02958}">
-                                Welcome gym admin. I am Charlie. You have 15 prompts per day on Starter access. I can guide features and direct you to the right pages quickly, while advanced automated actions stay Premium.
-                            </div>
-                        </div>
-
-                        <div class="chat-message-wrapper assistant"
-                             th:if="${#authorization.expression('isAuthenticated()') and (authUser == null or authUser.role == null or !(authUser.role.name() == 'CLIENT' or authUser.role.name() == 'TRAINER' or authUser.role.name() == 'GYM_ADMIN'))}">
-                            <div class="chat-message-bubble" id="charlieWelcome" th:text="#{ui.02959}">
-                                Hi, I am Charlie, your One To One assistant. I can help with planning, progress, and navigation across the platform.
-                            </div>
-                        </div>
-
-                        <div class="chat-message-wrapper assistant" th:if="${!#authorization.expression('isAuthenticated()')}">
-                            <div class="chat-message-bubble" id="charlieWelcome" th:text="#{ui.02960}">
-                                Hi, I am Charlie, the One To One website assistant. I can explain what each feature does, how clients, trainers, and gyms use the platform, and where to get started. Log in or sign up for personalised guidance and Pro access.
-                            </div>
-                        </div>
+                    <div class="chat-starters" id="helpQuestions" hidden>
+                        <button type="button" sec:authorize="isAuthenticated()" th:text="#{ui.02961}">What's on today?</button>
+                        <button type="button" sec:authorize="!isAuthenticated()" th:text="#{ui.01553}">How are trainers verified?</button>
+                        <button type="button" th:text="#{ui.01557}">How do payments work?</button>
+                        <button type="button" th:text="#{ui.01559}">Can I switch trainers?</button>
                     </div>
-
-                    <div class="chat-suggestions" id="chatSuggestions" sec:authorize="isAuthenticated()">
-                        <button type="button" class="chat-suggestion-chip" data-msg="What's on today?" th:text="#{ui.02961}">What's on today?</button>
-                        <button type="button" class="chat-suggestion-chip" data-msg="Show my calendar" th:text="#{ui.01297}">Calendar</button>
-                        <button type="button" class="chat-suggestion-chip" data-msg="Show my recent workouts" th:text="#{ui.00235}">Workouts</button>
-                        <button type="button" class="chat-suggestion-chip" data-msg="Show my goals" th:text="#{ui.00408}">Goals</button>
-                        <button type="button" class="chat-suggestion-chip" data-msg="Show my progress this week" th:text="#{ui.01656}">Progress</button>
-                    </div>
+                    <div class="chat-conversation-premium" id="chatBody"
+                         role="log" aria-live="polite" aria-relevant="additions"
+                         aria-labelledby="helpChatTitle" tabindex="0"></div>
 
                     <div class="chat-composer-shell">
                         <div id="chatAttachmentPreviewTray" class="chat-attachment-preview-tray hidden" aria-live="polite"></div>
 
-                        <form class="chat-input-container" id="chatForm" autocomplete="off" aria-label="Message Charlie" th:attr="aria-label=#{ui.02962}">
-                            <input type="file" id="chatCameraInput" accept="image/*" capture="environment" class="hidden" multiple />
-                            <button type="button"
+                        <div role="status" class="chat-waiting" id="chatWaiting" hidden th:text="#{ui.02551}">Loading...</div>
+                        <form class="chat-input-container" id="chatForm" th:classappend="${authUser == null} ? ' chat-input--text-only'" autocomplete="off" aria-label="Message Charlie" th:attr="aria-label=#{ui.02962}">
+                            <input sec:authorize="isAuthenticated()" type="file" id="chatCameraInput" accept="image/*" capture="environment" class="hidden" multiple />
+                            <button sec:authorize="isAuthenticated()" type="button"
                                     id="chatUseCameraBtn"
                                     class="chat-icon-btn-premium chat-composer-action chat-tooltip-above"
                                     data-tooltip="Add photo"
@@ -254,7 +165,7 @@
                             <div class="chat-input-stack">
                                 <label class="sr-only" for="chatInput" th:text="#{ui.02962}">Message Charlie</label>
                                 <textarea id="chatInput"
-                                          rows="1"
+                                          rows="1" autocomplete="off"
                                           aria-describedby="chatCharacterCount"
                                           class="chat-input-premium chat-input-textarea"
                                           th:placeholder="${#authorization.expression('isAuthenticated()') ? #messages.msg('ui.03057') : #messages.msg('ui.03058')}"></textarea>
@@ -282,7 +193,6 @@
                                 </span>
                             </button>
                         </form>
-                        <span class="sr-only" th:text="#{ui.02965}">Log in to use coach</span>
                     </div>
                 </div>
 

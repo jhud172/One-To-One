@@ -1737,15 +1737,26 @@ const closePurchasesBtn   = document.getElementById('close-purchases-drawer');
 
 function openPurchasesDrawer() {
     if (!purchasesDrawerRoot) return;
+    openPurchasesBtn?.setAttribute('aria-expanded', 'true');
     purchasesDrawerRoot.classList.add('is-open');
     purchasesDrawerRoot.inert = false;
     purchasesDrawerRoot.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    if (closePurchasesBtn) closePurchasesBtn.focus();
+    // The shell can transition visibility. A hidden close button cannot accept keyboard focus.
+    const visibility = purchasesDrawerRoot.getAnimations().filter(animation => animation.transitionProperty === 'visibility');
+    Promise.allSettled(visibility.map(animation => animation.finished)).then(() => {
+        if (purchasesDrawerRoot.classList.contains('is-open') && !purchasesDrawerRoot.contains(document.activeElement)) {
+            closePurchasesBtn?.focus();
+        }
+    });
 }
 
 function closePurchasesDrawer() {
     if (!purchasesDrawerRoot) return;
+    openPurchasesBtn?.setAttribute('aria-expanded', 'false');
+    if (window.location.hash === '#open-purchases-drawer') {
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
     purchasesDrawerRoot.classList.remove('is-open');
     purchasesDrawerRoot.inert = true;
     purchasesDrawerRoot.setAttribute('aria-hidden', 'true');
@@ -1756,6 +1767,16 @@ function closePurchasesDrawer() {
 if (openPurchasesBtn)  openPurchasesBtn.addEventListener('click', openPurchasesDrawer);
 if (closePurchasesBtn) closePurchasesBtn.addEventListener('click', closePurchasesDrawer);
 if (purchasesOverlay)  purchasesOverlay.addEventListener('click', closePurchasesDrawer);
+
+function openLinkedSubscription() {
+    if (window.location.hash === '#open-purchases-drawer' && openPurchasesBtn && purchasesDrawerRoot) {
+        openPurchasesDrawer();
+    }
+}
+window.addEventListener('hashchange', openLinkedSubscription);
+// Open after native fragment navigation.
+if (document.readyState === 'complete') openLinkedSubscription();
+else window.addEventListener('load', openLinkedSubscription, { once: true });
 
 // Keep keyboard navigation inside the active drawer; nested editors handle their own focus.
 document.addEventListener('keydown', (event) => {

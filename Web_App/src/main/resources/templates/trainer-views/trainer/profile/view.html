@@ -5,21 +5,26 @@
         <p th:if="${reviewReported == true}" class="checkin-feedback" role="status" th:text="#{ui.profile.reportSaved}">Review reported for moderation.</p>
         <p th:if="${reportError == true}" class="checkin-review-error" role="alert" th:text="#{ui.profile.reportError}">This report may already exist. Otherwise, give a reason of up to 1,000 characters and try again.</p>
         <p th:if="${successMessage != null}" class="checkin-feedback" role="status" th:text="${successMessage}"></p>
+        <p th:if="${verifySuccess != null or verificationSuccess != null}" class="checkin-feedback" role="status" th:text="${verifySuccess ?: verificationSuccess}"></p>
         <div th:if="${param.error != null}" class="checkin-review-error" role="alert">
             <p th:if="${param.error[0] == 'cannot_review'}" th:text="#{ui.02725}"></p><p th:if="${param.error[0] == 'already_reviewed'}" th:text="#{ui.02726}"></p><p th:if="${param.error[0] == 'not_eligible'}" th:text="#{ui.02727}"></p><p th:if="${param.error[0] == 'invalid'}" th:text="#{ui.02728}"></p>
         </div>
-        <header class="detail-header">
+        <header class="detail-header" id="request-trainer">
             <div class="detail-header-content">
                 <div class="detail-header-meta"><p class="detail-label" th:text="#{ui.02729}">Personal trainer</p><h1 class="detail-title" th:text="${trainer.fullName}"></h1><span class="connection-status" th:text="#{ui.00564}">Verified</span><p th:if="${trainerProfile?.bio != null}" class="detail-subtitle portfolio-bio" th:text="${trainerProfile.bio}"></p></div>
                 <div class="connection-actions">
                     <form th:if="${canRequestTrainer}" th:action="@{/client/trainers/{id}/request(id=${trainer.id})}" method="post"><button type="submit" class="detail-btn-primary" th:text="#{ui.00568}">Request trainer</button></form>
+                    <form th:if="${verifyBeforeRequest == true}" th:action="@{/client/trainers/{id}/verify(id=${trainer.id})}" method="post"><button type="submit" class="detail-btn-primary" th:text="#{ui.trainer.intent.verify}">Verify contact details</button></form>
+                    <a th:if="${hasOtherTrainer == true}" th:href="@{/client/trainers}" class="detail-btn-secondary" th:text="#{ui.trainer.intent.current}">View your current coach</a>
                     <a th:if="${hasPendingRequest}" th:href="@{/client/trainers}" class="detail-btn-secondary" th:text="#{ui.coaching.pending}">Pending requests</a>
                     <a th:if="${isCurrentTrainer}" th:href="@{/client/plan}" class="detail-btn-secondary" th:text="#{ui.plan.feedback}">Workout feedback</a>
                     <a th:if="${canReview}" th:href="@{/trainers/{id}/review(id=${trainer.id})}" class="detail-btn-secondary" th:text="#{ui.02225}">Leave a review</a>
                     <a th:if="${isOwner}" th:href="@{/trainer/profile/edit}" class="detail-btn-secondary" th:text="#{ui.00138}">Edit</a>
-                    <a sec:authorize="isAnonymous()" th:href="@{/signup}" class="detail-btn-primary" th:text="#{ui.01275}">Get started</a>
+                    <a sec:authorize="isAnonymous()" th:href="@{/login(coach=${trainer.id})}" class="detail-btn-primary" th:text="#{ui.trainer.intent.signIn}">Sign in to request</a>
                 </div>
             </div>
+            <p th:if="${hasOtherTrainer == true}" class="detail-subtitle" th:text="#{ui.trainer.intent.linked}">You can work with one coach at a time.</p>
+            <p th:if="${verifyBeforeRequest == true}" class="detail-subtitle" th:text="#{ui.trainer.intent.verifyHint}">Verify your contact details in your profile, then return here to send your request.</p>
             <dl th:if="${trainerProfile != null}" class="portfolio-metadata">
                 <div th:if="${trainerProfile.location != null and !trainerProfile.location.isBlank()}"><dt th:text="#{ui.00546}">Location</dt><dd th:text="${trainerProfile.location}"></dd></div>
                 <div th:if="${trainerProfile.primaryGym != null and !trainerProfile.primaryGym.isBlank()}"><dt th:text="#{ui.02431}">Primary gym</dt><dd th:text="${trainerProfile.primaryGym}"></dd></div>

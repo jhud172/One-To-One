@@ -36,18 +36,26 @@ public class PlatformSubscriptionService {
                                                      String providerCustomerId,
                                                      String providerSubId,
                                                      Instant currentPeriodEnd) {
-        if (userId == null || plan == null) {
-            throw new IllegalArgumentException("User and plan are required.");
+        if (userId == null || (plan != PlatformPlan.MONTHLY && plan != PlatformPlan.YEARLY)
+                || providerSubId == null || providerSubId.isBlank()
+                || providerCustomerId == null || providerCustomerId.isBlank()) {
+            throw new IllegalArgumentException("A verified recurring subscription is required.");
         }
 
-        PlatformSubscription subscription = repository.findByUserId(userId)
-                .orElseGet(PlatformSubscription::new);
-
-        // Revisited success URLs and duplicate provider callbacks must not undo cancellation.
-        if (subscription.getPlan() == PlatformPlan.INFINITE
-                || (providerSubId != null && providerSubId.equals(subscription.getProviderSubId()))) {
-            return subscription;
+        // Lock an existing row while deciding whether a reactivation may replace its provider ID.
+        // The unique user_id constraint covers competing first activations.
+        Optional<PlatformSubscription> existing = repository.findForActivationByUserId(userId);
+        if (existing.isPresent()) {
+            PlatformSubscription current = existing.get();
+            // A return URL or late webhook may race a cancellation or a newer subscription.
+            if (providerSubId.equals(current.getProviderSubId()) || !current.canStartCheckout(Instant.now())) {
+                return current;
+            }
         }
+        if (repository.findByProviderSubId(providerSubId).isPresent()) {
+            throw new IllegalStateException("This subscription is already linked to an account.");
+        }
+        PlatformSubscription subscription = existing.orElseGet(PlatformSubscription::new);
 
         subscription.setUserId(userId);
         subscription.setPlan(plan);
@@ -73,6 +81,9 @@ public class PlatformSubscriptionService {
         }
 
         PlatformSubscription subscription = existing.get();
+        if (subscription.getPlan() == PlatformPlan.INFINITE || subscription.getStatus() == PlatformSubscriptionStatus.CANCELLED) {
+            return Optional.empty();
+        }
         subscription.setCurrentPeriodEnd(currentPeriodEnd);
         subscription.setCancelAtPeriodEnd(cancelAtPeriodEnd);
         if (!active) {
@@ -97,6 +108,9 @@ public class PlatformSubscriptionService {
             return Optional.empty();
         }
         PlatformSubscription subscription = existing.get();
+        if (subscription.getPlan() == PlatformPlan.INFINITE || subscription.getStatus() == PlatformSubscriptionStatus.CANCELLED) {
+            return Optional.empty();
+        }
         subscription.setStatus(PlatformSubscriptionStatus.PAST_DUE);
         return Optional.of(repository.save(subscription));
     }
@@ -108,6 +122,9 @@ public class PlatformSubscriptionService {
             return Optional.empty();
         }
         PlatformSubscription subscription = existing.get();
+        if (subscription.getPlan() == PlatformPlan.INFINITE || subscription.getStatus() != PlatformSubscriptionStatus.PAST_DUE) {
+            return Optional.empty();
+        }
         subscription.setStatus(subscription.isCancelAtPeriodEnd()
                 ? PlatformSubscriptionStatus.EXPIRES
                 : PlatformSubscriptionStatus.ACTIVE);
@@ -200,27 +217,6 @@ public class PlatformSubscriptionService {
             return sub.getCurrentPeriodEnd() != null && !sub.getCurrentPeriodEnd().isAfter(now);
         }
         return false;
-    }
-
-    /**
-     * Updates the plan of an existing subscription.
-     * Prevents downgrading from INFINITE to a limited plan.
-     */
-    @Transactional
-    public Optional<PlatformSubscription> updatePlan(Long userId, PlatformPlan plan) {
-        Optional<PlatformSubscription> existing = findByUserId(userId);
-        if (existing.isEmpty()) {
-            return Optional.empty();
-        }
-        PlatformSubscription sub = existing.get();
-        if (sub.getPlan() == plan) {
-            return existing;
-        }
-        if (sub.getPlan() == PlatformPlan.INFINITE) {
-            return existing;
-        }
-        sub.setPlan(plan);
-        return Optional.of(repository.save(sub));
     }
 
     private Optional<PlatformSubscription> findByProviderSubscriptionId(String providerSubId) {

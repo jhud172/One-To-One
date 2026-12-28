@@ -48,6 +48,7 @@
             </p>
 
             <nav class="footer-legal-links" aria-label="Legal" th:attr="aria-label=#{ui.02981}">
+                <a th:href="@{/faq(ask=true)}" class="footer-legal-link" th:text="#{ui.01546}">Help centre</a>
                 <a sec:authorize="isAuthenticated()" th:href="@{/support}" class="footer-legal-link" th:text="#{ui.00950}">Support</a>
                 <a th:href="@{/policies/privacy}" class="footer-legal-link" th:text="#{ui.02982}">Privacy</a>
                 <a th:href="@{/policies/terms}" class="footer-legal-link" th:text="#{ui.01519}">Terms</a>

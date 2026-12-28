@@ -28,12 +28,17 @@ public class StripePaymentProviderService implements PaymentProviderService {
     @Value("${app.payments.stripe.secret-key:}")
     private String secretKey;
 
+    @Value("${app.payments.stripe.webhook-secret:}")
+    private String webhookSecret;
+
     @Value("${app.payments.currency:gbp}")
-    private String currency;
+    private String currency = "gbp";
 
     @Override
     public boolean isConfigured() {
-        return !normalizedSecretKey().isBlank();
+        // Renewal, failed payments and cancellation all rely on signed provider events.
+        return !normalizedSecretKey().isBlank() && "gbp".equalsIgnoreCase(currency)
+                && (isSimulationMode() || StripeWebhookService.hasSigningSecret(webhookSecret));
     }
 
     @Override
@@ -48,7 +53,9 @@ public class StripePaymentProviderService implements PaymentProviderService {
 
     @Override
     public PaymentCheckoutSession createCheckoutSession(User user, PlatformPlan plan, String successUrl, String cancelUrl) {
-        ensureConfigured();
+        if (!isConfigured()) {
+            throw new IllegalStateException("Secure subscription checkout is not configured yet.");
+        }
         if (user == null || user.getId() == null) {
             throw new IllegalArgumentException("User is required for checkout.");
         }
@@ -65,21 +72,24 @@ public class StripePaymentProviderService implements PaymentProviderService {
                 .add("subscription_data[metadata][userId]", String.valueOf(user.getId()))
                 .add("subscription_data[metadata][plan]", plan.name())
                 .add("line_items[0][quantity]", "1")
-                .add("line_items[0][price_data][currency]", currency)
+                .add("line_items[0][price_data][currency]", "gbp")
                 .add("line_items[0][price_data][product_data][name]", productName(plan))
                 .add("line_items[0][price_data][recurring][interval]", recurringInterval(plan))
-                .add("line_items[0][price_data][unit_amount]", String.valueOf(unitAmount(plan)));
+                .add("line_items[0][price_data][unit_amount]", String.valueOf(CheckoutPlanInfo.forPlan(plan).getUnitAmount()));
 
         Request request = new Request.Builder()
                 .url(STRIPE_API_BASE + "/checkout/sessions")
                 .post(form.build())
+                // Reuse the hosted session for rapid retries while the first checkout is pending.
+                .addHeader("Idempotency-Key", "premium-" + user.getId() + "-" + plan.name()
+                        + "-" + Instant.now().getEpochSecond() / 300)
                 .addHeader("Authorization", "Bearer " + normalizedSecretKey())
                 .build();
 
         try (Response response = client.newCall(request).execute()) {
             String body = response.body() != null ? response.body().string() : "{}";
             if (!response.isSuccessful()) {
-                log.warn("Stripe pricing checkout creation failed with status {} body={}", response.code(), body);
+                log.warn("Stripe pricing checkout creation failed with status {}", response.code());
                 throw new IllegalStateException("Secure subscription checkout is unavailable right now.");
             }
 
@@ -112,7 +122,7 @@ public class StripePaymentProviderService implements PaymentProviderService {
         try (Response response = client.newCall(request).execute()) {
             String body = response.body() != null ? response.body().string() : "{}";
             if (!response.isSuccessful()) {
-                log.warn("Stripe pricing checkout verification failed with status {} body={}", response.code(), body);
+                log.warn("Stripe pricing checkout verification failed with status {}", response.code());
                 return new PaymentSubscriptionVerification(false, providerName(), null, null, null, "Subscription checkout could not be verified.");
             }
 
@@ -169,7 +179,7 @@ public class StripePaymentProviderService implements PaymentProviderService {
         try (Response response = client.newCall(request).execute()) {
             String body = response.body() != null ? response.body().string() : "{}";
             if (!response.isSuccessful()) {
-                log.warn("Stripe subscription cancellation update failed with status {} body={}", response.code(), body);
+                log.warn("Stripe subscription cancellation update failed with status {}", response.code());
                 return new PaymentSubscriptionUpdate(
                         false,
                         cancelAtPeriodEnd,
@@ -207,7 +217,7 @@ public class StripePaymentProviderService implements PaymentProviderService {
         try (Response response = client.newCall(request).execute()) {
             String body = response.body() != null ? response.body().string() : "{}";
             if (!response.isSuccessful()) {
-                log.warn("Stripe subscription retrieval failed with status {} body={}", response.code(), body);
+                log.warn("Stripe subscription retrieval failed with status {}", response.code());
                 return null;
             }
             JsonNode subscription = mapper.readTree(body);
@@ -230,16 +240,9 @@ public class StripePaymentProviderService implements PaymentProviderService {
         return plan == PlatformPlan.YEARLY ? "year" : "month";
     }
 
-    private long unitAmount(PlatformPlan plan) {
-        return switch (plan) {
-            case MONTHLY -> 1200L;
-            case YEARLY -> 10800L;
-            case INFINITE -> throw new IllegalArgumentException("Infinite plan cannot be purchased through recurring checkout.");
-        };
-    }
-
     private void ensureConfigured() {
-        if (!isConfigured()) {
+        // Existing payments and cancellation requests remain manageable if pricing is unavailable.
+        if (normalizedSecretKey().isBlank()) {
             throw new IllegalStateException("Secure subscription checkout is not configured yet.");
         }
     }

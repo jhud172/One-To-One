@@ -73,15 +73,10 @@ public class ReviewController {
      */
     @GetMapping("/trainers/{trainerId}/profile")
     public ModelAndView trainerProfile(@PathVariable Long trainerId, Model model) {
-        User trainer = userRepository.findById(trainerId)
-                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND));
-
-        if (trainer.getRole() != uk.ac.cf._5.group14.One_To_One.Users.Role.TRAINER || !trainer.isTrainerVerified() || !trainer.isEnabled()) {
-            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND);
-        }
+        User trainer = publicTrainerOr404(trainerId);
 
         ModelAndView mav = new ModelAndView("trainer-views/trainer/profile/view");
-        for (String key : new String[]{"successMessage", "reviewSaved", "reviewReported", "reportError", "reportDraft"}) {
+        for (String key : new String[]{"successMessage", "reviewSaved", "reviewReported", "reportError", "reportDraft", "verifySuccess", "verificationSuccess"}) {
             if (model.containsAttribute(key)) mav.addObject(key, model.getAttribute(key));
         }
         mav.addObject("pageTitle", trainer.getFirstName() + " " + trainer.getLastName());
@@ -109,8 +104,8 @@ public class ReviewController {
         mav.addObject("clientsById", clientsById);
 
         // Check if current user can review, and whether they are the owner
-        try {
-            User currentUser = currentUserOrThrow();
+        User currentUser = authHelper.getAuthenticatedUser();
+        if (currentUser != null) {
             boolean canReview = reviewService.canClientReviewTrainer(currentUser.getId(), trainerId);
             mav.addObject("canReview", canReview);
             mav.addObject("isOwner", currentUser.getId().equals(trainerId));
@@ -123,10 +118,17 @@ public class ReviewController {
                 boolean pending = links.existsByTrainerUserIdAndClientUserIdAndStatus(trainerId, currentUser.getId(),
                         uk.ac.cf._5.group14.One_To_One.TrainerClient.TrainerClientLinkStatus.REQUESTED);
                 mav.addObject("hasPendingRequest", pending);
-                mav.addObject("canRequestTrainer", active.isEmpty() && !pending);
-                mav.addObject("isCurrentTrainer", active.map(link -> trainerId.equals(link.getTrainerUserId())).orElse(false));
+                boolean isCurrent = active.map(link -> trainerId.equals(link.getTrainerUserId())).orElse(false);
+                boolean eligible = active.isEmpty() && !pending && currentUser.isEnabled();
+                boolean verificationNeeded = !currentUser.isEmailVerified()
+                        || (currentUser.getPhoneNumber() != null && !currentUser.getPhoneNumber().isBlank()
+                        && !currentUser.isPhoneVerified());
+                mav.addObject("canRequestTrainer", eligible && !verificationNeeded);
+                mav.addObject("verifyBeforeRequest", eligible && verificationNeeded);
+                mav.addObject("isCurrentTrainer", isCurrent);
+                mav.addObject("hasOtherTrainer", active.isPresent() && !isCurrent);
             }
-        } catch (Exception e) {
+        } else {
             mav.addObject("canReview", false);
             mav.addObject("isOwner", false);
         }

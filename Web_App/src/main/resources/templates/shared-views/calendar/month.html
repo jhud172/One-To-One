@@ -13,7 +13,7 @@
         <h1 class="sr-only" th:text="#{ui.01790}">Calendar month view</h1>
         <div class="flex flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="calendar-view-toggle" data-site-tour="calendar-controls">
+                <div class="calendar-view-toggle">
                     <a href="/calendar?view=month" class="calendar-view-btn active" th:text="#{ui.01587}">Month view</a>
                     <a href="/calendar?view=week" class="calendar-view-btn" th:text="#{ui.01588}">Week view</a>
                     <a th:href="@{'/calendar/day/' + ${today}}" class="calendar-view-btn" th:text="#{ui.01589}">Day view</a>

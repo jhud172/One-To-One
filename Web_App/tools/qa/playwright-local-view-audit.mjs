@@ -432,11 +432,7 @@ async function auditRoleLoginJourney(browser, journey) {
     await successPage.waitForLoadState("networkidle");
 
     const postLoginUrl = successPage.url();
-    const acceptedRedirect = new URL(postLoginUrl).pathname === journey.dashboardPath
-      || new URL(postLoginUrl).pathname === "/tutorial";
-    if (new URL(postLoginUrl).pathname === "/tutorial") {
-      await successPage.goto(`${baseUrl}${journey.dashboardPath}`, { waitUntil: "networkidle", timeout: 30000 });
-    }
+    const acceptedRedirect = new URL(postLoginUrl).pathname === journey.dashboardPath;
     const dashboardText = await successPage.locator("body").innerText().catch(() => "");
     result.successfulAttempt = {
       accepted: acceptedRedirect,

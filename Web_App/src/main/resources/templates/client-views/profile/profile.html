@@ -20,7 +20,6 @@
                  th:with="completionScore=${(user != null && user.profileImageUrl != null ? 1 : 0) + (user != null && user.bio != null && !#strings.isEmpty(user.bio) ? 1 : 0) + (user != null && user.emailVerified ? 1 : 0) + (user != null && user.phoneNumber != null && !#strings.isEmpty(user.phoneNumber) ? 1 : 0) + (platformSubscription != null ? 1 : 0)}, completionPercent=${T(java.lang.Math).round((completionScore * 100.0) / 5)}">
                 <div id="profile-sidebar-banner-pill"
                      class="profile-identity-banner w-full"
-                     data-site-tour="profile"
                      data-profile-theme-banner
                      th:with="banner=${userSettings != null and userSettings.profileBannerTheme != null ? #strings.toLowerCase(userSettings.profileBannerTheme) : 'aurora'}"
                      th:classappend="${' profile-banner-pill--' + banner}">
@@ -43,7 +42,7 @@
                             <div class="profile-identity-banner__name-row"
                                  th:with="sub=${platformSubscription},
                                           isInfinite=${sub != null and sub.plan.name() == 'INFINITE'},
-                                          isPremiumActive=${sub != null and (sub.status.name() == 'ACTIVE' or sub.status.name() == 'EXPIRES')},
+                                          isPremiumActive=${isPremium},
                                           isPremiumVerified=${user != null and user.emailVerified and user.phoneVerified and user.profileImageUrl != null and user.bio != null and !#strings.isEmpty(user.bio) and user.username != null and !#strings.isEmpty(user.username) and user.firstName != null and !#strings.isEmpty(user.firstName) and user.lastName != null and !#strings.isEmpty(user.lastName) and user.dateOfBirth != null}" >
                                 <h1 class="profile-identity-banner__name profile-preview-lock"
                                     id="profile-identity-banner__name"
@@ -185,6 +184,15 @@
                     </svg>
                     <th:block th:text="#{ui.00723}">Orders</th:block>
                 </a>
+                <button type="button" id="open-purchases-drawer"
+                        class="profile-btn-secondary w-full flex items-center justify-center gap-2"
+                        aria-controls="purchases-drawer-root" aria-expanded="false" aria-haspopup="dialog">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2" y="5" width="20" height="14" rx="3" stroke-width="2"/>
+                        <path d="M2 10h20M6 15h4" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <th:block th:text="#{ui.00887}">Subscription</th:block>
+                </button>
                 <button type="button" id="open-options-drawer"
                         class="profile-btn-secondary profile-drawer-toggle w-full flex items-center justify-center gap-2"
                         aria-expanded="false"
@@ -1169,9 +1177,9 @@
                 <div class="profile-settings-panel-section"
                      th:with="sub=${platformSubscription},
                                isInfinite=${sub != null and sub.plan.name() == 'INFINITE'},
-                               isActive=${sub != null and (sub.status.name() == 'ACTIVE' or sub.status.name() == 'EXPIRES')},
-                               isExpired=${sub != null and sub.status.name() == 'CANCELLED'},
-                               isExpiring=${sub != null and sub.status.name() == 'EXPIRES'},
+                               isExpired=${sub != null and sub.checkoutAllowed},
+                               isActive=${sub != null and !isExpired and (sub.status.name() == 'ACTIVE' or sub.status.name() == 'EXPIRES')},
+                               isExpiring=${isActive and !isInfinite and sub.status.name() == 'EXPIRES'},
                                daysLeft=${subscriptionDaysLeft},
                                planLabel=${sub == null ? '' : (sub.plan.name() == 'MONTHLY' ? 'Monthly' : (sub.plan.name() == 'YEARLY' ? 'Yearly' : sub.plan.name()))}">
                     <h3 class="profile-settings-panel-section-title" th:text="#{ui.00887}">Subscription</h3>
@@ -1261,15 +1269,10 @@
                             </button>
                         </form>
 
-                        <!-- Active monthly: offer upgrade to yearly -->
-                        <form th:if="${isActive and !isExpiring and !isInfinite and sub != null and sub.plan.name() == 'MONTHLY'}"
-                              th:action="@{/profile/subscription/plan}" method="post" class="inline">
-                            <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                            <input type="hidden" name="plan" value="YEARLY" />
-                            <button type="submit" class="profile-btn-small" th:text="#{ui.00894}">
-                                Switch to Yearly (save 2 months)
-                            </button>
-                        </form>
+                        <a th:if="${isActive and !isInfinite}" th:href="@{/pricing}"
+                           class="profile-btn-small" th:text="#{ui.01471}">Pricing</a>
+                        <a th:if="${sub != null and !isInfinite and sub.status.name() == 'PAST_DUE'}"
+                           th:href="@{/support}" class="profile-btn-small" th:text="#{billing.premium.pastDue}">A payment is overdue. Contact support.</a>
 
                         <!-- Expired / no subscription: link to pricing -->
                         <a th:if="${isExpired}" th:href="@{/pricing}"

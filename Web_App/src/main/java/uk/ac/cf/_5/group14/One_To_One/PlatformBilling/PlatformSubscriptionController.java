@@ -7,7 +7,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import uk.ac.cf._5.group14.One_To_One.Payments.PaymentProviderService;
 import uk.ac.cf._5.group14.One_To_One.Payments.PaymentSubscriptionUpdate;
 import uk.ac.cf._5.group14.One_To_One.Users.AuthHelper;
+import uk.ac.cf._5.group14.One_To_One.Users.Role;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
+
+import java.time.Instant;
 
 @Controller
 public class PlatformSubscriptionController {
@@ -28,12 +31,16 @@ public class PlatformSubscriptionController {
     public String toggleCancel(@RequestParam("cancelAtPeriodEnd") boolean cancelAtPeriodEnd,
                                RedirectAttributes redirectAttributes) {
         User user = authHelper.getAuthenticatedUser();
+        String destination = user != null && user.getRole() != null && user.getRole() != Role.CLIENT
+                ? "redirect:/pricing" : "redirect:/profile";
         if (user != null) {
             try {
                 PlatformSubscription subscription = subscriptionService.findByUserId(user.getId()).orElse(null);
-                if (subscription == null) {
+                if (subscription == null || subscription.getPlan() == PlatformPlan.INFINITE
+                        || subscription.getStatus() == PlatformSubscriptionStatus.PAST_DUE
+                        || subscription.canStartCheckout(Instant.now())) {
                     redirectAttributes.addFlashAttribute("subscriptionError", "No active subscription was found.");
-                    return "redirect:/profile";
+                    return destination;
                 }
 
                 String providerSubId = subscription.getProviderSubId();
@@ -44,7 +51,7 @@ public class PlatformSubscriptionController {
                             paymentProviderService.updateSubscriptionCancellation(providerSubId, cancelAtPeriodEnd);
                     if (!update.successful()) {
                         redirectAttributes.addFlashAttribute("subscriptionError", update.message());
-                        return "redirect:/profile";
+                        return destination;
                     }
                     subscriptionService.syncProviderSubscription(
                             providerSubId,
@@ -59,17 +66,15 @@ public class PlatformSubscriptionController {
                         "Subscription could not be updated with the payment provider.");
             }
         }
-        return "redirect:/profile";
+        return destination;
     }
 
     @PostMapping("/profile/subscription/plan")
     public String updatePlan(@RequestParam("plan") PlatformPlan plan,
                              RedirectAttributes redirectAttributes) {
-        User user = authHelper.getAuthenticatedUser();
-        if (user != null) {
-            subscriptionService.updatePlan(user.getId(), plan);
-            redirectAttributes.addFlashAttribute("subscriptionUpdated", true);
-        }
-        return "redirect:/profile";
+        // Preserve the old form destination without granting access or changing provider terms.
+        redirectAttributes.addFlashAttribute("pricingError",
+                "To change billing periods, cancel renewal in your profile and choose a plan when your current period ends.");
+        return "redirect:/pricing";
     }
 }

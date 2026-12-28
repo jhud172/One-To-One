@@ -6,7 +6,6 @@
             <header class="dashboard-page-header">
                 <div>
                     <h1 class="dashboard-page-title">
-                        <span class="dashboard-page-title__prefix" th:text="#{ui.00926}">Welcome back,</span>
                         <span class="dashboard-page-title__accent" th:text="${gymOperations != null and gymOperations.hasGym} ? ${gymOperations.gymName} : ${#authentication.name}">Admin</span>
                     </h1>
                     <p class="dashboard-page-subtitle" th:text="#{ui.00927}">Review today’s gym operations, then move directly into trainers, memberships and support.</p>
@@ -18,24 +17,36 @@
             </header>
 
             <section class="gym-operations-overview dashboard-surface mb-8" th:if="${gymOperations != null and gymOperations.hasGym}">
-                <div class="dashboard-section-header"><h2 class="dashboard-section-title" th:text="#{ui.00929}"></h2><a th:href="@{/gym/admin/trainers}" class="dashboard-inline-action" th:text="#{ui.00937}"></a></div>
+                <div class="dashboard-section-header">
+                    <h2 class="dashboard-section-title" th:text="#{ui.00945}">Gym overview</h2>
+                    <div class="gym-operations-next" th:switch="${true}">
+                        <a th:case="${gymOperations.trainers == 0}" class="dashboard-action dashboard-action--primary"
+                           th:href="@{/gym/admin/trainers/affiliations}" th:text="#{ui.gymLink.invite}"></a>
+                        <a th:case="${gymOperations.needsInfo > 0}" class="dashboard-action dashboard-action--primary"
+                           th:href="@{/gym/admin/trainers(review='NEEDS_INFO')} + '#trainer-results'" th:text="#{ui.gymRoster.needsAction}"></a>
+                        <a th:case="${gymOperations.activeProducts == 0}" class="dashboard-action dashboard-action--primary"
+                           th:href="@{/gym/admin/memberships}" th:text="#{ui.gymRoster.checkProducts}"></a>
+                        <a th:case="${gymOperations.pending > 0}" class="dashboard-action dashboard-action--primary"
+                           th:href="@{/gym/admin/trainers(review='PENDING')} + '#trainer-results'" th:text="#{ui.gymRoster.pendingAction}"></a>
+                        <a th:case="*" class="dashboard-action dashboard-action--primary"
+                           th:href="@{/gym/admin/trainers}" th:text="#{ui.00937}">Manage trainers</a>
+                    </div>
+                </div>
                 <dl class="gym-operations-metrics">
                     <div><dt th:text="#{ui.gymRoster.connected}"></dt><dd th:text="${gymOperations.trainers}"></dd></div>
                     <div><dt th:text="#{ui.00564}"></dt><dd th:text="${gymOperations.verified}"></dd></div>
-                    <div><dt th:text="#{ui.01068}"></dt><dd th:text="${gymOperations.pending}"></dd></div>
-                    <div><dt th:text="#{ui.00169}"></dt><dd th:text="${gymOperations.needsInfo}"></dd></div>
+                    <div><dt><a th:href="@{/gym/admin/trainers(review='PENDING')} + '#trainer-results'" th:text="#{ui.01068}"></a></dt><dd th:text="${gymOperations.pending}"></dd></div>
+                    <div><dt><a th:href="@{/gym/admin/trainers(review='NEEDS_INFO')} + '#trainer-results'" th:text="#{ui.00169}"></a></dt><dd th:text="${gymOperations.needsInfo}"></dd></div>
                     <div><dt><a th:href="@{/gym/admin/memberships}" th:text="#{ui.00987}"></a></dt><dd th:text="${gymOperations.activeProducts}"></dd></div>
                     <div><dt th:text="#{ui.gymRoster.activeSubscribers}"></dt><dd th:text="${gymOperations.subscribers}"></dd></div>
                 </dl>
-                <p class="gym-operations-next" th:if="${gymOperations.needsInfo > 0}"><a th:href="@{/gym/admin/trainers(review='NEEDS_INFO')}" th:text="#{ui.01067}"></a></p>
             </section>
 
             <section th:if="${gymOperations == null or !gymOperations.hasGym}" class="dashboard-surface gym-operations-unavailable"><p th:text="#{ui.gymRoster.noGym}"></p><a th:href="@{/profile}" class="dashboard-inline-action" th:text="#{ui.00419}"></a></section>
-            <p th:if="${gymOperations != null and gymOperations.hasGym and gymOperations.trainers == 0}" class="gym-operations-next"><a th:href="@{/gym/admin/trainers/affiliations}" class="dashboard-action dashboard-action--primary" th:text="#{ui.gymLink.invite}"></a></p>
             <details class="gym-operational-calendar">
                 <summary th:text="#{ui.gymRoster.personalPlanning}"></summary>
             <section class="mb-8 card-neon card--emerald dashboard-surface dashboard-surface--featured">
-                <div class="flex items-center gap-3 mb-6" data-site-tour="gym-dashboard">
+                <div class="flex items-center gap-3 mb-6">
                     <div class="p-3 rounded-xl bg-emerald-400/10 border border-emerald-400/30">
                         <svg class="h-7 w-7 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
@@ -157,14 +168,14 @@
             <div>
                 <h2 class="dashboard-section-title mb-4" th:text="#{ui.00944}">Quick actions</h2>
                 <div class="dashboard-shortcuts">
-                    <a href="/gym/dashboard" class="quick-action-card dashboard-shortcut group">
+                    <a href="/gym/admin/trainers/affiliations" class="quick-action-card dashboard-shortcut group">
                         <div class="p-3 rounded-xl bg-emerald-400/10 border border-emerald-400/30 mb-3 group-hover:bg-emerald-400/20 transition-all">
                             <svg class="h-6 w-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                             </svg>
                         </div>
-                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1" th:text="#{ui.00945}">Gym Overview</div>
-                        <div class="text-xs text-slate-500" th:text="#{ui.00946}">Operational dashboard</div>
+                        <div class="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1" th:text="#{ui.gymLink.gymTitle}">Your trainer connections</div>
+                        <div class="text-xs text-slate-500" th:text="#{ui.gymLink.invite}">Invite an existing trainer</div>
                     </a>
 
                     <a href="/gym/admin/trainers" class="quick-action-card dashboard-shortcut group">

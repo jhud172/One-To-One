@@ -6,18 +6,21 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import uk.ac.cf._5.group14.One_To_One.Reviews.TrainerReviewService;
+import uk.ac.cf._5.group14.One_To_One.Reviews.TrainerReviewRepository;
 import uk.ac.cf._5.group14.One_To_One.TrainerProfile.TrainerProfile;
-import uk.ac.cf._5.group14.One_To_One.TrainerProfile.TrainerProfileService;
+import uk.ac.cf._5.group14.One_To_One.TrainerProfile.TrainerProfileRepository;
 import uk.ac.cf._5.group14.One_To_One.Users.Role;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
 import uk.ac.cf._5.group14.One_To_One.Users.UserRepository;
@@ -25,42 +28,50 @@ import uk.ac.cf._5.group14.One_To_One.Users.UserRepository;
 @Controller
 public class ExploreController {
 
-    private static final List<String> TAG_OPTIONS = List.of(
-            "Strength",
-            "Hypertrophy",
-            "Fat Loss",
-            "Rehab-friendly",
-            "Mobility",
-            "Sports Performance",
-            "Nutrition",
-            "Endurance"
-    );
-
     private final UserRepository userRepository;
-    private final TrainerProfileService trainerProfileService;
-    private final TrainerReviewService trainerReviewService;
+    private final TrainerProfileRepository profiles;
+    private final TrainerReviewRepository reviews;
 
     public ExploreController(UserRepository userRepository,
-                             TrainerProfileService trainerProfileService,
-                             TrainerReviewService trainerReviewService) {
+                             TrainerProfileRepository profiles,
+                             TrainerReviewRepository reviews) {
         this.userRepository = userRepository;
-        this.trainerProfileService = trainerProfileService;
-        this.trainerReviewService = trainerReviewService;
+        this.profiles = profiles;
+        this.reviews = reviews;
     }
 
     @GetMapping("/explore")
+    @Transactional(readOnly = true)
     public String explore(@RequestParam(value = "location", required = false) String location,
                           @RequestParam(value = "tags", required = false) List<String> tags,
                           @RequestParam(value = "minPrice", required = false) Integer minPrice,
                           @RequestParam(value = "maxPrice", required = false) Integer maxPrice,
                           @RequestParam(value = "minRating", required = false) Double minRating,
                           @RequestParam(value = "sort", required = false, defaultValue = "recommended") String sort,
+                          @RequestParam(value = "compare", required = false) List<Long> compare,
                           Model model) {
         List<User> verifiedTrainers = userRepository.findByRoleAndTrainerVerifiedTrueAndEnabledTrue(Role.TRAINER);
-        List<TrainerDirectoryCard> cards = verifiedTrainers.stream()
-                .map(trainer -> buildCard(trainer))
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList());
+        List<Long> ids = verifiedTrainers.stream().map(User::getId).toList();
+        // A shortlist cannot turn an unlisted trainer into a public profile.
+        Map<Long, TrainerProfile> byTrainer = ids.isEmpty() ? Map.of() : profiles.findByUserIdIn(ids)
+                .stream().collect(Collectors.toMap(TrainerProfile::getUserId, Function.identity()));
+        var ratings = ids.isEmpty() ? Map.<Long, TrainerReviewRepository.DirectoryRating>of()
+                : reviews.directoryRatings(ids).stream().collect(Collectors.toMap(
+                        TrainerReviewRepository.DirectoryRating::getTrainerId, Function.identity()));
+        List<TrainerDirectoryCard> cards = verifiedTrainers.stream().map(trainer -> {
+            var rating = ratings.get(trainer.getId());
+            TrainerProfile profile = byTrainer.get(trainer.getId());
+            return new TrainerDirectoryCard(trainer, profile,
+                    rating == null ? 0 : rating.getAverageRating(),
+                    rating == null ? 0 : rating.getReviewCount(),
+                    splitTags(profile == null ? null : profile.getSpecializations()));
+        }).toList();
+        Map<Long, TrainerDirectoryCard> listed = cards.stream()
+                .collect(Collectors.toMap(card -> card.getTrainer().getId(), Function.identity()));
+        List<Long> selected = compare == null ? List.of() : compare.stream()
+                .filter(Objects::nonNull).distinct().filter(listed::containsKey).limit(3).toList();
+        model.addAttribute("compareIds", selected);
+        model.addAttribute("comparison", selected.stream().map(listed::get).toList());
 
         String normalizedLocation = normalize(location);
         Set<String> selectedTags = normalizeTags(tags);
@@ -75,7 +86,10 @@ public class ExploreController {
 
         model.addAttribute("trainers", filtered);
         model.addAttribute("resultCount", filtered.size());
-        model.addAttribute("availableTags", TAG_OPTIONS);
+        // Show the specialisms a visitor can actually find in this directory.
+        var availableTags = new java.util.TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+        cards.forEach(card -> availableTags.addAll(card.getTags()));
+        model.addAttribute("availableTags", availableTags);
         model.addAttribute("selectedLocation", location == null ? "" : location.trim());
         model.addAttribute("selectedTags", selectedTags);
         model.addAttribute("selectedMinPrice", minPrice);
@@ -87,17 +101,11 @@ public class ExploreController {
         return "client-views/explore/index";
     }
 
-    private TrainerDirectoryCard buildCard(User trainer) {
-        TrainerProfile profile = trainerProfileService.getProfileByUserId(trainer.getId()).orElse(null);
-        double averageRating = trainerReviewService.getAverageRating(trainer.getId());
-        long reviewCount = trainerReviewService.getReviewCount(trainer.getId());
-        List<String> tags = splitTags(profile != null ? profile.getSpecializations() : null);
-        return new TrainerDirectoryCard(trainer, profile, averageRating, reviewCount, tags);
-    }
-
     private Comparator<TrainerDirectoryCard> resolveSort(String sort) {
         String normalized = sort == null ? "recommended" : sort.trim().toLowerCase(Locale.ROOT);
-        Comparator<TrainerDirectoryCard> byName = Comparator.comparing(card -> card.getTrainer().getFullName(), String.CASE_INSENSITIVE_ORDER);
+        Comparator<TrainerDirectoryCard> byName = Comparator.comparing(
+                        (TrainerDirectoryCard card) -> card.getTrainer().getFullName(), String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(card -> card.getTrainer().getId());
         switch (normalized) {
             case "rating":
                 return Comparator.comparingDouble(TrainerDirectoryCard::getAverageRating).reversed()

@@ -158,3 +158,62 @@ body.version-two .home-cosmos .logo-fallback-destinations a { padding: .75rem; m
 @media (max-width:900px) { .home-cosmos .logo-inspector-reveal { grid-column:1; width:100%; } }
 @media (max-width:600px) { .home-cosmos .logo-story { grid-template-columns:1fr; } .home-cosmos .logo-story-art { display:none; } }
 @media (prefers-reduced-motion:reduce) { .logo-detail-close { transition:none; } .home-cosmos .logo-story:not([hidden]) { animation:none; } }
+
+/* Keep the first screen focused on coaching. The model opens on request. */
+.home-cosmos .logo-experience[data-expanded="false"] .logo-viewport {
+  border-radius:clamp(1.25rem,2.5vw,2.25rem);
+  background:var(--v2-surface);
+  box-shadow:0 22px 55px -32px #002a4777;
+}
+.home-cosmos .logo-experience[data-expanded="false"] .logo-topline {display:none}
+.home-cosmos .coaching-cover {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:82% 48%;
+    pointer-events:none;
+    transition:opacity .25s ease;
+}
+.home-cosmos .logo-experience[data-expanded="true"] .coaching-cover { opacity:0; }
+.home-cosmos .logo-experience[data-expanded="false"] :is(.logo-poster, canvas) { visibility:hidden; }
+.home-cosmos .logo-experience[data-expanded="false"] .logo-viewport::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(0deg,#051b308f,transparent 38%);
+    pointer-events:none;
+    z-index:0;
+}
+.home-cosmos .logo-launch { z-index:1; }
+.home-cosmos .home-hero__layout { padding-bottom:6.25rem; }
+@media (prefers-reduced-motion:reduce) {
+    .home-cosmos .coaching-cover { transition:none; }
+}
+.home-cosmos .logo-experience[data-expanded="false"] .logo-launch {justify-content:start;inset:auto 1rem 1rem;}
+.home-cosmos .logo-experience[data-expanded="false"] .logo-viewport:focus-within {outline:3px solid var(--v2-accent);outline-offset:4px}
+html .home-experience.home-cosmos .home-hero h1 {font-size:clamp(2.5rem,4.3vw,4.4rem);max-width:18ch}
+.home-cosmos .home-hero__lead {max-width:46ch}
+.home-cosmos .home-trust {font-size:.82rem}
+@media (max-width:900px){
+  .home-cosmos .logo-experience[data-expanded="false"] .logo-viewport {margin-top:1.5rem}
+  .home-cosmos .logo-experience[data-expanded="false"] .logo-viewport {height:clamp(230px,66vw,370px)}
+}
+@media (max-width:600px){
+  html .home-experience.home-cosmos .home-hero h1 {font-size:clamp(1.95rem,9vw,2.75rem);}
+  .home-cosmos .home-trust {display:flex; flex-wrap:wrap; flex-direction:row; font-size:.75rem; gap:.5rem .8rem}
+}
+
+.home-cosmos .logo-launch[hidden] { display:none; }
+.home-cosmos .logo-experience[data-expanded="true"] .logo-topline { justify-content:space-between; }
+body.version-two .home-cosmos .logo-close {
+    min-height:44px;
+    border:1px solid var(--v2-control-border);
+    border-radius:var(--v2-radius-control);
+    color:var(--v2-accent);
+    background:var(--v2-surface);
+    padding:.5rem .875rem;
+}
+body.version-two .home-cosmos .logo-open[aria-busy] { cursor:progress; }
+.home-cosmos .home-hero .home-button:is(:hover, :focus-visible) { transform:none; }

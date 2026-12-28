@@ -1,13 +1,16 @@
 package uk.ac.cf._5.group14.One_To_One.Verification;
 
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import uk.ac.cf._5.group14.One_To_One.Explore.TrainerSelection;
 import uk.ac.cf._5.group14.One_To_One.Users.AuthHelper;
 import uk.ac.cf._5.group14.One_To_One.Users.Role;
 import uk.ac.cf._5.group14.One_To_One.Users.User;
@@ -28,6 +31,9 @@ public class VerificationController {
     private final UserService userService;
     private final MessageSource messageSource;
 
+    @Autowired
+    private TrainerSelection trainerSelection;
+
     public VerificationController(EmailVerificationService emailVerificationService,
                                   PhoneVerificationService phoneVerificationService,
                                   AuthHelper authHelper,
@@ -38,6 +44,19 @@ public class VerificationController {
         this.authHelper = authHelper;
         this.userService = userService;
         this.messageSource = messageSource;
+    }
+
+    @PostMapping("/client/trainers/{trainerId}/verify")
+    public String verifyBeforeTrainerRequest(@PathVariable String trainerId, HttpSession session) {
+        User client = authHelper.getAuthenticatedUser();
+        if (client == null || client.getRole() != Role.CLIENT || !client.isEnabled()) {
+            throw new org.springframework.security.access.AccessDeniedException("Client access required");
+        }
+        if (!trainerSelection.select(session, trainerId)) {
+            return "redirect:" + TrainerSelection.UNAVAILABLE;
+        }
+        // Verification remains an explicit action on the account page.
+        return "redirect:/profile";
     }
 
     @PostMapping("/verify/email/send")
@@ -126,7 +145,7 @@ public class VerificationController {
             redirectAttributes.addFlashAttribute("verificationSuccess",
                     messageSource.getMessage("verify.email.success", null, locale));
             if (sessionUser != null) {
-                return "redirect:/profile";
+                return "redirect:" + trainerSelection.consume(session, sessionUser).orElse("/profile");
             }
         }
         return "redirect:/verify/email/code";
@@ -194,6 +213,7 @@ public class VerificationController {
     @PostMapping("/verify/phone/confirm")
     public String confirmPhoneVerification(@RequestParam("code") String code,
                                            @RequestParam(name = "returnTo", required = false) String returnTo,
+                                           HttpSession session,
                                            RedirectAttributes redirectAttributes,
                                            Locale locale) {
         User user = authHelper.getAuthenticatedUser();
@@ -216,7 +236,7 @@ public class VerificationController {
                     messageSource.getMessage("verify.phone.success", null, locale)
             );
         }
-        return "redirect:/profile";
+        return "redirect:" + trainerSelection.consume(session, user).orElse("/profile");
     }
 
     private void applyAuthLayout(Model model) {
