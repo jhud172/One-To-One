@@ -44,20 +44,31 @@ public class PlatformSubscriptionController {
                 }
 
                 String providerSubId = subscription.getProviderSubId();
-                if (providerSubId == null || providerSubId.isBlank() || providerSubId.startsWith("sim-")) {
-                    subscriptionService.updateCancelAtPeriodEnd(user.getId(), cancelAtPeriodEnd);
-                } else {
+                boolean localSubscription = providerSubId == null || providerSubId.isBlank() || providerSubId.startsWith("sim-");
+                if (localSubscription != paymentProviderService.isSimulationMode()) {
+                    redirectAttributes.addFlashAttribute("subscriptionError",
+                            "This subscription cannot be updated here. Contact support to check your renewal details.");
+                    return destination;
+                }
+                Instant confirmedPeriodEnd = null;
+                if (!localSubscription) {
                     PaymentSubscriptionUpdate update =
                             paymentProviderService.updateSubscriptionCancellation(providerSubId, cancelAtPeriodEnd);
                     if (!update.successful()) {
                         redirectAttributes.addFlashAttribute("subscriptionError", update.message());
                         return destination;
                     }
-                    subscriptionService.syncProviderSubscription(
-                            providerSubId,
-                            update.currentPeriodEnd(),
-                            update.cancelAtPeriodEnd(),
-                            true);
+                    if (update.cancelAtPeriodEnd() != cancelAtPeriodEnd) {
+                        redirectAttributes.addFlashAttribute("subscriptionError", "The provider could not confirm this renewal change.");
+                        return destination;
+                    }
+                    confirmedPeriodEnd = update.currentPeriodEnd();
+                }
+                if (subscriptionService.updateCancelAtPeriodEnd(user.getId(), providerSubId,
+                        cancelAtPeriodEnd, confirmedPeriodEnd).isEmpty()) {
+                    redirectAttributes.addFlashAttribute("subscriptionError",
+                            "Your subscription changed while we processed this request. Check your current renewal details.");
+                    return destination;
                 }
                 redirectAttributes.addFlashAttribute("subscriptionUpdated", true);
             } catch (RuntimeException ex) {

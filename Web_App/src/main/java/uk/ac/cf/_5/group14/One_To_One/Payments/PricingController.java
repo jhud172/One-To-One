@@ -26,6 +26,7 @@ public class PricingController {
     private final AuthHelper authHelper;
     private final PlatformSubscriptionService platformSubscriptionService;
     private final PaymentProviderService paymentProviderService;
+    private final PremiumCheckoutService premiumCheckout;
     private final SavedPaymentMethodService savedPaymentMethodService;
     private final SimulatedPaymentCardResolver simulatedPaymentCardResolver;
     private final String siteBaseUrl;
@@ -33,12 +34,14 @@ public class PricingController {
     public PricingController(AuthHelper authHelper,
                              PlatformSubscriptionService platformSubscriptionService,
                              PaymentProviderService paymentProviderService,
+                             PremiumCheckoutService premiumCheckout,
                              SavedPaymentMethodService savedPaymentMethodService,
                              SimulatedPaymentCardResolver simulatedPaymentCardResolver,
                              @Value("${app.site.base-url:http://localhost:8080}") String siteBaseUrl) {
         this.authHelper = authHelper;
         this.platformSubscriptionService = platformSubscriptionService;
         this.paymentProviderService = paymentProviderService;
+        this.premiumCheckout = premiumCheckout;
         this.savedPaymentMethodService = savedPaymentMethodService;
         this.simulatedPaymentCardResolver = simulatedPaymentCardResolver;
         this.siteBaseUrl = trimTrailingSlash(siteBaseUrl);
@@ -156,13 +159,21 @@ public class PricingController {
 
             String successUrl = siteBaseUrl + "/pricing/checkout/success?plan=" + plan.name() + "&session_id={CHECKOUT_SESSION_ID}";
             String cancelUrl = siteBaseUrl + "/pricing/checkout/cancel?plan=" + plan.name();
-            PaymentCheckoutSession session = paymentProviderService.createCheckoutSession(user, plan, successUrl, cancelUrl);
+            PaymentCheckoutSession session = premiumCheckout.start(user, plan, successUrl, cancelUrl);
+            if (session.activated()) {
+                redirectAttributes.addFlashAttribute("pricingSuccess", "Your previous payment was confirmed. Premium is active.");
+                return "redirect:/pricing";
+            }
             return "redirect:" + session.checkoutUrl();
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("pricingError", paymentProviderService.isSimulationMode()
                     ? "Check the demo card details and expiry date, then try again."
                     : "We could not start checkout. Please try again.");
             return "redirect:/pricing/checkout?plan=" + plan.name();
+        } catch (PremiumCheckoutService.ConfirmationPending pending) {
+            redirectAttributes.addFlashAttribute("pricingError",
+                    "We need to confirm your previous checkout. Check your subscription or contact support before trying again.");
+            return "redirect:/pricing";
         } catch (IllegalStateException e) {
             redirectAttributes.addFlashAttribute("pricingError", "Checkout is unavailable right now. Please try again later.");
             return "redirect:/pricing/checkout?plan=" + plan.name();
@@ -196,8 +207,7 @@ public class PricingController {
 
         PlatformSubscription subscription;
         try {
-            subscription = platformSubscriptionService.activateSubscription(
-                    user.getId(), plan, verification.customerId(), verification.subscriptionId(), verification.currentPeriodEnd());
+            subscription = premiumCheckout.activate(sessionId, verification);
         } catch (IllegalStateException | org.springframework.dao.DataIntegrityViolationException conflict) {
             redirectAttributes.addFlashAttribute("pricingError",
                     "We could not confirm this subscription. Check your profile or contact support before trying again.");

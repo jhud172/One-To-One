@@ -1,20 +1,24 @@
 package uk.ac.cf._5.group14.One_To_One.PlatformBilling;
 
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
 public class PlatformSubscriptionService {
 
     private final PlatformSubscriptionRepository repository;
+    private final EntityManager entities;
 
-    public PlatformSubscriptionService(PlatformSubscriptionRepository repository) {
+    public PlatformSubscriptionService(PlatformSubscriptionRepository repository, EntityManager entities) {
         this.repository = repository;
+        this.entities = entities;
     }
 
     @Transactional(readOnly = true)
@@ -72,10 +76,7 @@ public class PlatformSubscriptionService {
                                                                    Instant currentPeriodEnd,
                                                                    boolean cancelAtPeriodEnd,
                                                                    boolean active) {
-        if (providerSubId == null || providerSubId.isBlank()) {
-            return Optional.empty();
-        }
-        Optional<PlatformSubscription> existing = repository.findByProviderSubId(providerSubId);
+        Optional<PlatformSubscription> existing = lockByProviderSubscriptionId(providerSubId);
         if (existing.isEmpty()) {
             return Optional.empty();
         }
@@ -103,7 +104,7 @@ public class PlatformSubscriptionService {
 
     @Transactional
     public Optional<PlatformSubscription> markPaymentFailed(String providerSubId) {
-        Optional<PlatformSubscription> existing = findByProviderSubscriptionId(providerSubId);
+        Optional<PlatformSubscription> existing = lockByProviderSubscriptionId(providerSubId);
         if (existing.isEmpty()) {
             return Optional.empty();
         }
@@ -117,7 +118,7 @@ public class PlatformSubscriptionService {
 
     @Transactional
     public Optional<PlatformSubscription> markPaymentRecovered(String providerSubId) {
-        Optional<PlatformSubscription> existing = findByProviderSubscriptionId(providerSubId);
+        Optional<PlatformSubscription> existing = lockByProviderSubscriptionId(providerSubId);
         if (existing.isEmpty()) {
             return Optional.empty();
         }
@@ -132,23 +133,34 @@ public class PlatformSubscriptionService {
     }
 
     @Transactional
-    public Optional<PlatformSubscription> updateCancelAtPeriodEnd(Long userId, boolean cancelAtPeriodEnd) {
-        Optional<PlatformSubscription> existing = findByUserId(userId);
+    public Optional<PlatformSubscription> updateCancelAtPeriodEnd(Long userId, String expectedProviderSubId,
+                                                                   boolean cancelAtPeriodEnd, Instant confirmedPeriodEnd) {
+        if (userId == null) {
+            return Optional.empty();
+        }
+        // Never hold a row lock across the provider call. Its response is valid only for
+        // the member and subscription that the browser request originally addressed.
+        var existing = repository.findForActivationByUserId(userId);
         if (existing.isEmpty()) {
             return Optional.empty();
         }
-        PlatformSubscription sub = existing.get();
-        sub.setCancelAtPeriodEnd(cancelAtPeriodEnd);
-        if (cancelAtPeriodEnd && sub.getStatus() == PlatformSubscriptionStatus.ACTIVE) {
-            sub.setStatus(PlatformSubscriptionStatus.EXPIRES);
+        PlatformSubscription current = existing.get();
+        entities.refresh(current);
+        if (!userId.equals(current.getUserId()) || !Objects.equals(expectedProviderSubId, current.getProviderSubId())
+                || current.getPlan() == PlatformPlan.INFINITE || current.getStatus() == PlatformSubscriptionStatus.PAST_DUE
+                || current.canStartCheckout(Instant.now())) {
+            return Optional.empty();
         }
-        if (!cancelAtPeriodEnd && sub.getStatus() == PlatformSubscriptionStatus.EXPIRES) {
-            sub.setStatus(PlatformSubscriptionStatus.ACTIVE);
+
+        current.setCancelAtPeriodEnd(cancelAtPeriodEnd);
+        current.setStatus(cancelAtPeriodEnd ? PlatformSubscriptionStatus.EXPIRES : PlatformSubscriptionStatus.ACTIVE);
+        if (confirmedPeriodEnd != null) {
+            current.setCurrentPeriodEnd(confirmedPeriodEnd);
+        } else if (!cancelAtPeriodEnd && current.getCurrentPeriodEnd() != null
+                && current.getCurrentPeriodEnd().isBefore(Instant.now())) {
+            current.setCurrentPeriodEnd(null);
         }
-        if (!cancelAtPeriodEnd && sub.getCurrentPeriodEnd() != null && sub.getCurrentPeriodEnd().isBefore(Instant.now())) {
-            sub.setCurrentPeriodEnd(null);
-        }
-        return Optional.of(repository.save(sub));
+        return Optional.of(repository.save(current));
     }
 
     @Transactional(readOnly = true)
@@ -219,10 +231,22 @@ public class PlatformSubscriptionService {
         return false;
     }
 
-    private Optional<PlatformSubscription> findByProviderSubscriptionId(String providerSubId) {
+    @Transactional(readOnly = true)
+    public Optional<PlatformSubscription> findByProviderSubscriptionId(String providerSubId) {
+        if (providerSubId == null || providerSubId.isBlank()) return Optional.empty();
+        return repository.findByProviderSubId(providerSubId);
+    }
+
+    private Optional<PlatformSubscription> lockByProviderSubscriptionId(String providerSubId) {
         if (providerSubId == null || providerSubId.isBlank()) {
             return Optional.empty();
         }
-        return repository.findByProviderSubId(providerSubId.trim());
+        String expectedId = providerSubId.trim();
+        return repository.findForLifecycleByProviderSubId(expectedId).filter(subscription -> {
+            // Another request may have replaced the provider binding since the initial read.
+            // A locking query alone can still return a previously managed entity.
+            entities.refresh(subscription);
+            return expectedId.equals(subscription.getProviderSubId());
+        });
     }
 }

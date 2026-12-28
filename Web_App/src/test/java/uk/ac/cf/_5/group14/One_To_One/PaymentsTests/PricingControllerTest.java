@@ -10,6 +10,7 @@ import uk.ac.cf._5.group14.One_To_One.PaymentCards.SavedPaymentMethodService;
 import uk.ac.cf._5.group14.One_To_One.PaymentCards.SimulatedPaymentCardResolver;
 import uk.ac.cf._5.group14.One_To_One.Payments.PaymentCheckoutSession;
 import uk.ac.cf._5.group14.One_To_One.Payments.PaymentProviderService;
+import uk.ac.cf._5.group14.One_To_One.Payments.PremiumCheckoutService;
 import uk.ac.cf._5.group14.One_To_One.Payments.PaymentSubscriptionVerification;
 import uk.ac.cf._5.group14.One_To_One.Payments.PricingController;
 import uk.ac.cf._5.group14.One_To_One.PlatformBilling.PlatformPlan;
@@ -40,6 +41,9 @@ class PricingControllerTest {
     private PaymentProviderService paymentProviderService;
 
     @Mock
+    private PremiumCheckoutService premiumCheckout;
+
+    @Mock
     private SavedPaymentMethodService savedPaymentMethodService;
 
     @Mock
@@ -48,7 +52,7 @@ class PricingControllerTest {
     @Test
     void checkoutPage_exposesProviderAvailability() {
         PricingController controller = new PricingController(
-                authHelper, platformSubscriptionService, paymentProviderService, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
+                authHelper, platformSubscriptionService, paymentProviderService, premiumCheckout, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
 
         User user = verifiedUser();
         ConcurrentModel model = new ConcurrentModel();
@@ -68,13 +72,13 @@ class PricingControllerTest {
     @Test
     void startCheckout_redirectsToHostedSession() {
         PricingController controller = new PricingController(
-                authHelper, platformSubscriptionService, paymentProviderService, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
+                authHelper, platformSubscriptionService, paymentProviderService, premiumCheckout, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
 
         User user = verifiedUser();
 
         when(authHelper.getAuthenticatedUser()).thenReturn(user);
         when(paymentProviderService.isConfigured()).thenReturn(true);
-        when(paymentProviderService.createCheckoutSession(
+        when(premiumCheckout.start(
                 user,
                 PlatformPlan.YEARLY,
                 "https://example.test/pricing/checkout/success?plan=YEARLY&session_id={CHECKOUT_SESSION_ID}",
@@ -87,22 +91,40 @@ class PricingControllerTest {
     }
 
     @Test
+    void retryOfSettledCheckoutReturnsToActivePlanWithoutAnotherHostedVisit() {
+        var controller = new PricingController(authHelper, platformSubscriptionService, paymentProviderService,
+                premiumCheckout, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
+        User user = verifiedUser();
+        when(authHelper.getAuthenticatedUser()).thenReturn(user);
+        when(paymentProviderService.isConfigured()).thenReturn(true);
+        when(premiumCheckout.start(user, PlatformPlan.MONTHLY,
+                "https://example.test/pricing/checkout/success?plan=MONTHLY&session_id={CHECKOUT_SESSION_ID}",
+                "https://example.test/pricing/checkout/cancel?plan=MONTHLY"))
+                .thenReturn(new PaymentCheckoutSession("Stripe", "cs_test", null, true));
+        var redirect = new RedirectAttributesModelMap();
+        assertThat(controller.startCheckout(PlatformPlan.MONTHLY, null, null, null, null, null, null, null, false, redirect))
+                .isEqualTo("redirect:/pricing");
+        assertThat(redirect.getFlashAttributes()).containsKey("pricingSuccess").doesNotContainKey("pricingError");
+    }
+
+    @Test
     void checkoutSuccess_activatesSubscriptionAfterVerification() {
         PricingController controller = new PricingController(
-                authHelper, platformSubscriptionService, paymentProviderService, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
+                authHelper, platformSubscriptionService, paymentProviderService, premiumCheckout, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
 
         User user = verifiedUser();
         Instant periodEnd = Instant.parse("2026-04-27T00:00:00Z");
 
         when(authHelper.getAuthenticatedUser()).thenReturn(user);
-        when(paymentProviderService.verifyCheckoutSession("cs_test_123"))
-                .thenReturn(new PaymentSubscriptionVerification(true, "Stripe", "cus_1", "sub_1", periodEnd, "Subscription activated.", 5L, PlatformPlan.MONTHLY));
+        var verified = new PaymentSubscriptionVerification(true, "Stripe", "cus_1", "sub_1", periodEnd,
+                "Subscription activated.", 5L, PlatformPlan.MONTHLY);
+        when(paymentProviderService.verifyCheckoutSession("cs_test_123")).thenReturn(verified);
         var activated = new PlatformSubscription();
         activated.setPlan(PlatformPlan.MONTHLY);
         activated.setProviderSubId("sub_1");
         activated.setProviderCustomerId("cus_1");
         activated.setUserId(5L);
-        when(platformSubscriptionService.activateSubscription(5L, PlatformPlan.MONTHLY, "cus_1", "sub_1", periodEnd))
+        when(premiumCheckout.activate("cs_test_123", verified))
                 .thenReturn(activated);
 
         var redirect = new RedirectAttributesModelMap();
@@ -110,13 +132,13 @@ class PricingControllerTest {
 
         assertThat(view).isEqualTo("redirect:/pricing");
         assertThat(redirect.getFlashAttributes()).containsKey("pricingSuccess").doesNotContainKey("pricingError");
-        verify(platformSubscriptionService).activateSubscription(5L, PlatformPlan.MONTHLY, "cus_1", "sub_1", periodEnd);
+        verify(premiumCheckout).activate("cs_test_123", verified);
     }
 
     @Test
     void startCheckout_activatesSimulationSubscriptionWhenSimulationModeIsEnabled() {
         PricingController controller = new PricingController(
-                authHelper, platformSubscriptionService, paymentProviderService, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
+                authHelper, platformSubscriptionService, paymentProviderService, premiumCheckout, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
 
         User user = verifiedUser();
 
@@ -152,7 +174,7 @@ class PricingControllerTest {
     })
     void existingSubscriptionBlocksCheckoutViewAndRepeatedDirectSubmissions(
             PlatformPlan currentPlan, PlatformSubscriptionStatus status, PlatformPlan requestedPlan) {
-        var controller = new PricingController(authHelper, platformSubscriptionService, paymentProviderService,
+        var controller = new PricingController(authHelper, platformSubscriptionService, paymentProviderService, premiumCheckout,
                 savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
         var existing = new PlatformSubscription();
         existing.setPlan(currentPlan);
@@ -167,12 +189,12 @@ class PricingControllerTest {
             assertThat(controller.startCheckout(requestedPlan, null, null, null, null, null, null, null, false,
                     new RedirectAttributesModelMap())).isEqualTo("redirect:/pricing");
         }
-        verifyNoInteractions(paymentProviderService, savedPaymentMethodService, simulatedPaymentCardResolver);
+        verifyNoInteractions(paymentProviderService, premiumCheckout, savedPaymentMethodService, simulatedPaymentCardResolver);
     }
 
     @Test
     void expiredCancellationAllowsAConfirmedNewPurchase() {
-        var controller = new PricingController(authHelper, platformSubscriptionService, paymentProviderService,
+        var controller = new PricingController(authHelper, platformSubscriptionService, paymentProviderService, premiumCheckout,
                 savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
         var ended = new PlatformSubscription();
         ended.setPlan(PlatformPlan.MONTHLY);
@@ -189,7 +211,7 @@ class PricingControllerTest {
 
     @Test
     void staleCheckoutNeverReportsSuccessForADifferentProviderSubscription() {
-        var controller = new PricingController(authHelper, platformSubscriptionService, paymentProviderService,
+        var controller = new PricingController(authHelper, platformSubscriptionService, paymentProviderService, premiumCheckout,
                 savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
         var current = new PlatformSubscription();
         current.setPlan(PlatformPlan.MONTHLY);
@@ -198,10 +220,10 @@ class PricingControllerTest {
         current.setProviderCustomerId("cus_1");
         Instant end = Instant.now().plusSeconds(3600);
         when(authHelper.getAuthenticatedUser()).thenReturn(verifiedUser());
-        when(paymentProviderService.verifyCheckoutSession("cs_old"))
-                .thenReturn(new PaymentSubscriptionVerification(true, "Stripe", "cus_1", "sub_old", end,
-                        "Verified", 5L, PlatformPlan.MONTHLY));
-        when(platformSubscriptionService.activateSubscription(5L, PlatformPlan.MONTHLY, "cus_1", "sub_old", end))
+        var verified = new PaymentSubscriptionVerification(true, "Stripe", "cus_1", "sub_old", end,
+                "Verified", 5L, PlatformPlan.MONTHLY);
+        when(paymentProviderService.verifyCheckoutSession("cs_old")).thenReturn(verified);
+        when(premiumCheckout.activate("cs_old", verified))
                 .thenReturn(current);
         var redirect = new RedirectAttributesModelMap();
 
@@ -213,7 +235,7 @@ class PricingControllerTest {
     @org.junit.jupiter.params.provider.CsvSource({"99,MONTHLY", "5,YEARLY", "5,INFINITE"})
     void checkoutSuccessRejectsAnotherMemberOrPlan(long owner, PlatformPlan verifiedPlan) {
         PricingController controller = new PricingController(authHelper, platformSubscriptionService,
-                paymentProviderService, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
+                paymentProviderService, premiumCheckout, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
         when(authHelper.getAuthenticatedUser()).thenReturn(verifiedUser());
         when(paymentProviderService.verifyCheckoutSession("cs_test_other"))
                 .thenReturn(new PaymentSubscriptionVerification(true, "Stripe", "cus_other", "sub_other",
@@ -222,16 +244,16 @@ class PricingControllerTest {
 
         assertThat(controller.checkoutSuccess(PlatformPlan.MONTHLY, "cs_test_other", redirect)).isEqualTo("redirect:/pricing");
         assertThat(redirect.getFlashAttributes()).containsKey("pricingError");
-        org.mockito.Mockito.verifyNoInteractions(platformSubscriptionService);
+        org.mockito.Mockito.verifyNoInteractions(platformSubscriptionService, premiumCheckout);
     }
 
     @Test
     void checkoutCannotPurchaseInfiniteAccess() {
         PricingController controller = new PricingController(authHelper, platformSubscriptionService,
-                paymentProviderService, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
+                paymentProviderService, premiumCheckout, savedPaymentMethodService, simulatedPaymentCardResolver, "https://example.test");
         var redirect = new RedirectAttributesModelMap();
         assertThat(controller.startCheckout(PlatformPlan.INFINITE, null, null, null, null, null, null, null, false, redirect))
                 .isEqualTo("redirect:/pricing");
-        org.mockito.Mockito.verifyNoInteractions(paymentProviderService, platformSubscriptionService, simulatedPaymentCardResolver);
+        org.mockito.Mockito.verifyNoInteractions(paymentProviderService, premiumCheckout, platformSubscriptionService, simulatedPaymentCardResolver);
     }
 }

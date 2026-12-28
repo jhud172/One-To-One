@@ -45,3 +45,23 @@ Apply it before the updated web application reads assignments. Old assignments
 and new inserts from earlier versions default to private feedback. Check this
 on a restored copy before release. If the application is rolled back, keep the
 additive column and its values. Do not drop the column to reverse the release.
+
+`V13__platform_checkout_attempts.sql` reserves a single outstanding hosted
+Premium checkout per member. The table begins empty. It stores the plan,
+amount in pence, attempt key, creation time, exact application return URLs
+and optional provider session ID. It contains no payment card data.
+
+Before deployment, pause new hosted checkouts on the old version and reconcile
+its open sessions. Drain old instances before reopening checkout. Run Flyway
+in the intended application schema. Verify the member foreign key, unique
+session ID and plan constraints. A release rollback must leave the table
+intact. Keep hosted checkout closed on an older build until all outstanding
+attempts have been reconciled. An old application cannot enforce this guard.
+
+For an uncertain payment, use the authorised provider dashboard to match the
+attempt metadata, account, session, plan, amount and subscription. A null
+session ID can mean that the provider response was lost. Never remove an
+attempt solely because it is old. Recover a confirmed payment through the
+verified callback or a retry of the recorded session. Escalate unresolved
+results to the payment owner. Do not retry under a new key, alter entitlement
+by hand or include provider response bodies in support notes.

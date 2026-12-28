@@ -69,6 +69,7 @@ DROP TABLE IF EXISTS trainer_client_links CASCADE;
 DROP TABLE IF EXISTS goal_check_ins CASCADE;
 DROP TABLE IF EXISTS goal_links CASCADE;
 DROP TABLE IF EXISTS goals CASCADE;
+DROP TABLE IF EXISTS platform_checkout_attempts CASCADE;
 DROP TABLE IF EXISTS platform_subscriptions CASCADE;
 DROP TABLE IF EXISTS stripe_webhook_events CASCADE;
 DROP TABLE IF EXISTS gym_subscriptions CASCADE;
@@ -229,6 +230,18 @@ CREATE TABLE IF NOT EXISTS platform_subscriptions
 
 CREATE INDEX IF NOT EXISTS idx_platform_subscriptions_user
     ON platform_subscriptions (user_id);
+
+CREATE TABLE IF NOT EXISTS platform_checkout_attempts
+(
+    user_id       BIGINT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+    attempt_key   VARCHAR(36) NOT NULL UNIQUE,
+    plan          VARCHAR(20) NOT NULL CHECK (plan IN ('MONTHLY', 'YEARLY')),
+    unit_amount   BIGINT NOT NULL CHECK (unit_amount > 0),
+    created_at    TIMESTAMP WITH TIME ZONE NOT NULL,
+    success_url   VARCHAR(2048) NOT NULL,
+    cancel_url    VARCHAR(2048) NOT NULL,
+    session_id    VARCHAR(255) UNIQUE
+);
 
 CREATE TABLE IF NOT EXISTS stripe_webhook_events
 (

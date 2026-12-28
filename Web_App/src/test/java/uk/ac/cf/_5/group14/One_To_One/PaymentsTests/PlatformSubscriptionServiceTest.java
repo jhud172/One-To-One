@@ -1,6 +1,9 @@
 package uk.ac.cf._5.group14.One_To_One.PaymentsTests;
 
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -16,6 +19,9 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -23,6 +29,9 @@ class PlatformSubscriptionServiceTest {
 
     @Mock
     private PlatformSubscriptionRepository repository;
+
+    @Mock
+    private EntityManager entities;
 
     @InjectMocks
     private PlatformSubscriptionService service;
@@ -55,7 +64,7 @@ class PlatformSubscriptionServiceTest {
         subscription.setProviderSubId("sub_1");
         subscription.setStatus(PlatformSubscriptionStatus.ACTIVE);
 
-        when(repository.findByProviderSubId("sub_1")).thenReturn(Optional.of(subscription));
+        when(repository.findForLifecycleByProviderSubId("sub_1")).thenReturn(Optional.of(subscription));
         when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         PlatformSubscription failed = service.markPaymentFailed("sub_1").orElseThrow();
@@ -148,7 +157,7 @@ class PlatformSubscriptionServiceTest {
         subscription.setStatus(PlatformSubscriptionStatus.PAST_DUE);
         subscription.setCancelAtPeriodEnd(true);
 
-        when(repository.findByProviderSubId("sub_1")).thenReturn(Optional.of(subscription));
+        when(repository.findForLifecycleByProviderSubId("sub_1")).thenReturn(Optional.of(subscription));
         when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         PlatformSubscription recovered = service.markPaymentRecovered("sub_1").orElseThrow();
@@ -161,11 +170,97 @@ class PlatformSubscriptionServiceTest {
         var ended = new PlatformSubscription();
         ended.setPlan(PlatformPlan.MONTHLY);
         ended.setStatus(PlatformSubscriptionStatus.CANCELLED);
-        when(repository.findByProviderSubId("sub_ended")).thenReturn(Optional.of(ended));
+        ended.setProviderSubId("sub_ended");
+        when(repository.findForLifecycleByProviderSubId("sub_ended")).thenReturn(Optional.of(ended));
         assertThat(service.markPaymentFailed("sub_ended")).isEmpty();
         assertThat(service.markPaymentRecovered("sub_ended")).isEmpty();
         assertThat(service.syncProviderSubscription("sub_ended", Instant.now(), false, true)).isEmpty();
         assertThat(ended.getStatus()).isEqualTo(PlatformSubscriptionStatus.CANCELLED);
         org.mockito.Mockito.verify(repository, org.mockito.Mockito.never()).save(any());
+    }
+
+    @Test
+    void lateEventsCannotWriteToAnAccountReboundWhileWaitingForTheLock() {
+        var current = subscription("sub_old");
+        Instant periodEnd = current.getCurrentPeriodEnd();
+        when(repository.findForLifecycleByProviderSubId("sub_old")).thenReturn(Optional.of(current));
+        doAnswer(call -> {
+            current.setProviderSubId("sub_replacement");
+            return null;
+        }).when(entities).refresh(current);
+
+        assertThat(service.markPaymentFailed("sub_old")).isEmpty();
+        assertThat(service.cancelByProviderSubscriptionId("sub_old", Instant.EPOCH)).isEmpty();
+        assertThat(service.syncProviderSubscription("sub_old", Instant.EPOCH, true, true)).isEmpty();
+        assertThat(current.getStatus()).isEqualTo(PlatformSubscriptionStatus.ACTIVE);
+        assertThat(current.isCancelAtPeriodEnd()).isFalse();
+        assertThat(current.getCurrentPeriodEnd()).isEqualTo(periodEnd);
+        current.setStatus(PlatformSubscriptionStatus.PAST_DUE);
+        assertThat(service.markPaymentRecovered("sub_old")).isEmpty();
+        assertThat(current.getStatus()).isEqualTo(PlatformSubscriptionStatus.PAST_DUE);
+        verify(repository, never()).save(any());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void memberRenewalChangesCannotAffectAReplacementSubscription(boolean cancel) {
+        var current = subscription("sub_original");
+        current.setCancelAtPeriodEnd(!cancel);
+        var status = cancel ? PlatformSubscriptionStatus.ACTIVE : PlatformSubscriptionStatus.EXPIRES;
+        current.setStatus(status);
+        Instant end = current.getCurrentPeriodEnd();
+        when(repository.findForActivationByUserId(7L)).thenReturn(Optional.of(current));
+        doAnswer(call -> {
+            current.setProviderSubId("sub_replacement");
+            return null;
+        }).when(entities).refresh(current);
+
+        assertThat(service.updateCancelAtPeriodEnd(7L, "sub_original", cancel, Instant.EPOCH)).isEmpty();
+
+        verify(entities).refresh(current);
+        assertThat(current.isCancelAtPeriodEnd()).isEqualTo(!cancel);
+        assertThat(current.getStatus()).isEqualTo(status);
+        assertThat(current.getCurrentPeriodEnd()).isEqualTo(end);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void memberCannotWriteToAnotherOwnersOrPastDueSubscription() {
+        var current = subscription("sub_current");
+        when(repository.findForActivationByUserId(7L)).thenReturn(Optional.of(current));
+        current.setUserId(9L);
+        assertThat(service.updateCancelAtPeriodEnd(7L, "sub_current", true, Instant.EPOCH)).isEmpty();
+        current.setUserId(7L);
+        current.setStatus(PlatformSubscriptionStatus.PAST_DUE);
+        assertThat(service.updateCancelAtPeriodEnd(7L, "sub_current", true, Instant.EPOCH)).isEmpty();
+        assertThat(current.isCancelAtPeriodEnd()).isFalse();
+        assertThat(current.getStatus()).isEqualTo(PlatformSubscriptionStatus.PAST_DUE);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void matchingSubscriptionChangesRenewalAndKeepsThePeriodOnLocalRestore() {
+        var current = subscription("sub_current");
+        when(repository.findForActivationByUserId(7L)).thenReturn(Optional.of(current));
+        when(repository.save(current)).thenReturn(current);
+        Instant newEnd = Instant.now().plusSeconds(172800);
+        assertThat(service.updateCancelAtPeriodEnd(7L, "sub_current", true, newEnd)).contains(current);
+        assertThat(current.getCurrentPeriodEnd()).isEqualTo(newEnd);
+        assertThat(current.isCancelAtPeriodEnd()).isTrue();
+        assertThat(current.getStatus()).isEqualTo(PlatformSubscriptionStatus.EXPIRES);
+
+        assertThat(service.updateCancelAtPeriodEnd(7L, "sub_current", false, null)).contains(current);
+        assertThat(current.getCurrentPeriodEnd()).isEqualTo(newEnd);
+        assertThat(current.isCancelAtPeriodEnd()).isFalse();
+        assertThat(current.getStatus()).isEqualTo(PlatformSubscriptionStatus.ACTIVE);
+    }
+
+    private static PlatformSubscription subscription(String providerId) {
+        var subscription = new PlatformSubscription();
+        subscription.setUserId(7L);
+        subscription.setPlan(PlatformPlan.MONTHLY);
+        subscription.setProviderSubId(providerId);
+        subscription.setCurrentPeriodEnd(Instant.now().plusSeconds(86400));
+        return subscription;
     }
 }

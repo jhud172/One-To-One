@@ -12,7 +12,21 @@ public record PaymentSubscriptionVerification(boolean active,
                                               Instant currentPeriodEnd,
                                               String message,
                                               Long userId,
-                                              PlatformPlan plan) {
+                                              PlatformPlan plan,
+                                              String attemptId,
+                                              boolean cancelAtPeriodEnd) {
+    public PaymentSubscriptionVerification(boolean active, String provider, String customerId,
+                                           String subscriptionId, Instant currentPeriodEnd, String message,
+                                           Long userId, PlatformPlan plan, String attemptId) {
+        this(active, provider, customerId, subscriptionId, currentPeriodEnd, message, userId, plan, attemptId, false);
+    }
+
+    public PaymentSubscriptionVerification(boolean active, String provider, String customerId,
+                                           String subscriptionId, Instant currentPeriodEnd, String message,
+                                           Long userId, PlatformPlan plan) {
+        this(active, provider, customerId, subscriptionId, currentPeriodEnd, message, userId, plan, null);
+    }
+
     public PaymentSubscriptionVerification(boolean active, String provider, String customerId,
                                            String subscriptionId, Instant currentPeriodEnd, String message) {
         this(active, provider, customerId, subscriptionId, currentPeriodEnd, message, null, null);

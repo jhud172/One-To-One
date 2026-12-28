@@ -15,4 +15,7 @@ public interface PlatformSubscriptionRepository extends JpaRepository<PlatformSu
     Optional<PlatformSubscription> findForActivationByUserId(Long userId);
 
     Optional<PlatformSubscription> findByProviderSubId(String providerSubId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<PlatformSubscription> findForLifecycleByProviderSubId(String providerSubId);
 }
