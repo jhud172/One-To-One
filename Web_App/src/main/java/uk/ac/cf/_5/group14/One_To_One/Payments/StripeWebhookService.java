@@ -48,12 +48,7 @@ public class StripeWebhookService {
     }
 
     public boolean isConfigured() {
-        return hasSigningSecret(webhookSecret);
-    }
-
-    static boolean hasSigningSecret(String secret) {
-        String normalized = secret == null ? "" : secret.trim();
-        return !normalized.isBlank() && !"false".equalsIgnoreCase(normalized);
+        return StripeConfiguration.hasHostedCredential(webhookSecret);
     }
 
     public synchronized StripeWebhookHandlingResult handleWebhook(String payload, String signatureHeader) {

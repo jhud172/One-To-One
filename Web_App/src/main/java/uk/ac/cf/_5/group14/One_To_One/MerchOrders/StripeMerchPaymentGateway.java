@@ -8,9 +8,12 @@ import okhttp3.Request;
 import okhttp3.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import uk.ac.cf._5.group14.One_To_One.Merch.MerchProduct;
+import uk.ac.cf._5.group14.One_To_One.Payments.StripeConfiguration;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -32,17 +35,23 @@ public class StripeMerchPaymentGateway implements MerchPaymentGateway {
     @Value("${app.payments.currency:gbp}")
     private String currency;
 
+    @Value("${app.payments.stripe.allow-simulation:false}")
+    private boolean simulationAllowed;
+
+    @Autowired
+    private Environment environment;
+
     @Override
     public String currency() { return currency; }
 
     @Override
     public boolean isConfigured() {
-        return !normalizedSecretKey().isBlank();
+        return StripeConfiguration.hasHostedCredential(secretKey) || isSimulationMode();
     }
 
     @Override
     public boolean isSimulationMode() {
-        return "false".equalsIgnoreCase(normalizedSecretKey());
+        return StripeConfiguration.simulationEnabled(secretKey, simulationAllowed, environment);
     }
 
     @Override
@@ -56,9 +65,11 @@ public class StripeMerchPaymentGateway implements MerchPaymentGateway {
                                                             int quantity,
                                                             String successUrl,
                                                             String cancelUrl) {
-        ensureConfigured();
+        ensureHosted();
 
-        Request request = buildCheckoutRequest(order, successUrl, cancelUrl);
+        Request request = buildCheckoutRequest(order, successUrl, cancelUrl).newBuilder()
+                .addHeader("Authorization", "Bearer " + normalizedSecretKey())
+                .build();
         try (Response response = client.newCall(request).execute()) {
             String body = response.body() != null ? response.body().string() : "{}";
             if (!response.isSuccessful()) {
@@ -100,7 +111,6 @@ public class StripeMerchPaymentGateway implements MerchPaymentGateway {
         return new Request.Builder()
                 .url(STRIPE_API_BASE + "/checkout/sessions")
                 .post(form.build())
-                .addHeader("Authorization", "Bearer " + normalizedSecretKey())
                 .addHeader("Idempotency-Key", "merch-checkout-" + order.getId())
                 .build();
 
@@ -108,7 +118,7 @@ public class StripeMerchPaymentGateway implements MerchPaymentGateway {
 
     @Override
     public MerchPaymentVerification verifyCheckoutSession(String paymentReference) {
-        ensureConfigured();
+        ensureHosted();
         if (paymentReference == null || !paymentReference.matches("cs_[A-Za-z0-9_]{1,240}")) {
             return new MerchPaymentVerification(false, providerName(), paymentReference, "Missing payment reference.");
         }
@@ -138,7 +148,7 @@ public class StripeMerchPaymentGateway implements MerchPaymentGateway {
 
     @Override
     public boolean expireCheckoutSession(String reference) {
-        if (!isConfigured() || isSimulationMode() || reference == null
+        if (!StripeConfiguration.hasHostedCredential(secretKey) || reference == null
                 || !reference.matches("cs_[A-Za-z0-9_]{1,240}")) return false;
         Request read = new Request.Builder().url(STRIPE_API_BASE + "/checkout/sessions/" + reference)
                 .addHeader("Authorization", "Bearer " + normalizedSecretKey()).get().build();
@@ -176,8 +186,8 @@ public class StripeMerchPaymentGateway implements MerchPaymentGateway {
                 && "merch".equals(root.path("metadata").path("scope").asText(""));
     }
 
-    private void ensureConfigured() {
-        if (!isConfigured()) {
+    private void ensureHosted() {
+        if (!StripeConfiguration.hasHostedCredential(secretKey)) {
             throw new IllegalStateException("Secure checkout is not configured yet.");
         }
     }

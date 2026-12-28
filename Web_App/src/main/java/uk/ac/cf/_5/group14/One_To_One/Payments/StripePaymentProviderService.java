@@ -52,20 +52,12 @@ public class StripePaymentProviderService implements PaymentProviderService {
     public boolean isConfigured() {
         // Renewal, failed payments and cancellation all rely on signed provider events.
         return "gbp".equalsIgnoreCase(currency)
-                && (isSimulationMode() || (hasHostedKey() && StripeWebhookService.hasSigningSecret(webhookSecret)));
+                && (isSimulationMode() || (hasHostedKey() && StripeConfiguration.hasHostedCredential(webhookSecret)));
     }
 
     @Override
     public boolean isSimulationMode() {
-        if (!simulationAllowed || !"false".equals(normalizedSecretKey()) || environment == null) return false;
-        String[] profiles = environment.getActiveProfiles();
-        if (profiles.length == 0) return false;
-        for (String profile : profiles) {
-            if (!"local".equals(profile) && !"test".equals(profile)) return false;
-        }
-        return !environment.containsProperty("RENDER") && !environment.containsProperty("RENDER_INSTANCE_ID")
-                && !environment.containsProperty("RENDER_SERVICE_ID") && !environment.containsProperty("RENDER_EXTERNAL_URL")
-                && !environment.containsProperty("RENDER_EXTERNAL_HOSTNAME");
+        return StripeConfiguration.simulationEnabled(secretKey, simulationAllowed, environment);
     }
 
     @Override
@@ -419,7 +411,6 @@ public class StripePaymentProviderService implements PaymentProviderService {
     }
 
     private boolean hasHostedKey() {
-        String key = normalizedSecretKey();
-        return !key.isBlank() && !"false".equalsIgnoreCase(key);
+        return StripeConfiguration.hasHostedCredential(secretKey);
     }
 }
