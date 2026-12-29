@@ -101,3 +101,74 @@ body.version-two .guest-auth form.is-submitting .auth-btn--primary[aria-busy="tr
 }
 body.version-two .guest-auth :is(.auth-accent-bar, .verify-card.guest-auth__panel::before) { background: linear-gradient(90deg, var(--v2-accent), var(--v2-connection)); animation: none; box-shadow: none; }
 body.version-two .guest-auth :is(.guest-auth__signal-line, .guest-auth__brand-mark)::before { animation: none; }
+
+/* Keep labels and actions readable in both themes, including three-step sign-up. */
+body.version-two .guest-auth .auth-wizard__step { animation: none; }
+body.version-two .guest-auth .auth-wizard__step-kicker { display: none; }
+body.version-two .guest-auth .auth-wizard__step-title { margin-top: 0; scroll-margin-block-start: 6rem; }
+body.version-two .guest-auth .auth-wizard__nav-item { opacity: 1; }
+body.version-two .guest-auth .auth-wizard__nav-item.is-active { background: var(--v2-accent-soft); }
+body.version-two .guest-auth .auth-wizard__nav-item:is(.is-active, .is-complete) .auth-wizard__nav-index {
+    color: var(--v2-on-accent);
+}
+body.version-two .guest-auth .auth-wizard__progress { background: var(--v2-border); }
+body.version-two .guest-auth .auth-wizard__progress::before { box-shadow: none; }
+body.version-two .guest-auth .auth-wizard__nav-text {
+    font-size: .8125rem;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+body.version-two .guest-auth .auth-field__error {
+    margin-block: .35rem 0;
+    font-size: .875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+body.version-two .guest-auth .auth-field__error[hidden] { display: none; }
+body.version-two .guest-auth .auth-panel-stage { overflow-clip-margin: 6px; }
+body.version-two .guest-auth .auth-field__error:not([hidden]) ~ :is(#trainerCodeHint, #gymCodeHint) { display: none; }
+body.version-two .guest-auth .auth-field__input-wrapper .auth-field__input[aria-invalid="true"]:not(:focus) {
+    border-color: var(--v2-danger);
+}
+body.version-two .guest-auth .auth-btn.auth-btn--secondary {
+    background: var(--v2-surface);
+    color: var(--v2-ink);
+    border-color: var(--v2-control-border);
+}
+body.version-two .guest-auth .auth-btn.auth-btn--secondary:hover {
+    background: var(--v2-raised);
+    border-color: var(--v2-accent);
+}
+body.version-two .guest-auth .auth-wizard__actions { align-items: stretch; }
+body.version-two .guest-auth .auth-wizard__actions .auth-btn {
+    height: auto;
+    min-height: 3rem;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+}
+
+@media (max-width: 960px) {
+    body.version-two .guest-auth.guest-experience { padding-block: 1rem 2rem; }
+    body.version-two .guest-auth .guest-auth__stage { gap: 1rem; }
+    body.version-two .guest-auth .guest-auth__assurance { padding: 0 .5rem; border-bottom: 0; }
+    body.version-two .guest-auth :is(.guest-auth__brand-mark, .guest-auth__signal-line, .auth-workspace-kicker) { display: none; }
+    body.version-two .guest-auth .guest-auth__assurance :is(.auth-heading, .verify-title) {
+        max-width: none;
+        font-size: clamp(1.6rem, 6vw, 2.25rem);
+        line-height: 1.13;
+        margin: 0;
+    }
+    body.version-two .guest-auth .guest-auth__assurance :is(.auth-subheading, .verify-copy) {
+        margin-block: .5rem 0;
+        line-height: 1.45;
+    }
+    body.version-two .guest-auth .guest-auth__panel:is(.auth-card, .verify-card) { padding: 1.25rem 1rem; }
+    body.version-two .guest-auth :is(.auth-wizard, .auth-wizard__step, .auth-form-grid) { gap: .9rem; }
+    body.version-two .guest-auth .auth-wizard__header { gap: .5rem; margin: 0; }
+    body.version-two .guest-auth .auth-wizard__step-title { font-size: 1.2rem; }
+    body.version-two .guest-auth .auth-wizard__step-copy { margin-top: .3rem; line-height: 1.45; }
+    body.version-two .guest-auth .auth-wizard__actions .auth-btn { padding: .65rem .5rem; }
+    body.version-two .guest-auth :is(.auth-field__input, .code-input-part) { font-size: 1rem; }
+}

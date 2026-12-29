@@ -18,7 +18,8 @@ function setup(saveResponse = () => response({id: 1, updatedAt: '2026-10-01T12:0
         set innerHTML(_value) { throw new Error('Untrusted labels must not be interpreted as HTML'); }
         async trigger(name) { await this.events.get(name)?.({preventDefault() {}, target: this}); await settle(); }
     }
-    for (const id of ['notes-app', 'folderList', 'noteList', 'noteTitle', 'saveStatus', 'noteSearch', 'noteMeta', 'notesRetry', 'deleteNoteBtn', 'notesDeleteForm', 'exportHtmlBtn', 'notesNativeEdit', 'addNoteBtn', 'notesFolderManage', 'notesSearchFolder', 'notesSearchForm', 'notesConflict', 'notesReviewSaved', 'notesSavedTitle', 'notesSavedContent', 'notesKeepDraft']) elements.set(id, new Element());
+    for (const id of ['notes-app', 'folderList', 'noteList', 'noteTitle', 'noteColour', 'saveStatus', 'noteSearch', 'noteMeta', 'notesRetry', 'deleteNoteBtn', 'notesDeleteForm', 'exportHtmlBtn', 'notesNativeEdit', 'addNoteBtn', 'notesFolderManage', 'notesSearchFolder', 'notesSearchForm', 'notesConflict', 'notesReviewSaved', 'notesSavedTitle', 'notesSavedContent', 'notesKeepDraft']) elements.set(id, new Element());
+    elements.get('noteColour').parentElement = new Element();
     elements.get('notes-app').dataset = {activeFolder: '10', activeNote: '1', activeColour: 'orange',
         activeRevision: 'b'.repeat(64), conflict: 'Review conflict', saved: 'Saved', failed: 'Draft retained', unsaved: 'Unsaved', saving: 'Saving', untitled: 'Untitled', empty: 'Empty'};
     class Quill {
@@ -49,6 +50,18 @@ function setup(saveResponse = () => response({id: 1, updatedAt: '2026-10-01T12:0
         timers.delete(id); const result = timer.callback(); await settle(); return result;
     }};
 }
+test('note colour uses autosave and follows the next selected note', async () => {
+    const app = setup(); await settle();
+    const picker = app.elements.get('noteColour');
+    assert.equal(picker.value, 'orange');
+    picker.value = 'cyan';
+    await picker.trigger('change');
+    await app.run(1000);
+    const saved = app.calls.find(call => call.options.method === 'POST');
+    assert.equal(JSON.parse(saved.options.body).colour, 'cyan');
+    await app.elements.get('noteList').children[0].trigger('click');
+    assert.equal(picker.value, 'red');
+});
 test('searching cannot cancel a pending save and labels remain plain text', async () => {
     const app = setup(); await settle();
     app.elements.get('noteTitle').value = 'Changed title'; await app.elements.get('noteTitle').trigger('input');

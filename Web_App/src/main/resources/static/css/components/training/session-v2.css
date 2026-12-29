@@ -189,3 +189,15 @@ body.version-two .session-result .session-summary__status--open { color: var(--v
 
 .personal-player [data-session-notice]:empty { display: none; }
 .session-workout__overview [data-session-sets] { direction: ltr; unicode-bidi: isolate; }
+
+.session-workout .workout-view, .session-workout .workout-view > div { display:flex; flex-wrap:wrap; align-items:center; gap:.625rem; }
+.session-workout .workout-view { justify-content:space-between; margin-block:.5rem; }
+.session-workout .workout-view[hidden], .session-workout .workout-view > [hidden], .session-workout .session-exercise[hidden] { display:none!important; }
+.workout-view button[aria-pressed="true"] { color:var(--v2-on-accent); background:var(--v2-accent); border-color:var(--v2-accent); }
+.workout-view [data-current-exercise] { max-width:22rem; color:var(--v2-ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; font-size:.875rem; }
+.workout-view button:disabled { opacity:.55; }
+@media(max-width:600px) {
+    .session-workout .workout-view > div { width:100%; }
+    .workout-view button { flex:1; }
+    .workout-view [data-current-exercise] { order:-1; width:100%; }
+}

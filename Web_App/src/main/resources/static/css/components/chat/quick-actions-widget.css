@@ -556,3 +556,20 @@
     }
   }
 }
+
+#quickActionsCustomForm { display:grid; gap:.375rem; }
+#quickActionsCustomForm > * { min-width:0; margin:0; }
+#quickActionsCustomForm label, #quickActionsCustomStatus { font-size:.8125rem; color:var(--v2-ink); font-weight:600; overflow-wrap:anywhere; }
+#quickActionsCustomForm label span + span, #quickActionsCustomize .quick-actions-description { font-size:.75rem; color:var(--v2-muted); font-weight:400; }
+#quickActionsCustomStatus:empty, #quickActionsCustomizeList .quick-actions-item.hidden { display:none; }
+#quickActionsCustomForm :is(button,input,textarea) { min-height:44px; font-size:1rem; }
+#quickActionsCustomForm button { color:var(--v2-on-accent); background:var(--v2-accent); }
+#quickActionsCustomForm button:enabled:hover { background:var(--v2-accent-hover); }
+#quickActionsShelf :is(.quick-actions-icon-btn-premium,.quick-actions-btn-premium):is(:hover,:active) { transform:none; }
+#quickActionsCustomize .quick-actions-item { overflow-wrap:anywhere; }
+#quickActionsCustomize .quick-actions-item > div { min-width:0; }
+#quickActionsCustomize :is(input,textarea,button):focus-visible { outline:2px solid var(--v2-focus); outline-offset:2px; }
+@media(max-height:620px) {
+  #quickActionsCustomize { overflow-y:auto; overscroll-behavior:contain; }
+  #quickActionsCustomize .quick-actions-customize-list-wrapper { overflow:visible; flex:none; }
+}

@@ -1,0 +1,11 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="controls" class="workout-view" hidden data-workout-view>
+    <div role="group" th:attr="aria-label=#{ui.00304}">
+        <button class="training-launch__action" type="button" aria-pressed="true" data-overview th:text="#{ui.01620}">Overview</button>
+        <button class="training-launch__action" type="button" aria-pressed="false" data-focus th:text="#{ui.01623}">Focus mode</button>
+    </div>
+    <div hidden data-focus-navigation>
+        <button class="training-launch__action" type="button" data-previous th:text="#{ui.00571}">Back</button>
+        <span role="status" aria-live="polite" data-current-exercise></span>
+        <button class="training-launch__action" type="button" data-next th:text="#{ui.00985}">Next</button>
+    </div>
+</div>

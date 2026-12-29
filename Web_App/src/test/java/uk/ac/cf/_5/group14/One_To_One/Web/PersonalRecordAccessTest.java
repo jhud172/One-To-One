@@ -263,7 +263,11 @@ class PersonalRecordAccessTest {
         assertThat(note.getTitle()).isEqualTo("Owned <note>"); assertThat(note.getFolder().getId()).isEqualTo(folder.getId());
         mvc.perform(get("/notes/" + note.getId() + "/edit").with(user(owner.getUsername()).roles("CLIENT")))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("name=\"plainContent\"")))
-                .andExpect(content().string(containsString("value=\"orange\" checked")));
+                .andExpect(result -> {
+                    var form = org.jsoup.Jsoup.parse(result.getResponse().getContentAsString());
+                    assertThat(form.select("select[name=noteColour]:not([disabled]) option[selected]").eachAttr("value"))
+                            .containsExactly("orange");
+                });
         mvc.perform(post("/notes/" + note.getId() + "/edit").with(user(owner.getUsername()).roles("CLIENT")).with(csrf())
                 .param("title", "x".repeat(121)).param("content", "<p>Keep rejected reflection</p>").param("folderId", destination.getId().toString()))
                 .andExpect(status().isBadRequest()).andExpect(content().string(containsString("Keep rejected reflection")))

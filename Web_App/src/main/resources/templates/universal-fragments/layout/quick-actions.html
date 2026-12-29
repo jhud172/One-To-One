@@ -2,7 +2,7 @@
      th:fragment="quickActionsShelf"
      id="quickActionsRoot"
      th:with="authUser=${@authHelper.getAuthenticatedUser()}, isPremium=${authUser != null ? @platformSubscriptionService.isPremium(authUser.id, @systemClock) : false}"
-     th:attr="data-premium=${isPremium}, data-auth=${authUser != null}">
+     th:attr="data-premium=${isPremium}, data-auth=${authUser != null},data-open-label=#{ui.03004},data-close-label=#{ui.03008}">
 
     <input type="hidden" id="quick_actions_csrf" th:value="${_csrf != null ? _csrf.token : ''}" />
     <input type="hidden" id="quick_actions_csrf_header" th:value="${_csrf != null ? _csrf.headerName : ''}" />
@@ -97,7 +97,7 @@
                 <div id="quickActionsCustomize" class="quick-actions-customize-view quick-actions-view-pane quick-actions-view-pane-customize">
                     <div class="quick-actions-search-section">
                         <input id="quickActionsSearch" type="search" placeholder="Search actions"
-                               class="quick-actions-input-premium"  th:placeholder="#{ui.03012}"/>
+                               class="quick-actions-input-premium" th:placeholder="#{ui.03012}" th:attr="aria-label=#{ui.03012}"/>
                     </div>
                     <div class="quick-actions-customize-list-wrapper">
                         <ul id="quickActionsCustomizeList" class="quick-actions-customize-list"></ul>
@@ -107,17 +107,22 @@
                             <span class="quick-actions-custom-ai-title" th:text="#{ui.03013}">Custom AI actions</span>
                             <span id="quickActionsCustomLimit" class="quick-actions-custom-ai-limit">0/2</span>
                         </div>
-                        <div class="quick-actions-custom-ai-form">
-                            <textarea id="quickActionsCustomPrompt" rows="2" placeholder="Task prompt (what should AI do?)"
+                        <form id="quickActionsCustomForm" class="quick-actions-custom-ai-form"
+                              th:attr="data-failed=#{ui.02728},data-saved=#{ui.player.saved},data-saving=#{ui.notes.saving},data-required=#{ui.02775}">
+                            <label for="quickActionsCustomName"><span th:text="#{ui.00131}">Name</span> <span th:text="#{ui.00679}">(optional)</span></label>
+                            <input type="text" id="quickActionsCustomName" class="quick-actions-input-premium" dir="auto" maxlength="120" autocomplete="off" disabled />
+                            <label for="quickActionsCustomPrompt" th:text="#{ui.01637}">Task</label>
+                            <textarea id="quickActionsCustomPrompt" rows="2" dir="auto" maxlength="2000" required disabled placeholder="Task prompt (what should AI do?)"
                                       class="quick-actions-input-premium quick-actions-textarea" th:placeholder="#{ui.03014}"></textarea>
-                            <button type="button" id="quickActionsCustomCreate"
+                            <button type="submit" id="quickActionsCustomCreate" disabled aria-describedby="quickActionsCustomLimit"
                                     class="quick-actions-btn-premium" th:text="#{ui.03015}">
                                 Create action
                             </button>
                             <p id="quickActionsCustomLock" class="quick-actions-premium-text hidden">
                                 <span class="quick-actions-premium-highlight" th:text="#{ui.00781}">Premium</span> <th:block th:text="#{ui.03016}">required for custom actions.</th:block>
                             </p>
-                        </div>
+                            <p id="quickActionsCustomStatus" role="status" aria-live="polite"></p>
+                        </form>
                     </div>
                 </div>
             </div>

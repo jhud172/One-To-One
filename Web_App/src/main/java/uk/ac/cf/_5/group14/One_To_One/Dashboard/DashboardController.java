@@ -233,7 +233,6 @@ public class DashboardController {
                 ? miniWeek.get(0)
                 : new MiniWeekDay(today, "Today", today.format(PRETTY_DATE_FMT), summary.getTasksDueToday(),
                 summary.getWorkoutsDueToday(), true, false, "today", summary.getWorkoutsDueToday() > 0, List.of(), List.of());
-        List<WeekPreviewDay> weekDays = buildWeekPreviewDays(user, summary);
 
         int todayTasks = todayDay.taskCount();
         int todayWorkouts = todayDay.scheduledCount();
@@ -257,6 +256,7 @@ public class DashboardController {
 
         UserSettings settings = userSettingsService.getOrCreate(user);
         TimeDisplayFormatPreference timeDisplayFormat = resolveTimeDisplayFormat(settings);
+        List<WeekPreviewDay> weekDays = buildWeekPreviewDays(user, summary, timeDisplayFormat);
         boolean isPremium = platformSubscriptionService.isPremium(user.getId(), clock);
         Optional<DailyNutritionLog> todayNutrition = dailyNutritionLogRepository.findByUserAndDate(user, today);
         int intakeCalories = todayNutrition.map(DailyNutritionLog::getCalories).orElse(0);
@@ -306,7 +306,7 @@ public class DashboardController {
         model.addAttribute("scheduleActionCard",
                 buildScheduleActionCard(todayTasks, todayWorkouts, todayTotal, todayPath, todayDay));
         model.addAttribute("actionHub",
-                buildActionHubView(today, todayPath, miniWeek, openTasks, openWorkouts, coaching, intakeCalories,
+                buildActionHubView(today, todayPath, weekDays, openTasks, openWorkouts, coaching, intakeCalories,
                         intakeLastLogged, intakeLoggedToday, now, timeDisplayFormat));
         model.addAttribute("weekDays", weekDays);
 
@@ -491,7 +491,7 @@ public class DashboardController {
 
     private ClientDashboardActionHubView buildActionHubView(LocalDate today,
                                                             String todayPath,
-                                                            List<MiniWeekDay> miniWeek,
+                                                            List<WeekPreviewDay> weekDays,
                                                             List<CalendarTask> openTasks,
                                                             List<ScheduleOccurrence> openWorkouts,
                                                             ClientCoaching coaching,
@@ -518,7 +518,7 @@ public class DashboardController {
                     "outline",
                     "TASK",
                     resolveTaskBadge(firstTask, now.toLocalTime()),
-                    buildTaskStats(openTasks, timeDisplayFormat),
+                    buildTaskStats(openTasks),
                     "Route",
                     "Open today’s calendar to complete or reschedule this task.",
                     resolveTaskPriority(firstTask, now.toLocalTime()),
@@ -597,7 +597,7 @@ public class DashboardController {
         cards.sort(Comparator.comparingInt(ClientDashboardActionCardView::getPriority).reversed());
         ClientDashboardActionCardView primaryCard = cards.isEmpty() ? null : cards.get(0);
         List<ClientDashboardActionCardView> secondaryCards = cards.size() > 1 ? cards.subList(1, cards.size()) : List.of();
-        ClientDashboardActionUpcomingView upcoming = buildActionUpcomingView(today, todayPath, miniWeek, openTasks, now, timeDisplayFormat);
+        ClientDashboardActionUpcomingView upcoming = buildActionUpcomingView(today, todayPath, weekDays, openTasks, now, timeDisplayFormat);
 
         return new ClientDashboardActionHubView(
                 "What should I do next?",
@@ -615,7 +615,7 @@ public class DashboardController {
 
     private ClientDashboardActionUpcomingView buildActionUpcomingView(LocalDate today,
                                                                      String todayPath,
-                                                                     List<MiniWeekDay> miniWeek,
+                                                                     List<WeekPreviewDay> weekDays,
                                                                      List<CalendarTask> openTasks,
                                                                      LocalDateTime now,
                                                                      TimeDisplayFormatPreference timeDisplayFormat) {
@@ -637,27 +637,25 @@ public class DashboardController {
                     "Live countdown",
                     true);
         }
-        MiniWeekDay nextLoadedDay = miniWeek.stream()
-                .filter(day -> day.date().isAfter(today))
-                .filter(day -> day.taskCount() + day.scheduledCount() > 0)
-                .findFirst()
-                .orElse(null);
-        if (nextLoadedDay == null) {
-            return new ClientDashboardActionUpcomingView(false, null, null, null, null, null, null, false);
+        for (WeekPreviewDay day : weekDays) {
+            if (!day.date().isAfter(today)) continue;
+            // Tasks are sorted by time, with untimed tasks last. Keep completed
+            // entries in the day preview without suggesting them as next steps.
+            WeekPreviewItem task = day.tasks().stream().filter(WeekPreviewItem::open).findFirst().orElse(null);
+            WeekPreviewItem item = task != null && task.targetIso() != null
+                    ? task : day.workouts().stream().filter(WeekPreviewItem::open).findFirst().orElse(task);
+            if (item == null) continue;
+            return new ClientDashboardActionUpcomingView(
+                    true,
+                    "workout".equals(item.kind()) ? "Next workout day" : "Next task day",
+                    item.title(),
+                    item.timeLabel() == null ? day.prettyDate() : day.prettyDate() + " · " + item.timeLabel(),
+                    day.path(),
+                    item.targetIso(),
+                    day.prettyDate(),
+                    item.targetIso() != null);
         }
-        String title = !nextLoadedDay.workoutTitles().isEmpty()
-                ? nextLoadedDay.workoutTitles().get(0)
-                : (!nextLoadedDay.taskTitles().isEmpty() ? nextLoadedDay.taskTitles().get(0) : "Upcoming day");
-        return new ClientDashboardActionUpcomingView(
-                true,
-                nextLoadedDay.scheduledCount() > 0 ? "Next workout day" : "Next task day",
-                title,
-                nextLoadedDay.prettyDate() + " has " + nextLoadedDay.taskCount() + " tasks and "
-                        + nextLoadedDay.scheduledCount() + " workouts lined up.",
-                pathForDate(nextLoadedDay.date()),
-                null,
-                nextLoadedDay.prettyDate(),
-                false);
+        return new ClientDashboardActionUpcomingView(false, null, null, null, null, null, null, false);
     }
 
     private ClientDashboardProfileRailView buildProfileRailView(User user,
@@ -1293,7 +1291,8 @@ public class DashboardController {
                 delta <= 0 ? "emerald" : "outline");
     }
 
-    private List<WeekPreviewDay> buildWeekPreviewDays(User user, DashboardSummaryDto summary) {
+    private List<WeekPreviewDay> buildWeekPreviewDays(User user, DashboardSummaryDto summary,
+                                                     TimeDisplayFormatPreference timeDisplayFormat) {
         List<DashboardSummaryDto.WeekDaySummary> summaryDays = summary != null && summary.getWeek() != null
                 ? summary.getWeek()
                 : List.of();
@@ -1307,6 +1306,9 @@ public class DashboardController {
         for (CalendarTask task : calendarTaskRepository.findByUserAndDateBetween(user, start, end)) {
             tasksByDate.computeIfAbsent(task.getDate(), ignored -> new ArrayList<>()).add(task);
         }
+
+        tasksByDate.values().forEach(tasks -> tasks.sort(Comparator.comparing(
+                CalendarTask::getTime, Comparator.nullsLast(Comparator.naturalOrder()))));
 
         Map<LocalDate, List<ScheduleOccurrence>> workoutsByDate = new HashMap<>();
         for (ScheduleOccurrence occurrence : scheduleOccurrenceRepository.findByUserAndDateBetween(user, start, end)) {
@@ -1324,26 +1326,31 @@ public class DashboardController {
                         day.isTomorrow(),
                         day.getDayStatus(),
                         pathForDate(day.getDate()),
-                        buildWeekPreviewItems(tasksByDate.getOrDefault(day.getDate(), List.of()), day.getDate(), "task"),
-                        buildWeekPreviewItems(workoutsByDate.getOrDefault(day.getDate(), List.of()), day.getDate(), "workout")))
+                        buildWeekPreviewItems(tasksByDate.getOrDefault(day.getDate(), List.of()), day.getDate(), timeDisplayFormat),
+                        buildWeekPreviewItems(workoutsByDate.getOrDefault(day.getDate(), List.of()), day.getDate(), timeDisplayFormat)))
                 .toList();
     }
 
-    private List<WeekPreviewItem> buildWeekPreviewItems(List<?> items, LocalDate date, String kind) {
+    private List<WeekPreviewItem> buildWeekPreviewItems(List<?> items, LocalDate date,
+                                                        TimeDisplayFormatPreference timeDisplayFormat) {
         List<WeekPreviewItem> previewItems = new ArrayList<>();
         for (Object item : items) {
             if (item instanceof CalendarTask task) {
+                boolean open = !task.isMissed() && !Boolean.TRUE.equals(task.getCompleted());
                 previewItems.add(new WeekPreviewItem(
                         task.getId(),
                         trimToNull(task.getTitle()) != null ? task.getTitle() : "Task",
                         pathForDate(date) + "?focusTab=tasks&focusTask=" + task.getId(),
-                        "task"));
+                        "task", open,
+                        task.getTime() != null ? formatLocalTime(task.getTime(), timeDisplayFormat) : null,
+                        task.getTime() != null && open
+                                ? LocalDateTime.of(date, task.getTime()).atZone(clock.getZone()).toInstant().toString() : null));
             } else if (item instanceof ScheduleOccurrence occurrence) {
                 previewItems.add(new WeekPreviewItem(
                         occurrence.getId(),
                         resolveWorkoutTitle(occurrence),
                         workoutLaunchPath(occurrence),
-                        "workout"));
+                        "workout", !occurrence.isCompleted() && !occurrence.isMissed(), null, null));
             }
         }
         return previewItems;
@@ -1486,14 +1493,8 @@ public class DashboardController {
         return 760;
     }
 
-    private List<String> buildTaskStats(List<CalendarTask> openTasks, TimeDisplayFormatPreference timeDisplayFormat) {
-        CalendarTask firstTask = openTasks.get(0);
-        List<String> stats = new ArrayList<>();
-        stats.add(openTasks.size() + " task" + (openTasks.size() == 1 ? "" : "s") + " open");
-        stats.add(firstTask.getTime() != null
-                ? "Next at " + formatLocalTime(firstTask.getTime(), timeDisplayFormat)
-                : "No set time on first task");
-        return stats;
+    private List<String> buildTaskStats(List<CalendarTask> openTasks) {
+        return List.of(openTasks.size() + " task" + (openTasks.size() == 1 ? "" : "s") + " open");
     }
 
     private String resolveWorkoutTitle(ScheduleOccurrence workout) {
@@ -1663,7 +1664,10 @@ public class DashboardController {
     public record WeekPreviewItem(Long id,
                                   String title,
                                   String href,
-                                  String kind) {
+                                  String kind,
+                                  boolean open,
+                                  String timeLabel,
+                                  String targetIso) {
     }
 
     public record WeekPreviewDay(LocalDate date,

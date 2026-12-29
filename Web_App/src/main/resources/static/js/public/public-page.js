@@ -211,14 +211,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Page actions are available immediately; sculpture motion starts on activation.
     showDevModeNotification();
 
-    const createTabController = ({ tabSelector, panelSelector, keyName, activateOnHover = false }) => {
+    const createTabController = ({ tabSelector, panelSelector, keyName }) => {
         const tabs = Array.from(document.querySelectorAll(tabSelector));
         const panels = Array.from(document.querySelectorAll(panelSelector));
         if (!tabs.length || !panels.length) {
             return;
         }
 
+        const direction = getComputedStyle(tabs[0]).direction === 'rtl' ? -1 : 1;
+        let motion;
         const activate = (tab, moveFocus = false) => {
+            const previous = tabs.findIndex(item => item.getAttribute('aria-selected') === 'true');
+            const distance = tabs.indexOf(tab) - previous;
             const value = tab.dataset[keyName];
             tabs.forEach((candidate) => {
                 const isSelected = candidate === tab;
@@ -230,6 +234,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isSelected = panel.dataset[keyName.replace('Tab', 'Panel')] === value;
                 panel.classList.toggle('is-active', isSelected);
                 panel.hidden = !isSelected;
+                if (isSelected && distance && !prefersReducedMotion && panel.animate) {
+                    motion?.cancel();
+                    const shift = direction * Math.sign(distance) * Math.min(76, 26 * Math.abs(distance));
+                    motion = panel.animate([{translate: shift + 'px 0'}, {translate: '0px 0'}],
+                        {duration: 280, easing: 'cubic-bezier(.18,.78,.26,1)'});
+                }
             });
             if (moveFocus) {
                 tab.focus();
@@ -238,25 +248,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
         tabs.forEach((tab, index) => {
             tab.addEventListener('click', () => activate(tab));
-            if (activateOnHover) {
-                tab.addEventListener('pointerenter', () => {
-                    if (supportsFinePointer) {
-                        activate(tab);
-                    }
-                });
-            }
             tab.addEventListener('keydown', (event) => {
                 if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
                     return;
                 }
                 event.preventDefault();
                 let nextIndex = index;
-                if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-                if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+                if (event.key === 'ArrowRight') nextIndex = (index + direction + tabs.length) % tabs.length;
+                if (event.key === 'ArrowLeft') nextIndex = (index - direction + tabs.length) % tabs.length;
                 if (event.key === 'Home') nextIndex = 0;
                 if (event.key === 'End') nextIndex = tabs.length - 1;
                 activate(tabs[nextIndex], true);
             });
+        });
+
+        panels.forEach((panel) => {
+            let start;
+            panel.addEventListener('touchstart', event => {
+                start = event.touches.length === 1 && !event.target.closest('a,button,input,select,textarea')
+                    ? event.touches[0] : null;
+            }, {passive: true});
+            panel.addEventListener('touchcancel', () => { start = null; }, {passive: true});
+            panel.addEventListener('touchend', event => {
+                if (!start) return;
+                const dx = event.changedTouches[0].clientX - start.clientX;
+                const dy = event.changedTouches[0].clientY - start.clientY;
+                start = null;
+                if (Math.abs(dx) < Math.max(50, Math.abs(dy) * 1.6)) return;
+                const current = tabs.findIndex(tab => tab.getAttribute('aria-controls') === panel.id);
+                const next = tabs[current - direction * Math.sign(dx)];
+                if (next) activate(next);
+            }, {passive: true});
         });
     };
 
@@ -268,8 +290,20 @@ document.addEventListener('DOMContentLoaded', () => {
     createTabController({
         tabSelector: '[data-workspace-tab]',
         panelSelector: '[data-workspace-panel]',
-        keyName: 'workspaceTab',
-        activateOnHover: true
+        keyName: 'workspaceTab'
+    });
+
+    document.querySelectorAll('[data-home-role]').forEach(link => {
+        link.addEventListener('click', event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const tab = document.getElementById('workspace-tab-' + link.dataset.homeRole);
+            const selector = tab?.closest('[data-workspace-selector]');
+            if (!selector) return;
+            event.preventDefault();
+            tab.click();
+            tab.focus({preventScroll: true});
+            selector.scrollIntoView({block: 'start', behavior: prefersReducedMotion ? 'instant' : 'smooth'});
+        });
     });
 
     const workspaceScenes = Array.from(document.querySelectorAll('[data-workspace-scene]'));
@@ -860,8 +894,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             tab.addEventListener('keydown', (event) => {
                 let nextIndex = index;
-                if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
-                else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+                const horizontal = event.key === 'ArrowRight' || event.key === 'ArrowLeft';
+                const direction = horizontal && getComputedStyle(tab).direction === 'rtl' ? -1 : 1;
+                if (event.key === 'ArrowDown' || event.key === 'ArrowRight') nextIndex = (index + direction + tabs.length) % tabs.length;
+                else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') nextIndex = (index - direction + tabs.length) % tabs.length;
                 else if (event.key === 'Home') nextIndex = 0;
                 else if (event.key === 'End') nextIndex = tabs.length - 1;
                 else return;

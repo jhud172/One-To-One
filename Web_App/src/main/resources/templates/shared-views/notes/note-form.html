@@ -36,18 +36,29 @@
             <input type="hidden" name="revision" th:value="${noteRevision != null ? noteRevision : note.revision}">
             <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 
-                <div>
-                    <label class="block text-sm font-medium text-slate-700" for="noteTitle" th:text="#{ui.00583}">Title</label>
-                    <input id="noteTitle" type="text" name="title" placeholder="Title" maxlength="120" th:value="${note != null ? note.title : ''}" required
-                           class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10" th:placeholder="#{ui.00583}">
+                <div class="notes-title-row">
+                    <div class="notes-title-field">
+                        <label class="block text-sm font-medium text-slate-700" for="noteTitle" th:text="#{ui.00583}">Title</label>
+                        <input id="noteTitle" type="text" name="title" placeholder="Title" maxlength="120" th:value="${note != null ? note.title : ''}" required
+                               class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10" th:placeholder="#{ui.00583}">
+                    </div>
+                    <th:block th:replace="~{shared-views/notes/colour-picker :: picker(${note?.colour}, false)}"></th:block>
                 </div>
-
-                <fieldset class="notes-colour-choices"><legend th:text="#{ui.02131}"></legend><label><input type="radio" name="noteColour" value="slate" th:checked="${note == null or note.colour == 'slate'}"><span th:text="#{ui.02132}"></span></label><label><input type="radio" name="noteColour" value="purple" th:checked="${note == null or note.colour == 'purple'}"><span th:text="#{ui.02133}"></span></label><label><input type="radio" name="noteColour" value="cyan" th:checked="${note == null or note.colour == 'cyan'}"><span th:text="#{ui.02134}"></span></label><label><input type="radio" name="noteColour" value="green" th:checked="${note == null or note.colour == 'green'}"><span th:text="#{ui.02135}"></span></label><label><input type="radio" name="noteColour" value="pink" th:checked="${note == null or note.colour == 'pink'}"><span th:text="#{ui.02136}"></span></label><label><input type="radio" name="noteColour" value="orange" th:checked="${note != null and note.colour == 'orange'}"><span th:text="#{ui.notes.orange}"></span></label><label><input type="radio" name="noteColour" value="red" th:checked="${note != null and note.colour == 'red'}"><span th:text="#{ui.notes.red}"></span></label></fieldset>
                 <div><label for="noteFolder" th:text="#{ui.01937}"></label><select id="noteFolder" name="folderId" required><option th:each="destination : ${folders}" th:value="${destination.id}" th:selected="${folder.id == destination.id}" th:text="${destination.name}"></option></select></div>
                 <div class="rounded-lg border border-slate-200 bg-slate-50 p-2" id="noteFormattingToolbar" hidden role="toolbar" aria-label="Note formatting toolbar" th:attr="aria-label=#{ui.02137}">
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" class="tool inline-flex items-center justify-center rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 shadow-sm hover:bg-slate-50" data-cmd="bold" title="Bold (Ctrl+B)" th:title="#{ui.02138}"><b th:text="#{ui.02139}">B</b></button>
                         <button type="button" class="tool inline-flex items-center justify-center rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 shadow-sm hover:bg-slate-50" data-cmd="italic" title="Italic (Ctrl+I)" th:title="#{ui.02140}"><i th:text="#{ui.02141}">I</i></button>
+                        <select class="tool-select rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-900 shadow-sm" id="fontSizeSelect" title="Font size" th:title="#{ui.02150}">
+                            <option value="2" th:text="#{ui.02151}">Small</option>
+                            <option value="3" selected th:text="#{ui.02145}">Normal</option>
+                            <option value="4" th:text="#{ui.02152}">Large</option>
+                            <option value="5" th:text="#{ui.02153}">XL</option>
+                        </select>
+                        <button type="button" class="notes-more-formatting" id="notesMoreFormatting"
+                                aria-expanded="false" aria-controls="notesExtraTools" th:attr="aria-label=#{ui.02137}" th:title="#{ui.02137}">…</button>
+                    </div>
+                    <div id="notesExtraTools" hidden class="flex flex-wrap items-center gap-2">
                         <button type="button" class="tool inline-flex items-center justify-center rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-900 shadow-sm hover:bg-slate-50" data-cmd="underline" title="Underline (Ctrl+U)" th:title="#{ui.02142}"><u th:text="#{ui.02143}">U</u></button>
 
                         <span class="mx-1 h-5 w-px bg-slate-200"></span>
@@ -58,13 +69,6 @@
                             <option value="h2" th:text="#{ui.02147}">Heading 2</option>
                             <option value="h3" th:text="#{ui.02148}">Heading 3</option>
                             <option value="blockquote" th:text="#{ui.02149}">Quote</option>
-                        </select>
-
-                        <select class="tool-select rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-900 shadow-sm" id="fontSizeSelect" title="Font size" th:title="#{ui.02150}">
-                            <option value="2" th:text="#{ui.02151}">Small</option>
-                            <option value="3" selected th:text="#{ui.02145}">Normal</option>
-                            <option value="4" th:text="#{ui.02152}">Large</option>
-                            <option value="5" th:text="#{ui.02153}">XL</option>
                         </select>
 
                         <span class="mx-1 h-5 w-px bg-slate-200"></span>

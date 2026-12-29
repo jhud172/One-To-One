@@ -9,6 +9,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     plain.disabled = true; document.getElementById("notesNativeContent").hidden = true;
     document.getElementById("editorShell").hidden = false; document.getElementById("noteFormattingToolbar").hidden = false;
+    const more = document.getElementById("notesMoreFormatting");
+    const extra = document.getElementById("notesExtraTools");
+    if (more && extra) more.addEventListener("click", () => {
+        extra.hidden = !extra.hidden;
+        more.setAttribute("aria-expanded", String(!extra.hidden));
+    });
     let dirty = false, submitting = false;
     const changed = () => { dirty = true; };
     editor.addEventListener("input", changed);

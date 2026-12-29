@@ -25,7 +25,11 @@
                         <option value="CUSTOM" th:selected="${composerDraft.type.name() == 'CUSTOM'}" th:text="#{ui.02495}">Custom</option>
                     </select>
                     <label for="composer-cycle" th:text="#{ui.02498}">Number of days</label>
-                    <input id="composer-cycle" type="number" name="customDayCount" min="1" max="14" th:value="${composerDraft.dayCount}"/>
+                    <div class="composer-cycle-control">
+                        <button class="training-launch__action" type="button" data-cycle-step="-1" hidden th:attr="aria-label=#{ui.training.actionFor(#{ui.00801},#{ui.composer.dayField})}">&#8722;</button>
+                        <input id="composer-cycle" type="number" name="customDayCount" min="1" max="14" th:value="${composerDraft.dayCount}"/>
+                        <button class="training-launch__action" type="button" data-cycle-step="1" hidden th:attr="aria-label=#{ui.02746}">+</button>
+                    </div>
                     <label for="composer-rotation" th:text="#{ui.02499}">Rotation mode</label>
                     <select id="composer-rotation" name="rotationMode">
                         <option value="WEEKLY_REPEAT" th:selected="${composerDraft.rotation.name() == 'WEEKLY_REPEAT'}" th:text="#{ui.02500}">Weekly repeat</option>
@@ -61,6 +65,7 @@
             <section class="schedule-composer__panel schedule-composer__placements" aria-labelledby="composer-rows-title">
                 <div class="schedule-composer__heading">
                     <h2 id="composer-rows-title" th:text="#{ui.composer.placements}">Workout placements</h2>
+                    <button class="training-launch__action" type="button" hidden data-open-drawer aria-haspopup="dialog" aria-controls="composer-drawer" th:text="#{ui.studio.search}">Search your workouts</button>
                     <button class="training-launch__action" type="button" hidden data-composer-undo th:text="#{ui.display.undo}">Undo</button>
                 </div>
                 <p class="schedule-composer__hint" th:text="#{ui.composer.copyHelp}">Saving copies the movements from your workouts, with catalogue movements before custom movements. Existing calendar items keep their saved movements.</p>
@@ -104,6 +109,30 @@
                 <div class="schedule-composer__save"><button class="training-launch__action training-launch__action--primary" type="submit" name="editAction" value="save" th:text="#{ui.02487}">Save schedule</button></div>
             </section>
         </div>
+        <dialog id="composer-drawer" class="composer-drawer" aria-labelledby="composer-drawer-title">
+            <div class="schedule-composer__heading">
+                <h2 id="composer-drawer-title" th:text="#{ui.02507}">Your workouts</h2>
+                <button type="button" class="training-launch__action" data-drawer-close th:text="#{ui.00857}">Close</button>
+            </div>
+            <label for="composer-search" th:text="#{ui.studio.search}">Search your workouts</label>
+            <input type="search" id="composer-search" maxlength="200" autocomplete="off"/>
+            <p class="schedule-composer__hint" th:text="#{ui.composer.placementHint}">Drag a workout onto a day, or select a workout and then choose a day.</p>
+            <div class="composer-drawer__choices">
+                <section>
+                    <h3 th:text="#{ui.02749}">Select a workout</h3>
+                    <div data-drawer-workouts></div>
+                    <p data-drawer-empty hidden role="status" th:text="#{ui.studio.noMatches}">No matches</p>
+                </section>
+                <section>
+                    <h3 th:text="#{ui.composer.pickDay}">Add to day</h3>
+                    <div data-drawer-days>
+                        <button type="button" th:each="day : ${#numbers.sequence(1,14)}" th:value="${day}"
+                                th:with="weekday=${#temporals.format(T(java.time.LocalDate).of(2026, 9, 28).plusDays(day - 1), 'EEEE')}"
+                                th:attr="data-weekday=${weekday},data-day=#{ui.composer.day(${day})}"></button>
+                    </div>
+                </section>
+            </div>
+        </dialog>
     </form>
 </section>
 <th:block th:fragment="pageScripts"><script th:src="@{/js/schedule/schedule-composer.js(v=${uiCssVersion})}" defer></script></th:block>

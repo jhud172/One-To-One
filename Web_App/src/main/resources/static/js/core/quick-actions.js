@@ -16,6 +16,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const messageEl = document.getElementById("quickActionsMessage");
     const searchInput = document.getElementById("quickActionsSearch");
     const customizeList = document.getElementById("quickActionsCustomizeList");
+    const customForm = document.getElementById("quickActionsCustomForm");
+    const customName = document.getElementById("quickActionsCustomName");
+    const customStatus = document.getElementById("quickActionsCustomStatus");
     const customPrompt = document.getElementById("quickActionsCustomPrompt");
     const customCreate = document.getElementById("quickActionsCustomCreate");
     const customLimit = document.getElementById("quickActionsCustomLimit");
@@ -27,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let actions = [];
     let customizeOpen = false;
+    let creating = false;
     let returnFocus = toggleBtn;
 
     const PREMIUM_BADGE_CLASS = "text-xs font-medium text-amber-600 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 dark:bg-amber-950/40 dark:border-amber-800/60 dark:text-amber-400";
@@ -60,8 +64,8 @@ document.addEventListener("DOMContentLoaded", () => {
         shelf?.toggleAttribute("inert", !isOpen);
         toggleBtn?.setAttribute("aria-expanded", isOpen ? "true" : "false");
         document.querySelector('#platformPanelTrack [data-action="actions"]')?.setAttribute("aria-expanded", isOpen ? "true" : "false");
-        toggleBtn?.setAttribute("aria-label", isOpen ? "Close quick actions" : "Open quick actions");
-        toggleBtn?.setAttribute("title", isOpen ? "Close quick actions" : "Open quick actions");
+        toggleBtn?.setAttribute("aria-label", isOpen ? root.dataset.closeLabel : root.dataset.openLabel);
+        toggleBtn?.setAttribute("title", isOpen ? root.dataset.closeLabel : root.dataset.openLabel);
     }
 
     function openShelf(trigger = document.activeElement) {
@@ -159,7 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function renderActive() {
         if (!listEl) return;
-        listEl.innerHTML = "";
+        listEl.replaceChildren();
         const active = sortActions(actions).filter(a => a.isActive).slice(0, 10);
         if (emptyEl) emptyEl.classList.toggle("hidden", active.length > 0);
 
@@ -171,7 +175,6 @@ document.addEventListener("DOMContentLoaded", () => {
             button.dataset.actionId = action.id;
             button.dataset.actionType = action.type;
             button.dataset.actionKey = action.actionKey || "";
-            button.dataset.prompt = action.prompt || "";
 
             const top = document.createElement("div");
             top.className = "flex items-center justify-center";
@@ -219,15 +222,9 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderCustomize() {
         if (!customizeList) return;
         const list = sortActions(actions);
-        customizeList.innerHTML = "";
+        customizeList.replaceChildren();
 
-        const customCount = list.filter(a => a.type === "CUSTOM_AI").length;
-        if (customLimit) customLimit.textContent = `${customCount}/2`;
-        if (customLock) customLock.classList.toggle("hidden", isPremium);
-        if (customCreate) {
-            customCreate.disabled = !isPremium || customCount >= 2;
-        }
-
+        refreshCustomForm();
         list.forEach(action => {
             const item = document.createElement("li");
             item.className = "quick-actions-item flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200";
@@ -252,7 +249,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const meta = getActionMeta(action);
             const label = document.createElement("div");
-            label.innerHTML = `<div class="font-semibold">${action.name}</div><div class="text-[10px] text-slate-400">${meta.desc || (action.type === "CUSTOM_AI" ? "Custom AI" : action.actionKey)}</div>`;
+            const name = document.createElement("div");
+            name.className = "font-semibold";
+            name.dir = "auto";
+            name.textContent = action.name;
+            const description = document.createElement("div");
+            description.className = "quick-actions-description";
+            description.textContent = meta.desc || action.actionKey;
+            label.append(name, description);
+            checkbox.setAttribute("aria-label", action.name);
+            handle.setAttribute("aria-hidden", "true");
             left.appendChild(label);
 
             item.appendChild(left);
@@ -266,7 +272,6 @@ document.addEventListener("DOMContentLoaded", () => {
             customizeList.appendChild(item);
         });
 
-        attachDragAndDrop();
         applySearchFilter();
     }
 
@@ -317,97 +322,81 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    async function createCustomAction() {
-        if (!customPrompt || !customCreate) return;
+    function refreshCustomForm() {
+        const customCount = actions.filter(action => action.type === "CUSTOM_AI").length;
+        const locked = !isPremium || customCount >= 2 || creating;
+        if (customLimit) customLimit.textContent = `${customCount}/2`;
+        if (customLock) customLock.classList.toggle("hidden", isPremium);
+        for (const field of [customName, customPrompt, customCreate]) {
+            if (field) field.disabled = locked;
+        }
+    }
+
+    customForm?.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!isPremium || creating || customCreate.disabled) return;
+        const name = customName.value.trim();
         const prompt = customPrompt.value.trim();
         if (!prompt) {
-            showMessage("Prompt is required.");
+            customPrompt.setCustomValidity(customForm.dataset.required);
+            customPrompt.reportValidity();
             return;
         }
 
-        const name = await generateActionName(prompt);
-
+        creating = true;
+        refreshCustomForm();
+        customStatus.textContent = customForm.dataset.saving;
         try {
             const res = await fetch("/api/quick-actions/custom", {
                 method: "POST",
                 headers: authHeaders(),
                 body: JSON.stringify({ name, prompt })
             });
-            if (!res.ok) {
-                if (res.status === 403) {
-                    showMessage("Premium required for custom actions.");
-                } else {
-                    showMessage("Unable to create custom action.");
-                }
+            if (!res.ok || res.redirected) {
+                customStatus.textContent = customForm.dataset.failed;
+                // A second tab may have used the last slot. Keep this draft intact.
+                if (res.status === 403) await loadActions();
                 return;
             }
             const created = await res.json();
+            if (!created?.id || created.type !== "CUSTOM_AI") throw new Error("Unconfirmed action");
             actions.push(created);
-            customPrompt.value = "";
+            customForm.reset();
+            searchInput.value = "";
             render();
+            customStatus.textContent = `${customForm.dataset.saved}: ${created.name}`;
         } catch {
-            showMessage("Unable to create custom action.");
+            customStatus.textContent = customForm.dataset.failed;
+        } finally {
+            creating = false;
+            refreshCustomForm();
         }
-    }
+    });
+    customForm?.addEventListener("input", () => {
+        customPrompt.setCustomValidity("");
+        customStatus.textContent = "";
+    });
 
-    function fallbackActionName(prompt) {
-        const cleaned = (prompt || "")
-            .replace(/\s+/g, " ")
-            .replace(/[^\w\s-]/g, "")
-            .trim();
-        if (!cleaned) return "Quick AI action";
-
-        const firstChunk = cleaned.split(/[.!?]/)[0] || cleaned;
-        const words = firstChunk.split(" ").filter(Boolean).slice(0, 5);
-        const titled = words.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
-        const result = titled || "Quick AI action";
-        return result.length > 60 ? `${result.slice(0, 57)}...` : result;
-    }
-
-    async function generateActionName(prompt) {
-        const fallback = fallbackActionName(prompt);
-
-        try {
-            const res = await fetch("/chat/api", {
-                method: "POST",
-                headers: authHeaders(),
-                body: JSON.stringify({
-                    message: `Create a concise title (max 5 words) for this quick action prompt. Return ONLY the title text. Prompt: ${prompt}`,
-                    skipHistory: true
-                })
-            });
-
-            if (!res.ok) return fallback;
-            const data = await res.json();
-            const aiName = (data?.reply || "").replace(/[\n\r"']/g, " ").replace(/\s+/g, " ").trim();
-            if (!aiName) return fallback;
-            return aiName.length > 60 ? `${aiName.slice(0, 57)}...` : aiName;
-        } catch {
-            return fallback;
-        }
-    }
-
-    customCreate?.addEventListener("click", createCustomAction);
-
+    attachDragAndDrop();
     function attachDragAndDrop() {
         if (!customizeList) return;
         let dragItem = null;
 
-        customizeList.querySelectorAll(".quick-actions-item").forEach((item) => {
-            item.addEventListener("dragstart", (event) => {
-                dragItem = item;
-                item.classList.add("dragging");
-                event.dataTransfer.effectAllowed = "move";
-            });
-            item.addEventListener("dragend", () => {
-                item.classList.remove("dragging");
-            });
+        customizeList.addEventListener("dragstart", event => {
+            dragItem = event.target.closest(".quick-actions-item");
+            if (!dragItem) return;
+            dragItem.classList.add("dragging");
+            event.dataTransfer.effectAllowed = "move";
+        });
+        customizeList.addEventListener("dragend", () => {
+            dragItem?.classList.remove("dragging");
+            dragItem = null;
         });
 
         customizeList.addEventListener("dragover", (event) => {
             event.preventDefault();
             const target = event.target.closest(".quick-actions-item");
-            if (!target || target === dragItem) return;
+            if (!dragItem || !target || target === dragItem) return;
             const rect = target.getBoundingClientRect();
             const after = event.clientY > rect.top + rect.height / 2;
             if (after) {
@@ -417,8 +406,9 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
-        customizeList.addEventListener("drop", async () => {
-            if (!customizeList) return;
+        customizeList.addEventListener("drop", async event => {
+            if (!dragItem) return;
+            event.preventDefault();
             const ids = Array.from(customizeList.querySelectorAll(".quick-actions-item"))
                 .map(item => Number(item.dataset.actionId))
                 .filter(id => Number.isFinite(id));

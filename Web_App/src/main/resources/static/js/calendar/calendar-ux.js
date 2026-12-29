@@ -1,3 +1,91 @@
+function buildCalendarPreviewHtml(item, preview) {
+    const {id, date, type, title, time, notes} = item.dataset;
+    const done = item.dataset.completed === 'true';
+    const workout = type === 'occurrence' || type === 'workout';
+    const escape = window.OneToOneDom.escapeHtml;
+    const label = key => escape(preview.dataset[key]);
+    let actions = '';
+    if (/^\d+$/.test(id)) {
+        if (type === 'task') {
+            if (!done) actions += `<button type="button" class="calendar-preview-action" data-preview-action="complete">${label('complete')}</button>`;
+            actions += `<a class="calendar-preview-action calendar-preview-action--ghost" href="/calendar/task/${id}">${label('details')}</a>`;
+        } else if (workout) {
+            actions = `<button type="button" class="calendar-preview-action" data-preview-action="${done ? 'workout-review' : 'workout-log'}">${label('openWorkout')}</button>`;
+        }
+    }
+    const dayLink = /^\d{4}-\d{2}-\d{2}$/.test(date)
+        ? `<a class="mt-3 block text-center text-sm underline" href="/calendar/day/${date}#${workout ? 'workouts' : 'tasks'}">${label('day')}</a>` : '';
+    return `
+        <p class="text-xs font-semibold">${label(workout ? 'workout' : 'task')}${time ? ' · ' + escape(time) : ''}</p>
+        <p class="mb-2 text-lg font-semibold"><bdi>${escape(title || '')}</bdi></p>
+        ${notes ? `<p class="mb-3 text-sm"><bdi>${escape(notes)}</bdi></p>` : ''}
+        ${done ? `<p class="mb-2 text-sm font-semibold">&#10003; ${label('done')}</p>` : ''}
+        <div class="calendar-preview-actions">${actions}</div>
+        ${dayLink}`;
+}
+
+// Both views display the same task. Wait for the server before changing the
+// card, and keep detached panes in sync when navigation wins the race.
+const completingCalendarTasks = new Set();
+
+async function completeCalendarTask(item, button) {
+    const {id, date} = item.dataset;
+    if (!/^\d+$/.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        completingCalendarTasks.has(id) || item.dataset.completed === 'true') return false;
+    const token = document.querySelector('meta[name="_csrf"]')?.content;
+    const header = document.querySelector('meta[name="_csrf_header"]')?.content || 'X-CSRF-TOKEN';
+    if (!token) return false;
+    completingCalendarTasks.add(id);
+    button.disabled = true;
+    try {
+        const response = await fetch('/calendar/day/' + date + '/toggle-complete', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {'X-Requested-With': 'XMLHttpRequest', [header]: token},
+            body: new URLSearchParams({taskId: id})
+        });
+        if (!response.ok || response.redirected) throw new Error('Unconfirmed completion');
+        const result = await response.json();
+        if (!result.success || typeof result.completed !== 'boolean') throw new Error('Unknown task state');
+        const completed = result.completed;
+        const selector = '.calendar-item[data-type="task"][data-id="' + id + '"], ' +
+            '.calendar-grouped-item[data-type="task"][data-id="' + id + '"]';
+        const cards = new Set();
+        const elements = new Set([item, ...document.querySelectorAll(selector)]);
+        for (const el of elements) {
+            const card = el.closest('[data-progress]');
+            if (card && card.dataset.isPast === 'true' && !cards.has(card) && el.dataset.completed !== String(completed)) {
+                cards.add(card);
+                const finished = Number(card.dataset.finished) + (completed ? 1 : -1);
+                card.dataset.finished = String(finished);
+                card.dataset.progress = finished === 0 ? 'missed' : finished === Number(card.dataset.total) ? 'complete' : 'partial';
+                const label = card.querySelector('.calendar-status-label');
+                if (label) label.textContent = label.dataset[card.dataset.progress];
+            }
+            el.classList.toggle('completed', completed);
+            el.dataset.completed = String(completed);
+            if (!el.classList.contains('calendar-item')) continue;
+            const check = el.querySelector('.calendar-item-check');
+            if (completed && !check) {
+                const mark = document.createElement('div');
+                mark.className = 'calendar-item-check';
+                mark.textContent = '\u2713';
+                el.appendChild(mark);
+            } else if (!completed) check?.remove();
+        }
+        document.dispatchEvent(new CustomEvent('calendar:completion', {detail: {id, date, completed}}));
+        return true;
+    } catch {
+        // A toggle is not idempotent. Offer the canonical details link rather
+        // than repeating a request whose outcome we cannot verify.
+        button.textContent = document.getElementById('preview-card').dataset.saveError;
+        button.setAttribute('role', 'alert');
+        return false;
+    } finally {
+        completingCalendarTasks.delete(id);
+    }
+}
+
 function initCalendarUx() {
     if (window.__calendarUxInit) return;
     window.__calendarUxInit = true;
@@ -1383,22 +1471,23 @@ function initCalendarUx() {
         setScopeBadge(getCurrentPane().querySelectorAll('.calendar-item').length);
     });
 
-    [document.getElementById('month-prev'), document.getElementById('month-next'), document.getElementById('week-prev'), document.getElementById('week-next')]
+    function resetCalendarPreview() {
+        clearPreview();
+        clearConflictHighlights();
+        if (scheduleDrawer?.classList.contains('open')) {
+            ensureSelectedDayInVisibleRange();
+            updateContextHeader();
+            if (selectedScheduleId && previewEnabled) {
+                activateSchedule(selectedScheduleId, true).catch(error => console.error(error));
+            }
+        }
+    }
+
+    document.addEventListener('calendar:month-changed', resetCalendarPreview);
+    [document.getElementById('week-prev'), document.getElementById('week-next')]
         .filter(Boolean)
         .forEach((nav) => {
-            nav.addEventListener('click', () => {
-                clearPreview();
-                clearConflictHighlights();
-                setTimeout(() => {
-                    if (scheduleDrawer?.classList.contains('open')) {
-                        ensureSelectedDayInVisibleRange();
-                        updateContextHeader();
-                        if (selectedScheduleId && previewEnabled) {
-                            activateSchedule(selectedScheduleId, true).catch((error) => console.error(error));
-                        }
-                    }
-                }, 450);
-            });
+            nav.addEventListener('click', () => setTimeout(resetCalendarPreview, 450));
         });
 
     document.querySelectorAll("[data-heatmap-legend-toggle]").forEach((toggle) => {

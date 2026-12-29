@@ -115,8 +115,21 @@
             });
         });
 
+        const panel = selector.querySelector('.language-selector__panel');
+        const alignPanel = () => {
+            if (!selector.open || !panel) return;
+            const bounds = trigger.getBoundingClientRect();
+            const width = panel.offsetWidth;
+            const anchor = bounds.left + bounds.width / 2 - width / 2;
+            const left = Math.max(8, Math.min(anchor, document.documentElement.clientWidth - width - 8));
+            panel.style.setProperty('--menu-offset', (left - anchor) + 'px');
+            panel.style.setProperty('--menu-start', Math.max(0, bounds.left - left) + 'px');
+            panel.style.setProperty('--menu-end', Math.max(0, left + width - bounds.right) + 'px');
+        };
+        window.addEventListener('resize', alignPanel, {passive: true});
         selector.addEventListener('toggle', () => {
             if (selector.open) {
+                alignPanel();
                 filter();
                 window.requestAnimationFrame(() => search.focus({preventScroll: true}));
             } else {

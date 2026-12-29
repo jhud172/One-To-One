@@ -117,7 +117,7 @@
                 </section>
             </div>
 
-            <form th:action="@{/login}" method="post" class="auth-form auth-form--login" id="loginForm" novalidate>
+            <form th:action="@{/login}" method="post" class="auth-form auth-form--login" id="loginForm" novalidate th:attr="data-required=#{auth.validation.required}">
                 <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                 <input type="hidden" name="next" th:if="${param.next}" th:value="${param.next}" />
                 <input type="hidden" name="loginType" id="loginType" th:value="${preselectedRole}" />

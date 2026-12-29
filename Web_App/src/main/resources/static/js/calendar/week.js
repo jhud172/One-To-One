@@ -1,25 +1,14 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const csrfTokenMeta = document.querySelector('meta[name="_csrf"]');
-    const csrfParamMeta = document.querySelector('meta[name="_csrf_param"]');
-    const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
-
-    const csrfToken = csrfTokenMeta ? csrfTokenMeta.content : null;
-    const csrfParam = csrfParamMeta ? csrfParamMeta.content : null;
-    const csrfHeader = csrfHeaderMeta ? csrfHeaderMeta.content : 'X-CSRF-TOKEN';
+    const view = document.querySelector('.calendar-week-view');
+    if (!view || view.dataset.initialised) return;
+    view.dataset.initialised = 'true';
+    let hideTimer;
 
     const preview = document.getElementById("preview-card");
     if (!preview) return;
 
     let hoverTimer = null;
     let closeTimer = null;
-    const logModal = document.getElementById('calendar-log-modal');
-    const logForm = document.getElementById('calendar-log-form');
-    const logStatus = document.getElementById('calendar-log-status');
-    const logTitle = document.getElementById('calendar-log-title');
-    const logTaskFields = logModal?.querySelector('[data-log-task-fields]') || null;
-    const logWorkoutFields = logModal?.querySelector('[data-log-workout-fields]') || null;
-    const logWorkoutLink = document.getElementById('calendar-log-workout-link');
-    const logActions = logModal?.querySelector('.calendar-log-actions') || null;
     let activeItem = null;
 
     function positionPreviewAtItem(item) {
@@ -49,10 +38,13 @@ document.addEventListener("DOMContentLoaded", () => {
         event.stopPropagation();
         const action = actionEl.getAttribute('data-preview-action');
         if (action === 'complete') {
-            toggleTaskCompletion(activeItem).catch((error) => console.error(error));
-        }
-        if (action === 'log') {
-            openLogModal(activeItem, 'task');
+            const item = activeItem;
+            completeCalendarTask(item, actionEl).then(confirmed => {
+                if (confirmed && activeItem === item) {
+                    preview.innerHTML = buildCalendarPreviewHtml(item, preview);
+                    preview.querySelector('a')?.focus({preventScroll: true});
+                }
+            });
         }
         if (action === 'workout-log') {
             const occId = activeItem.dataset.id;
@@ -77,6 +69,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, true);
 
     function showPreview(item) {
+        clearTimeout(hideTimer);
         preview.classList.remove("hidden");
         preview.classList.remove("opacity-0");
         requestAnimationFrame(() => {
@@ -86,82 +79,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function hidePreview() {
+        clearTimeout(hideTimer);
+        clearTimeout(hoverTimer);
+        clearTimeout(closeTimer);
         preview.classList.remove("opacity-100");
         preview.classList.add("opacity-0");
 
-        setTimeout(() => {
+        hideTimer = setTimeout(() => {
             preview.classList.add("hidden");
             activeItem = null;
         }, 180);
     }
 
-    function getCompletedMessage(item) {
-        const messages = [
-            'Completed. Nice work keeping the streak alive.',
-            'Done and dusted. Keep the momentum going.',
-            'Completed. Small wins add up fast.',
-            'Checked off. You are on track today.'
-        ];
-        const seed = `${item.dataset.id || ''}${item.dataset.date || ''}`;
-        let hash = 0;
-        for (let i = 0; i < seed.length; i += 1) {
-            hash = (hash * 31 + seed.charCodeAt(i)) % messages.length;
-        }
-        return messages[hash] || messages[0];
-    }
-
-    function buildPreviewHtml(item) {
-        const title = window.OneToOneDom.escapeHtml(item.dataset.title || "Unknown");
-        const time = window.OneToOneDom.escapeHtml(item.dataset.time || "\u2014");
-        const notes = window.OneToOneDom.escapeHtml(item.dataset.notes || "No notes");
-        const completed = item.dataset.completed === "true";
-        const type = item.dataset.type;
-        const isWorkout = type === "occurrence" || type === "workout";
-        let html = `
-            <p class="mb-1 text-lg font-semibold text-slate-900 dark:text-slate-100">${title}</p>
-            <p class="text-xs uppercase tracking-widest text-slate-500 dark:text-slate-400">${isWorkout ? "Workout" : "Task"}</p>
-            <p class="mt-2 text-sm text-slate-700 dark:text-slate-300">Time: ${time}</p>
-            <p class="mb-4 text-sm text-slate-500 dark:text-slate-400">${isWorkout ? `From: ${notes || 'Schedule'}` : notes}</p>
-        `;
-
-        if (completed) {
-            html += `
-                <div class="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200">
-                    &#10003; Completed
-                </div>
-                <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">${getCompletedMessage(item)}</p>
-            `;
-        }
-
-        const date = /^\d{4}-\d{2}-\d{2}$/.test(item.dataset.date || '') ? item.dataset.date : '';
-        if (type === "task") {
-            const dayLink = date ? `/calendar/day/${date}#tasks` : '/calendar';
-            if (!completed) {
-                html += `
-                    <div class="calendar-preview-actions">
-                        <button type="button" class="calendar-preview-action" data-preview-action="complete">Mark completed</button>
-                        <button type="button" class="calendar-preview-action calendar-preview-action--ghost" data-preview-action="log">Log completion</button>
-                    </div>
-                `;
-            }
-            html += `<a href="${dayLink}" class="mt-3 block text-center text-xs text-slate-400 underline hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300">View full day &#8594;</a>`;
-        } else if (type === "workout" || type === "occurrence") {
-            const dayLink = date ? `/calendar/day/${date}#workouts` : '/calendar';
-            const actionLabel = completed ? 'Review session' : 'Complete workout';
-            const actionType = completed ? 'workout-review' : 'workout-log';
-            html += `
-                <div class="calendar-preview-actions">
-                    <button type="button" class="calendar-preview-action" data-preview-action="${actionType}">${actionLabel}</button>
-                </div>
-                <a href="${dayLink}" class="mt-3 block text-center text-xs text-slate-400 underline hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300">View full day &#8594;</a>
-            `;
-        }
-
-        return html;
-    }
-
     function renderPreview(item) {
-        preview.innerHTML = buildPreviewHtml(item);
+        preview.innerHTML = buildCalendarPreviewHtml(item, preview);
     }
 
     let previewDelegated = false;
@@ -192,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (related && (related.closest?.(ITEM_SELECTOR) === item || related.closest?.('#preview-card'))) return;
             clearTimeout(hoverTimer);
             closeTimer = setTimeout(() => {
-                if (!preview.matches(':hover')) hidePreview();
+                if (!preview.matches(':hover, :focus-within')) hidePreview();
             }, 200);
         });
 
@@ -221,6 +152,23 @@ document.addEventListener("DOMContentLoaded", () => {
         bindPreviewDelegation();
     }
 
+    document.addEventListener('keydown', event => {
+        if (!preview) return;
+        if (event.key === 'Escape' && !preview.classList.contains('hidden')) {
+            if (preview.contains(document.activeElement)) activeItem?.focus({ preventScroll: true });
+            hidePreview();
+        } else if (event.key === 'Enter' || event.key === ' ') {
+            const item = event.target.closest('[aria-controls="preview-card"]');
+            if (!item) return;
+            event.preventDefault();
+            item.click();
+            (preview.querySelector('button') || preview).focus({ preventScroll: true });
+        }
+    });
+    document.addEventListener('pointerdown', event => {
+        if (preview && activeItem && !preview.contains(event.target) && !activeItem.contains(event.target)) hidePreview();
+    });
+
     function attachDayCardNavigation(root) {
         if (!root) return;
 
@@ -231,7 +179,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
             card.addEventListener('click', (event) => {
                 if (event.defaultPrevented) return;
-                if (event.target.closest('button, input, textarea, select, form')) return;
+                if (event.target.closest('a, button, input, textarea, select, form')) return;
+                const item = event.target.closest('.calendar-item, .calendar-grouped-item');
+                if (item && preview) {
+                    clearTimeout(hoverTimer);
+                    clearTimeout(closeTimer);
+                    activeItem = item;
+                    preview.innerHTML = buildCalendarPreviewHtml(item, preview);
+                    showPreview(item);
+                    return;
+                }
 
                 const href = card.getAttribute('data-day-link');
                 if (href) {
@@ -251,188 +208,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!actionEl || !activeItem) return;
         handlePreviewAction(actionEl, event);
     });
-
-    function setLogStatus(message, isError = false) {
-        if (!logStatus) return;
-        logStatus.textContent = message || '';
-        logStatus.classList.toggle('is-error', isError);
-        logStatus.classList.toggle('is-visible', !!message);
-    }
-
-    function openLogModal(item, mode) {
-        if (!logModal || !logForm) return;
-        const isWorkout = mode === 'workout';
-        if (logTaskFields) logTaskFields.classList.toggle('hidden', isWorkout);
-        if (logWorkoutFields) logWorkoutFields.classList.toggle('hidden', !isWorkout);
-        if (logActions) logActions.classList.toggle('hidden', isWorkout);
-        logForm.dataset.mode = isWorkout ? 'workout' : 'task';
-
-        const title = item.dataset.title || 'Task';
-        if (logTitle) logTitle.textContent = isWorkout ? 'Complete workout' : `Log ${title}`;
-
-        logForm.taskId.value = item.dataset.id || '';
-        logForm.date.value = item.dataset.date || '';
-        logForm.title.value = item.dataset.title || '';
-        logForm.time.value = item.dataset.time || '';
-        logForm.notes.value = item.dataset.notes || '';
-        logForm.exercise.value = item.dataset.exercise || 'false';
-        logForm.completed.value = item.dataset.completed || 'false';
-
-        if (logWorkoutLink) {
-            const occId = item.dataset.id;
-            logWorkoutLink.href = occId ? `/workout-session/launch/occurrence/${occId}` : '#';
-        }
-
-        setLogStatus('');
-        logModal.classList.remove('hidden');
-        logModal.setAttribute('aria-hidden', 'false');
-        const focusTarget = isWorkout ? logWorkoutLink : logForm.querySelector('textarea, select, input');
-        if (focusTarget) focusTarget.focus();
-    }
-
-    function closeLogModal() {
-        if (!logModal) return;
-        logModal.classList.add('hidden');
-        logModal.setAttribute('aria-hidden', 'true');
-        setLogStatus('');
-    }
-
-    function buildLogEntry(formData) {
-        const summary = formData.get('summary') || '';
-        const effort = formData.get('effort') || '';
-        const mood = formData.get('mood') || '';
-        const extra = formData.get('logNotes') || '';
-        const stamped = new Date().toLocaleString();
-        const parts = [`Completion log (${stamped})`];
-        if (summary) parts.push(`Summary: ${summary}`);
-        if (effort) parts.push(`Effort: ${effort}/5`);
-        if (mood) parts.push(`Mood: ${mood}`);
-        if (extra) parts.push(`Notes: ${extra}`);
-        return parts.join('\n');
-    }
-
-    async function postForm(action, body) {
-        const headers = {
-            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-            'X-Requested-With': 'XMLHttpRequest'
-        };
-        if (csrfToken) headers[csrfHeader] = csrfToken;
-        return fetch(action, {
-            method: 'POST',
-            headers,
-            body: body.toString()
-        });
-    }
-
-    function updateTaskCompletionUi(taskId, completed) {
-        const items = document.querySelectorAll(
-            `.calendar-item[data-type="task"][data-id="${taskId}"], .calendar-grouped-item[data-type="task"][data-id="${taskId}"]`
-        );
-        items.forEach((el) => {
-            el.classList.toggle('completed', completed);
-            el.dataset.completed = String(completed);
-            if (el.classList.contains('calendar-item')) {
-                let check = el.querySelector('.calendar-item-check');
-                if (completed && !check) {
-                    check = document.createElement('div');
-                    check.className = 'calendar-item-check';
-                    check.textContent = '✓';
-                    el.appendChild(check);
-                }
-                if (!completed && check) {
-                    check.remove();
-                }
-            }
-        });
-    }
-
-    async function toggleTaskCompletion(item) {
-        const taskId = item.dataset.id;
-        const date = item.dataset.date;
-        if (!taskId || !date) return;
-        const nextCompleted = item.dataset.completed !== 'true';
-        item.dataset.completed = String(nextCompleted);
-        updateTaskCompletionUi(taskId, nextCompleted);
-        if (preview && activeItem && activeItem.dataset.id === taskId) {
-            preview.innerHTML = buildPreviewHtml(activeItem);
-        }
-
-        const body = new URLSearchParams();
-        body.append('taskId', taskId);
-        if (csrfParam && csrfToken) body.append(csrfParam, csrfToken);
-
-        try {
-            const res = await postForm(`/calendar/day/${date}/toggle-complete`, body);
-            if (!res.ok) {
-                throw new Error(`Toggle failed: ${res.status}`);
-            }
-        } catch (error) {
-            console.error(error);
-            const revert = !nextCompleted;
-            item.dataset.completed = String(revert);
-            updateTaskCompletionUi(taskId, revert);
-            if (preview && activeItem && activeItem.dataset.id === taskId) {
-                preview.innerHTML = buildPreviewHtml(activeItem);
-            }
-        }
-    }
-
-    if (logModal) {
-        const backdrop = logModal.querySelector('[data-log-backdrop]');
-        const closeBtn = logModal.querySelector('[data-log-close]');
-        const cancelBtn = logModal.querySelector('[data-log-cancel]');
-        if (backdrop) backdrop.addEventListener('click', closeLogModal);
-        if (closeBtn) closeBtn.addEventListener('click', closeLogModal);
-        if (cancelBtn) cancelBtn.addEventListener('click', closeLogModal);
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && !logModal.classList.contains('hidden')) {
-                closeLogModal();
-            }
-        });
-    }
-
-    if (logForm) {
-        logForm.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            if (!activeItem) return;
-            if (logForm.dataset.mode === 'workout') return;
-
-            const formData = new FormData(logForm);
-            const taskId = formData.get('taskId');
-            const date = formData.get('date');
-            if (!taskId || !date) return;
-
-            const logEntry = buildLogEntry(formData);
-            const existingNotes = (formData.get('notes') || '').toString().trim();
-            const combinedNotes = existingNotes ? `${existingNotes}\n\n${logEntry}` : logEntry;
-            const title = formData.get('title') || '';
-            const time = formData.get('time') || '';
-            const exercise = formData.get('exercise') === 'true' ? 'true' : 'false';
-
-            try {
-                setLogStatus('Saving log...');
-                const editBody = new URLSearchParams();
-                editBody.append('title', String(title));
-                editBody.append('time', String(time));
-                editBody.append('notes', combinedNotes);
-                editBody.append('exercise', exercise);
-                if (csrfParam && csrfToken) editBody.append(csrfParam, csrfToken);
-                await postForm(`/calendar/task/${taskId}/edit-inline`, editBody);
-
-                if (activeItem.dataset.completed !== 'true') {
-                    await toggleTaskCompletion(activeItem);
-                }
-
-                activeItem.dataset.notes = combinedNotes;
-                if (preview) preview.innerHTML = buildPreviewHtml(activeItem);
-                setLogStatus('Log saved.');
-                setTimeout(closeLogModal, 600);
-            } catch (error) {
-                console.error(error);
-                setLogStatus('Unable to save log. Please try again.', true);
-            }
-        });
-    }
 
     window.addEventListener('resize', () => {
         if (preview.classList.contains('hidden') || !activeItem) return;
@@ -466,7 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    // Adjacent weeks are visual animation buffers, not additional tab stops.
+    // Only the selected week may contain keyboard targets.
     [prevSlot, nextSlot].forEach(slot => {
         slot.setAttribute('inert', '');
         slot.setAttribute('aria-hidden', 'true');
@@ -573,13 +348,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function jumpToWeek(targetWeekYear, targetWeek) {
-        let safety = 0;
-        while ((currentWeekYear !== targetWeekYear || currentWeek !== targetWeek) && safety < 260) {
-            const diff = weekDifference(currentWeekYear, currentWeek, targetWeekYear, targetWeek);
-            await go(diff > 0 ? 1 : -1);
-            safety += 1;
-        }
-        return currentWeekYear === targetWeekYear && currentWeek === targetWeek;
+        return navigateTo({ weekYear: targetWeekYear, week: targetWeek });
     }
 
     function getCurrentWeekState() {
@@ -647,7 +416,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
             }
-            await go(1);
+            if (!await go(1)) return;
             safety += 1;
         }
         await restoreWeekState(initialState);
@@ -673,7 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     return;
                 }
             }
-            await go(1);
+            if (!await go(1)) return;
             safety += 1;
         }
         await restoreWeekState(initialState);
@@ -720,7 +489,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    const heatmapCache = new Map();
+    let heatmapCache = new Map();
 
     function heatClassFor(loadScore) {
         if (loadScore <= 0) return "heat-none";
@@ -798,6 +567,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function fetchHeatmapSummary(start, end) {
+        const activeCache = heatmapCache;
         const cacheKey = `${start}|${end}`;
         if (heatmapCache.has(cacheKey)) return heatmapCache.get(cacheKey);
 
@@ -807,7 +577,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const res = await fetch(url, { credentials: "same-origin" });
         if (!res.ok) throw new Error(`Failed to load calendar summary: ${res.status}`);
         const data = await res.json();
-        heatmapCache.set(cacheKey, data);
+        activeCache.set(cacheKey, data);
         return data;
     }
 
@@ -817,8 +587,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const weekYear = parseInt(pane.getAttribute("data-week-year") || "", 10);
         if (!Number.isFinite(week) || !Number.isFinite(weekYear)) return;
 
-        const isCurrentPane = week === currentWeek && weekYear === currentWeekYear;
-
         const startDate = getIsoWeekStart(weekYear, week);
         const endDate = new Date(startDate);
         endDate.setDate(startDate.getDate() + 6);
@@ -826,8 +594,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const end = formatIsoDate(endDate);
 
         try {
+            const activeCache = heatmapCache;
             const summary = await fetchHeatmapSummary(start, end);
-            applySummaryToPane(pane, summary, isCurrentPane);
+            if (activeCache !== heatmapCache || !pane.isConnected) return;
+            applySummaryToPane(pane, summary, currentSlot.contains(pane));
         } catch (err) {
             console.error(err);
         }
@@ -859,23 +629,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function formatIsoDate(date) {
-        return date.toISOString().slice(0, 10);
-    }
-
-    function ordinalDay(day) {
-        if (day % 10 === 1 && day % 100 !== 11) return `${day}st`;
-        if (day % 10 === 2 && day % 100 !== 12) return `${day}nd`;
-        if (day % 10 === 3 && day % 100 !== 13) return `${day}rd`;
-        return `${day}th`;
+        return toLocalIsoDate(date);
     }
 
     function formatWeekRange(start, end) {
-        const startMonth = start.toLocaleDateString('en-GB', { month: 'short' });
-        const endMonth = end.toLocaleDateString('en-GB', { month: 'short' });
-        if (startMonth === endMonth) {
-            return `${startMonth} ${ordinalDay(start.getDate())} – ${ordinalDay(end.getDate())}`;
-        }
-        return `${startMonth} ${ordinalDay(start.getDate())} – ${endMonth} ${ordinalDay(end.getDate())}`;
+        const format = new Intl.DateTimeFormat(document.documentElement.lang || 'en-GB', { month: 'short', day: 'numeric' });
+        return format.formatRange ? format.formatRange(start, end) : [start, end].map(date => format.format(date)).join(' - ');
     }
 
     function updateWeekHeaderAndStrip() {
@@ -884,7 +643,8 @@ document.addEventListener("DOMContentLoaded", () => {
         end.setDate(start.getDate() + 6);
 
         if (weekRangeEl) weekRangeEl.textContent = formatWeekRange(start, end);
-        if (weekRangeYearEl) weekRangeYearEl.textContent = String(start.getFullYear());
+        if (weekRangeYearEl) weekRangeYearEl.textContent = start.getFullYear() === end.getFullYear()
+            ? String(start.getFullYear()) : [start.getFullYear(), end.getFullYear()].join(' / ');
         if (weekRedirectInput) {
             weekRedirectInput.value = `/calendar?view=week&week=${currentWeek}&weekYear=${currentWeekYear}`;
         }
@@ -928,46 +688,64 @@ document.addEventListener("DOMContentLoaded", () => {
         currentWeekYear = now.weekYear;
     }
 
-    let isAnimating = false;
+    const initialWeek = getCurrentWeekState();
+    const weekFeedback = document.createElement('p');
+    weekFeedback.className = 'calendar-jump-status is-error';
+    weekFeedback.setAttribute('role', 'status');
+    slider.before(weekFeedback);
+    weekRangeEl?.setAttribute('aria-live', 'polite');
+    let sequence = 0;
+    let transition;
+    const direction = getComputedStyle(slider).direction === 'rtl' ? -1 : 1;
+    track.style.transform = 'translateX(' + (-33.333333 * direction) + '%)';
 
-    async function fetchPane(weekYear, week) {
-        const url = weekPaneUrl(weekYear, week);
-        const res = await fetch(url, {
-            headers: { "X-Requested-With": "XMLHttpRequest" },
-            credentials: "same-origin"
-        });
-        if (!res.ok) throw new Error(`Failed to load week pane: ${res.status}`);
-        return await res.text();
-    }
-
+    // Cache live nodes so a saved task, its status and its event handlers travel together.
     async function ensureCached(weekYear, week) {
         const key = keyFor(weekYear, week);
-        if (cache.has(key)) return;
-        const html = await fetchPane(weekYear, week);
-        cache.set(key, html);
+        const entry = cache.get(key);
+        if (entry) return entry.pane || entry.pending;
+        const request = { controller: new AbortController() };
+        cache.set(key, request);
+        request.pending = (async () => {
+            const timeout = setTimeout(() => request.controller.abort(), 12000);
+            try {
+                const res = await fetch(weekPaneUrl(weekYear, week), {
+                    headers: { "X-Requested-With": "XMLHttpRequest" },
+                    credentials: "same-origin",
+                    signal: request.controller.signal
+                });
+                if (!res.ok || res.redirected) throw new Error('Week unavailable');
+                const pane = parsePaneHtml(await res.text());
+                if (!pane?.matches('[data-week-pane]') || Number(pane.dataset.week) !== week
+                    || Number(pane.dataset.weekYear) !== weekYear || !pane.querySelector('[data-date]')) {
+                    throw new Error('Unexpected calendar week');
+                }
+                attachDayCardNavigation(pane);
+                request.pane = pane;
+                return pane;
+            } catch (error) {
+                if (cache.get(key) === request) cache.delete(key);
+                throw error;
+            } finally {
+                clearTimeout(timeout);
+            }
+        })();
+        return request.pending;
     }
 
-    function evictOutsideWindow(centerYear, centerWeek) {
-        const keep = new Set();
-        for (let d = -2; d <= 2; d++) {
-            const t = addWeeks(centerYear, centerWeek, d);
-            keep.add(keyFor(t.weekYear, t.week));
+    function warmCache() {
+        const keep = new Set([keyFor(currentWeekYear, currentWeek)]);
+        for (const offset of [-1, 1, -2, 2]) {
+            const target = addWeeks(currentWeekYear, currentWeek, offset);
+            keep.add(keyFor(target.weekYear, target.week));
+            // Failed preloads are retried when that week is requested.
+            ensureCached(target.weekYear, target.week).catch(() => {});
         }
-        for (const key of Array.from(cache.keys())) {
-            if (!keep.has(key)) cache.delete(key);
+        for (const [key, request] of cache) {
+            if (keep.has(key)) continue;
+            request.controller?.abort();
+            cache.delete(key);
         }
-    }
-
-    function setSlotFromCache(slot, weekYear, week) {
-        const key = keyFor(weekYear, week);
-        const html = cache.get(key);
-        if (!html) return false;
-        const paneEl = parsePaneHtml(html);
-        if (!paneEl) return false;
-        slot.replaceChildren(paneEl);
-        attachPreviewHandlers(slot);
-        attachDayCardNavigation(slot);
-        return true;
     }
 
     function updateNavHrefs() {
@@ -977,159 +755,138 @@ document.addEventListener("DOMContentLoaded", () => {
         nextLink.href = `/calendar?view=week&week=${next.week}&weekYear=${next.weekYear}`;
     }
 
-    async function warmCache(centerYear, centerWeek) {
-        const targets = [];
-        for (let d = -2; d <= 2; d++) {
-            const t = addWeeks(centerYear, centerWeek, d);
-            targets.push(ensureCached(t.weekYear, t.week));
-        }
-        await Promise.allSettled(targets);
-        evictOutsideWindow(centerYear, centerWeek);
+    function weekUrl() {
+        const url = new URL(location.href);
+        url.searchParams.set('view', 'week');
+        url.searchParams.set('week', String(currentWeek));
+        url.searchParams.set('weekYear', String(currentWeekYear));
+        return url;
     }
 
-    async function renderAdjacentPanes() {
-        const prev = addWeeks(currentWeekYear, currentWeek, -1);
-        const next = addWeeks(currentWeekYear, currentWeek, 1);
-        setSlotFromCache(prevSlot, prev.weekYear, prev.week);
-        setSlotFromCache(currentSlot, currentWeekYear, currentWeek);
-        setSlotFromCache(nextSlot, next.weekYear, next.week);
-        updateNavHrefs();
-        updateWeekHeaderAndStrip();
-        slider.dataset.week = String(currentWeek);
-        slider.dataset.weekYear = String(currentWeekYear);
-        refreshHeatmaps();
-    }
-
-    function animateTo(offsetPercent) {
-        return new Promise((resolve) => {
-            if (prefersReducedMotion) {
-                track.style.transition = "";
-                track.style.transform = `translateX(${offsetPercent}%)`;
-                resolve();
-                return;
+    async function navigateTo(target, push = true) {
+        const id = ++sequence;
+        slider.setAttribute('aria-busy', 'true');
+        weekFeedback.textContent = '';
+        weekFeedback.classList.remove('is-visible');
+        setJumpStatus('');
+        try {
+            const diff = weekDifference(currentWeekYear, currentWeek, target.weekYear, target.week);
+            if (!diff) return true;
+            const pane = await ensureCached(target.weekYear, target.week);
+            if (id !== sequence) return false;
+            hidePreview();
+            const restoreFocus = currentSlot.contains(document.activeElement);
+            currentSlot.replaceChildren(pane);
+            currentWeek = target.week;
+            currentWeekYear = target.weekYear;
+            slider.dataset.week = String(currentWeek);
+            slider.dataset.weekYear = String(currentWeekYear);
+            if (restoreFocus) slider.focus({ preventScroll: true });
+            updateNavHrefs();
+            updateWeekHeaderAndStrip();
+            if (push) history.pushState(getCurrentWeekState(), '', weekUrl());
+            transition?.cancel();
+            if (!prefersReducedMotion) {
+                const inset = direction * Math.sign(diff) * 8;
+                transition = currentSlot.animate?.([{ transform: 'translateX(' + inset + '%)' }, { transform: 'none' }],
+                    { duration: 220, easing: 'ease-out' });
             }
-
-            track.style.transition = "transform 360ms cubic-bezier(0.22, 0.61, 0.36, 1)";
-            const onEnd = (e) => {
-                if (e.propertyName !== "transform") return;
-                track.removeEventListener("transitionend", onEnd);
-                resolve();
-            };
-            track.addEventListener("transitionend", onEnd);
-            requestAnimationFrame(() => {
-                track.style.transform = `translateX(${offsetPercent}%)`;
-            });
-        });
+            refreshHeatmaps();
+            warmCache();
+            return true;
+        } catch {
+            if (id === sequence) {
+                if (!push) history.replaceState(getCurrentWeekState(), '', weekUrl());
+                weekFeedback.textContent = slider.dataset.unavailable || 'Could not load that week. Please try again.';
+                weekFeedback.classList.add('is-visible');
+            }
+            return false;
+        } finally {
+            if (id === sequence) slider.removeAttribute('aria-busy');
+        }
     }
 
-    function snapToCenter() {
-        track.style.transition = "";
-        track.style.transform = "translateX(-33.333333%)";
-    }
-
-    async function go(delta) {
-        if (isAnimating) return;
-        isAnimating = true;
-        prevLink.setAttribute("aria-disabled", "true");
-        nextLink.setAttribute("aria-disabled", "true");
-        prevLink.classList.add("pointer-events-none", "opacity-60");
-        nextLink.classList.add("pointer-events-none", "opacity-60");
-
-        const target = addWeeks(currentWeekYear, currentWeek, delta);
-        await ensureCached(target.weekYear, target.week);
-        await renderAdjacentPanes();
-
-        await animateTo(delta > 0 ? -66.666666 : 0);
-
-        currentWeekYear = target.weekYear;
-        currentWeek = target.week;
-        await warmCache(currentWeekYear, currentWeek);
-        await renderAdjacentPanes();
-        snapToCenter();
-
-        const url = new URL(window.location.href);
-        url.searchParams.set("view", "week");
-        url.searchParams.set("week", String(currentWeek));
-        url.searchParams.set("weekYear", String(currentWeekYear));
-        window.history.pushState({ week: currentWeek, weekYear: currentWeekYear }, "", url.toString());
-
-        prevLink.removeAttribute("aria-disabled");
-        nextLink.removeAttribute("aria-disabled");
-        prevLink.classList.remove("pointer-events-none", "opacity-60");
-        nextLink.classList.remove("pointer-events-none", "opacity-60");
-        isAnimating = false;
+    function go(delta) {
+        return navigateTo(addWeeks(currentWeekYear, currentWeek, delta));
     }
 
     prevLink.addEventListener("click", (e) => {
+        if (e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         e.preventDefault();
         go(-1);
     });
 
     nextLink.addEventListener("click", (e) => {
+        if (e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         e.preventDefault();
         go(1);
     });
 
-    let pointerStartX = null;
-    let pointerActive = false;
-    slider.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("a, button, input, textarea, select")) return;
-        pointerStartX = e.clientX;
-        pointerActive = true;
-        slider.setPointerCapture?.(e.pointerId);
+    let swipe = null;
+    slider.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button || event.target.closest("a, button, input, textarea, select")) return;
+        swipe = { x: event.clientX, y: event.clientY, id: event.pointerId };
     });
-    slider.addEventListener("pointerup", (e) => {
-        if (!pointerActive || pointerStartX == null) return;
-        const delta = e.clientX - pointerStartX;
-        pointerActive = false;
-        pointerStartX = null;
-        if (Math.abs(delta) > 60) {
-            go(delta < 0 ? 1 : -1);
+    slider.addEventListener("pointermove", event => {
+        if (swipe?.id !== event.pointerId || swipe.horizontal) return;
+        const dx = Math.abs(event.clientX - swipe.x);
+        const dy = Math.abs(event.clientY - swipe.y);
+        if (Math.max(dx, dy) < 10) return;
+        if (dy >= dx) {
+            swipe = null;
+            return;
         }
+        swipe.horizontal = true;
+        slider.setPointerCapture(event.pointerId);
     });
-    slider.addEventListener("pointercancel", () => {
-        pointerActive = false;
-        pointerStartX = null;
+    slider.addEventListener("pointerup", event => {
+        if (swipe?.id !== event.pointerId) return;
+        const delta = event.clientX - swipe.x;
+        if (swipe.horizontal && Math.abs(delta) > 60) go((delta < 0 ? 1 : -1) * direction);
+        swipe = null;
     });
+    slider.addEventListener("pointercancel", () => { swipe = null; });
 
     slider.addEventListener("keydown", (e) => {
         if (e.key === "ArrowLeft") {
             e.preventDefault();
-            go(-1);
+            go(-direction);
         } else if (e.key === "ArrowRight") {
             e.preventDefault();
-            go(1);
+            go(direction);
         }
     });
 
-    window.addEventListener("popstate", async () => {
-        const params = new URLSearchParams(window.location.search);
-        const view = params.get("view") || "week";
-        if (view !== "week") return;
-        const week = parseInt(params.get("week") || "", 10);
-        const weekYear = parseInt(params.get("weekYear") || "", 10);
-        if (!Number.isFinite(week) || !Number.isFinite(weekYear)) return;
-        currentWeek = week;
-        currentWeekYear = weekYear;
-        await warmCache(currentWeekYear, currentWeek);
-        await renderAdjacentPanes();
-        snapToCenter();
+    window.addEventListener('popstate', () => {
+        const params = new URLSearchParams(location.search);
+        if (params.has('view') && params.get('view') !== 'week') return;
+        const week = Number(params.get('week'));
+        const weekYear = Number(params.get('weekYear'));
+        navigateTo(week && weekYear ? { week, weekYear } : initialWeek, false);
     });
 
-    const initialPane = currentSlot.querySelector('[data-week-pane]');
+    document.addEventListener('calendar:completion', event => {
+        // Only the live pane is authoritative. Discard stale summaries and speculative snapshots.
+        heatmapCache = new Map();
+        const date = parseIsoDateInput(event.detail?.date);
+        const source = date && getIsoWeekFromDate(date);
+        const sourceKey = source && keyFor(source.weekYear, source.week);
+        const current = keyFor(currentWeekYear, currentWeek);
+        for (const [key, request] of cache) {
+            if (key === current || (sourceKey && sourceKey !== key)) continue;
+            request.controller?.abort();
+            cache.delete(key);
+        }
+        refreshHeatmaps();
+    });
+
+    const initialPane = getCurrentPane();
     if (initialPane) {
-        const key = keyFor(currentWeekYear, currentWeek);
-        cache.set(key, initialPane.outerHTML);
+        cache.set(keyFor(currentWeekYear, currentWeek), { pane: initialPane });
         attachPreviewHandlers(currentSlot);
         attachDayCardNavigation(currentSlot);
     }
-
-    if (track) {
-        track.style.willChange = "transform";
-    }
     updateWeekHeaderAndStrip();
-    warmCache(currentWeekYear, currentWeek).then(() => {
-        renderAdjacentPanes();
-        snapToCenter();
-    });
+    refreshHeatmaps();
+    warmCache();
 });

@@ -292,49 +292,46 @@
         }
     }
 
-    function clearLoginValidation() {
-        const controls = [
-            usernameInput,
-            passwordInput,
-            gymUsernameInput,
-            gymPasswordInput,
-            ...trainerCodeInputs,
-            ...gymSecretCodeInputs
-        ].filter(Boolean);
+    const errors = new Map();
 
-        controls.forEach((input) => {
-            input.removeAttribute("aria-invalid");
-            removeDescription(input, "loginValidationError");
-        });
-
-        if (loginValidationError) {
-            loginValidationError.textContent = "";
-            loginValidationError.hidden = true;
+    function clearFieldValidation(input) {
+        const error = errors.get(input);
+        input.removeAttribute("aria-invalid");
+        if (!error) return;
+        removeDescription(input, error.id);
+        errors.delete(input);
+        if (error === loginValidationError) {
+            error.hidden = true;
+            error.textContent = "";
+        } else {
+            error.remove();
         }
+        setStageHeight(false);
+    }
+
+    function clearLoginValidation() {
+        [usernameInput, passwordInput, gymUsernameInput, gymPasswordInput,
+            ...trainerCodeInputs, ...gymSecretCodeInputs].filter(Boolean).forEach(clearFieldValidation);
     }
 
     function showLoginValidation(input, message) {
-        if (!input || !loginValidationError) {
-            return;
-        }
-
-        clearLoginValidation();
-        loginValidationError.textContent = message;
-        loginValidationError.hidden = false;
-        input.setAttribute("aria-invalid", "true");
-
+        if (!input || !loginValidationError) return;
         const descriptionIds = new Set((input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
-        descriptionIds.add("loginValidationError");
-        input.setAttribute("aria-describedby", Array.from(descriptionIds).join(" "));
-        input.focus();
-    }
-
-    function focusFirstIncomplete(inputs, message) {
-        const firstIncomplete = inputs.find((input) => input.value.length < 4) || inputs[0];
-        if (firstIncomplete) {
-            showLoginValidation(firstIncomplete, message);
-            firstIncomplete.select();
+        const error = loginValidationError.hidden ? loginValidationError : loginValidationError.cloneNode(false);
+        if (error === loginValidationError) {
+            descriptionIds.add("loginValidationError");
+        } else {
+            error.id = input.id + "-feedback";
+            descriptionIds.add(error.id);
         }
+        error.textContent = message;
+        error.hidden = false;
+        const anchor = input.closest(".auth-field__input-wrapper, .code-input-group") || input;
+        anchor.after(error);
+        errors.set(input, error);
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", Array.from(descriptionIds).join(" "));
+        setStageHeight(false);
     }
 
     function validateSegmentedCode(inputs, hiddenInput, expectedLength, message, sanitizer) {
@@ -349,7 +346,7 @@
             return true;
         }
 
-        focusFirstIncomplete(inputs, message);
+        showLoginValidation(inputs.find(input => input.value.length < 4) || inputs[0], message);
         return false;
     }
 
@@ -357,9 +354,7 @@
         inputs.forEach((input, index) => {
             input.addEventListener("input", () => {
                 input.value = sanitizer(input.value);
-                if (input.getAttribute("aria-invalid") === "true") {
-                    clearLoginValidation();
-                }
+                if (input.value.length === 4) clearFieldValidation(input);
                 updateSegmentedCode(inputs, hiddenInput, sanitizer);
 
                 if (input.value.length === 4 && index < inputs.length - 1) {
@@ -390,7 +385,7 @@
                 for (let offset = 0; offset < filledCount; offset++) {
                     inputs[startIndex + offset].value = normalized.slice(offset * 4, (offset + 1) * 4);
                 }
-                clearLoginValidation();
+                inputs.filter(part => part.value.length === 4).forEach(clearFieldValidation);
                 updateSegmentedCode(inputs, hiddenInput, sanitizer);
                 const nextIndex = Math.min(startIndex + filledCount, inputs.length - 1);
                 inputs[nextIndex].focus();
@@ -532,7 +527,7 @@
     [usernameInput, passwordInput, gymUsernameInput, gymPasswordInput].filter(Boolean).forEach((input) => {
         input.addEventListener("input", () => {
             if (input.getAttribute("aria-invalid") === "true" && input.value.trim()) {
-                clearLoginValidation();
+                clearFieldValidation(input);
             }
         });
     });
@@ -552,41 +547,27 @@
         clearLoginValidation();
 
         const requiredFields = activeRole === "gym"
-            ? [
-                { input: gymUsernameInput, message: "Enter your gym username." },
-                { input: gymPasswordInput, message: "Enter your gym password." }
-            ]
-            : [
-                { input: usernameInput, message: "Enter your email or username." },
-                { input: passwordInput, message: "Enter your password." }
-            ];
-        const missingField = requiredFields.find(({ input }) => input && !input.value.trim());
-
-        if (missingField) {
-            event.preventDefault();
+            ? [gymUsernameInput, gymPasswordInput]
+            : [usernameInput, passwordInput];
+        for (const input of requiredFields) {
+            if (!input || input.value.trim()) continue;
+            const missingField = { input, message: loginForm.dataset.required };
             showLoginValidation(missingField.input, missingField.message);
-            return;
+            event.preventDefault();
         }
 
         if (activeRole === "trainer" && !validateSegmentedCode(
-            trainerCodeInputs,
-            trainerCodeFull,
-            12,
-            "Enter your full trainer authorization code.",
-            sanitizeTrainerSegment
+            trainerCodeInputs, trainerCodeFull, 12,
+            document.getElementById("trainerCodeHint").textContent, sanitizeTrainerSegment
         )) {
             event.preventDefault();
-            return;
         }
-
         if (activeRole === "gym" && !validateSegmentedCode(
-            gymSecretCodeInputs,
-            gymSecretCodeFull,
-            16,
-            "Enter your full 16-digit gym secret code.",
-            sanitizeGymSecretSegment
+            gymSecretCodeInputs, gymSecretCodeFull, 16,
+            document.getElementById("gymCodeHint").textContent, sanitizeGymSecretSegment
         )) {
             event.preventDefault();
         }
+        if (event.defaultPrevented) loginForm.querySelector('input[aria-invalid="true"]:enabled')?.focus();
     });
 })();

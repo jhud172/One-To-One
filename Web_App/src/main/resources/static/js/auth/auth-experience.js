@@ -35,7 +35,7 @@
             });
             control.addEventListener("input", () => {
                 syncValueState();
-                if (control.checkValidity()) {
+                if (!control.closest("[data-auth-wizard], #loginForm") && control.validity.valid) {
                     control.removeAttribute("aria-invalid");
                     field?.classList.remove("auth-field--invalid");
                 }
@@ -123,34 +123,75 @@
         const progressLabel = form.querySelector("[data-auth-progress-label]");
         let currentIndex = Math.max(0, steps.findIndex((step) => step.querySelector(".auth-field__error")));
 
-        const showStepError = (step, control) => {
-            const error = step.querySelector("[data-auth-step-error]");
-            const field = control.closest(".auth-field, .auth-code-fieldset") || control.parentElement;
+        const password = form.querySelector("#password");
+        const confirmation = form.querySelector("#confirmPassword");
+        let transition;
 
-            control.setAttribute("aria-invalid", "true");
-            field?.classList.add("auth-field--invalid");
-            if (error) {
-                error.hidden = false;
-                error.textContent = form.dataset.stepError || "Please complete the highlighted fields before continuing.";
-            }
-            control.focus({ preventScroll: true });
-            control.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+        const messageFor = (control) => {
+            if (control.required && !control.value.trim()) return form.dataset.required;
+            if (control.validity.typeMismatch) return control.type === "email" ? form.dataset.email : form.dataset.url;
+            if (control.validity.patternMismatch) return form.dataset.username;
+            if (control === password && control.value.length < control.minLength) return form.dataset.short;
+            if (control === confirmation && control.value !== password.value) return form.dataset.mismatch;
+            return control.validationMessage;
         };
 
-        const validateStep = (step) => {
-            const controls = Array.from(step.querySelectorAll("input, textarea, select"))
-                .filter((control) => !control.disabled && control.type !== "hidden");
-            const firstInvalid = controls.find((control) => !control.checkValidity());
-
-            if (firstInvalid) {
-                showStepError(step, firstInvalid);
-                return false;
+        const showFeedback = (control, message) => {
+            const field = control.closest(".auth-field");
+            let error = field.querySelector(".auth-field__error");
+            if (!error && !message) return;
+            if (!error) {
+                error = document.createElement("p");
+                error.className = "auth-field__error";
+                error.setAttribute("aria-live", "polite");
+                field.append(error);
             }
-            step.querySelector("[data-auth-step-error]")?.setAttribute("hidden", "");
-            return true;
+            error.id ||= control.id + "-feedback";
+            error.hidden = !message;
+            if (error.textContent !== message) error.textContent = message;
+            field.classList.toggle("auth-field--invalid", Boolean(message));
+            const ids = new Set((control.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
+            if (message) {
+                control.setAttribute("aria-invalid", "true");
+                ids.add(error.id);
+            } else {
+                control.removeAttribute("aria-invalid");
+                ids.delete(error.id);
+            }
+            if (ids.size) control.setAttribute("aria-describedby", [...ids].join(" "));
+            else control.removeAttribute("aria-describedby");
+        };
+
+        const controlsIn = (step) => [...step.querySelectorAll(".auth-field__input")].filter(control => control.willValidate);
+        steps.flatMap(controlsIn).forEach((control) => {
+            const serverError = control.closest(".auth-field").querySelector(".auth-field__error");
+            if (serverError) showFeedback(control, serverError.textContent);
+            control.addEventListener("blur", () => {
+                if (control.value && !control.hasAttribute("aria-invalid")) showFeedback(control, messageFor(control));
+            });
+            control.addEventListener("input", () => {
+                if (control.hasAttribute("aria-invalid")) showFeedback(control, messageFor(control));
+                if (control === password && confirmation?.value) showFeedback(confirmation, messageFor(confirmation));
+            });
+        });
+
+        const validateStep = (step) => {
+            let firstInvalid;
+            controlsIn(step).forEach((control) => {
+                const message = messageFor(control);
+                showFeedback(control, message);
+                if (message) firstInvalid ||= control;
+            });
+            if (!firstInvalid) return true;
+
+            if (step !== steps[currentIndex]) setStep(steps.indexOf(step), false);
+            firstInvalid.focus();
+            return false;
         };
 
         const setStep = (nextIndex, focusHeading = true) => {
+            const previous = currentIndex;
+            transition?.cancel();
             currentIndex = Math.min(steps.length - 1, Math.max(0, nextIndex));
 
             steps.forEach((step, index) => {
@@ -183,7 +224,14 @@
 
             if (focusHeading) {
                 const heading = steps[currentIndex].querySelector("[data-auth-step-heading]");
-                window.setTimeout(() => heading?.focus({ preventScroll: true }), reducedMotion ? 0 : 180);
+                heading?.focus();
+                if (previous !== currentIndex && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                    const direction = Math.sign(currentIndex - previous) * (getComputedStyle(form).direction === "rtl" ? -1 : 1);
+                    transition = steps[currentIndex].animate?.([
+                        { transform: "translateX(" + direction * 20 + "px)", opacity: 0.65 },
+                        { transform: "translateX(0)", opacity: 1 }
+                    ], { duration: 190, easing: "ease-out" });
+                }
             }
         };
 
@@ -207,12 +255,15 @@
             }
         });
 
+        // Only replace native form validation once the step controls are available.
+        form.noValidate = true;
         form.addEventListener("submit", (event) => {
-            const firstInvalidStep = steps.findIndex((step) => !validateStep(step));
-            if (firstInvalidStep >= 0) {
+            if (currentIndex < steps.length - 1) {
                 event.preventDefault();
-                setStep(firstInvalidStep, false);
+                if (validateStep(steps[currentIndex])) setStep(currentIndex + 1);
+                return;
             }
+            if (!steps.every(validateStep)) event.preventDefault();
         });
 
         setStep(currentIndex, false);

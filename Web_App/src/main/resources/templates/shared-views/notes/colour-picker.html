@@ -1,0 +1,12 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="picker(selected, rich)" class="notes-colour-picker" th:hidden="${rich}">
+    <label for="noteColour" th:text="#{ui.02131}">Colour</label>
+    <select name="noteColour" id="noteColour" th:disabled="${rich}">
+        <option value="slate" th:selected="${selected == null or selected == 'slate'}" th:text="#{ui.02132}">Slate</option>
+        <option value="purple" th:selected="${selected == 'purple'}" th:text="#{ui.02133}">Purple</option>
+        <option value="cyan" th:selected="${selected == 'cyan'}" th:text="#{ui.02134}">Cyan</option>
+        <option value="green" th:selected="${selected == 'green'}" th:text="#{ui.02135}">Green</option>
+        <option value="pink" th:selected="${selected == 'pink'}" th:text="#{ui.02136}">Pink</option>
+        <option value="orange" th:selected="${selected == 'orange'}" th:text="#{ui.notes.orange}">Orange</option>
+        <option value="red" th:selected="${selected == 'red'}" th:text="#{ui.notes.red}">Red</option>
+    </select>
+</div>
