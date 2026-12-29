@@ -1,8 +1,13 @@
 <th:block xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(#{ui.02280}, ~{::styles}, ~{::content}, ~{::pageScripts})}">
 <div th:fragment="styles"></div>
 <div th:fragment="content" class="vault-workspace-v2">
-<header class="vault-heading"><div><p class="vault-eyebrow" th:text="#{ui.02280}"></p><h1 th:text="#{ui.02280}"></h1><p th:text="#{ui.vault.entryHint}"></p></div>
+<header class="vault-heading"><div><h1 th:text="#{ui.02280}"></h1><p th:text="#{ui.vault.entryHint}"></p></div>
 <nav class="vault-actions"><a class="vault-action" th:href="@{/notes}" th:text="#{ui.00175}"></a><a class="vault-action vault-primary" th:href="@{/vault/new(returnTo=${vaultReturnTo})}" th:text="#{ui.vault.new}"></a></nav></header>
+<nav class="vault-training" th:attr="aria-label=#{ui.02876}">
+    <a href="/workouts?mode=library&amp;scope=public" th:text="#{ui.02884}">Search the exercise library</a>
+    <a href="/workouts?mode=my-workouts" th:text="#{ui.02878}">My workouts</a>
+    <a href="/workouts?mode=library&amp;scope=custom" th:text="#{ui.02578}">Custom exercises</a>
+</nav>
 <div class="vault-feedback" role="alert" th:if="${vaultInvalid}"><p th:text="#{ui.vault.filtersInvalid}"></p><div class="vault-actions"><a class="vault-action" href="#vaultSearch" th:text="#{ui.02264}"></a><a class="vault-action" href="#vaultFrom" th:text="#{ui.02259}"></a><a class="vault-action" href="#vaultTo" th:text="#{ui.02260}"></a></div></div>
 <p class="vault-feedback" role="alert" th:if="${vaultAiError}" th:text="${vaultAiError == 'stale' ? #messages.msg('ui.vault.stale') : #messages.msg('ui.vault.aiError')}"></p>
 <p class="vault-feedback" role="status" th:if="${vaultDeleted}" th:text="#{ui.scheduleWorkout.deleted}"></p>

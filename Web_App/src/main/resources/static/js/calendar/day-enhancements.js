@@ -137,90 +137,17 @@
         if (!btn) return;
         var enabled = isTimeThemeEnabled();
         btn.setAttribute('aria-pressed', String(enabled));
-        btn.querySelector('.ttt-label').textContent = enabled ? 'Time theme: on' : 'Time theme: off';
+        btn.querySelector('.ttt-label').textContent = enabled ? btn.dataset.enabledCopy : btn.dataset.disabledCopy;
 
         btn.addEventListener('click', function() {
             var next = !isTimeThemeEnabled();
             localStorage.setItem(TIME_THEME_KEY, String(next));
             btn.setAttribute('aria-pressed', String(next));
-            btn.querySelector('.ttt-label').textContent = next ? 'Time theme: on' : 'Time theme: off';
+            btn.querySelector('.ttt-label').textContent = next ? btn.dataset.enabledCopy : btn.dataset.disabledCopy;
             applyTimeOfDayTheme();
-            updateTimeGreeting();
         });
     }
 
-    // ==================== Smart Time Greetings ====================
-    function getGreetingContext() {
-        const wrapper = document.getElementById('day-main-content');
-        const selectedDateRaw = wrapper ? wrapper.getAttribute('data-date') : null;
-        const selectedDate = selectedDateRaw ? new Date(selectedDateRaw + 'T12:00:00') : new Date();
-        const now = new Date();
-        const hour = now.getHours();
-
-        let period = 'afternoon';
-        if (hour >= 5 && hour < 12) period = 'morning';
-        else if (hour >= 12 && hour < 17) period = 'afternoon';
-        else if (hour >= 17 && hour < 21) period = 'evening';
-        else period = 'night';
-
-        const month = selectedDate.getMonth() + 1;
-        const seasonal = (month <= 2 || month === 12) ? 'cloudy' : (month >= 6 && month <= 8) ? 'clear' : 'partly-cloudy';
-        const weather = window.__dayWeather || seasonal;
-
-        return { period, weather, themeEnabled: isTimeThemeEnabled() };
-    }
-
-    function buildGreetingModel(ctx) {
-        const weatherTone = {
-            clear: { icon: '☀️', accent: 'from-amber-300/30 to-orange-300/20', sub: 'Clear conditions. Great window for high-energy work.' },
-            sunny: { icon: '🌤️', accent: 'from-amber-300/30 to-orange-300/20', sub: 'Sunlight is on your side. Keep momentum steady.' },
-            rainy: { icon: '🌧️', accent: 'from-sky-300/25 to-slate-300/15', sub: 'Rainy conditions. Ideal for focused indoor sessions.' },
-            cloudy: { icon: '☁️', accent: 'from-slate-300/25 to-slate-400/15', sub: 'Cloud cover today. Keep your pace deliberate and calm.' },
-            'partly-cloudy': { icon: '⛅', accent: 'from-sky-300/25 to-amber-300/20', sub: 'Mixed skies. A good day for balanced effort.' }
-        };
-
-        const periodTone = {
-            morning: 'Good morning',
-            afternoon: 'Good afternoon',
-            evening: 'Good evening',
-            night: 'Good night'
-        };
-
-        const weatherData = weatherTone[ctx.weather] || weatherTone['partly-cloudy'];
-        return {
-            title: periodTone[ctx.period] || periodTone.afternoon,
-            subtitle: weatherData.sub,
-            icon: weatherData.icon,
-            accent: weatherData.accent,
-            themeEnabled: ctx.themeEnabled
-        };
-    }
-
-    function updateTimeGreeting() {
-        const header = document.querySelector('[data-testid="day-hub-header"]');
-        const slot = document.getElementById('time-greeting-slot');
-        if (!header || !slot) return;
-
-        const model = buildGreetingModel(getGreetingContext());
-
-        let greetingDiv = document.getElementById('time-greeting');
-        if (!greetingDiv) {
-            greetingDiv = document.createElement('div');
-            greetingDiv.id = 'time-greeting';
-            slot.appendChild(greetingDiv);
-        }
-
-        greetingDiv.className = 'mb-4 rounded-xl border border-white/50 dark:border-white/10 bg-gradient-to-r ' + model.accent + ' px-3 py-2 animate-fade-in';
-        greetingDiv.innerHTML =
-            '<div class="flex items-center gap-3">'
-            + '<span class="text-3xl ' + (model.themeEnabled ? 'animate-bounce-subtle' : '') + '" aria-hidden="true">' + model.icon + '</span>'
-            + '<div>'
-            + '<p class="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">' + model.title + '</p>'
-            + '<p class="text-xs font-medium text-slate-600 dark:text-slate-300">' + model.subtitle + '</p>'
-            + '</div>'
-            + '</div>';
-    }
-    
     // ==================== Motivational Messages ====================
     function addMotivationalMessage() {
         const completionSection = document.querySelector('[data-testid="day-hub-header"] section[aria-label="Day completion"]');
@@ -351,6 +278,13 @@
         if (summary) summary.textContent = total === 0 ? root.dataset.emptyCopy
             : remaining > 0 ? format(root.dataset.remainingCopy, [remaining]) : root.dataset.completeCopy;
         if (breakdown) breakdown.textContent = format(root.dataset.breakdownCopy, [tasksLeft, workoutsLeft]);
+        const dayRoot = document.getElementById('day-main-content');
+        const state = !total ? 'empty' : !remaining ? 'done' : remaining < total ? 'partial'
+            : dayRoot.dataset.date < dayRoot.dataset.today ? 'missed' : 'pending';
+        root.dataset.state = state;
+        const stateLabel = root.querySelector('[data-progress-state]');
+        if (stateLabel) stateLabel.textContent = total ? root.dataset[state + 'Copy'] : '';
+        if (breakdown) breakdown.hidden = !remaining;
         const ring = document.querySelector('.day-progress-ring-wrap');
         if (ring) {
             const done = total - remaining;
@@ -504,30 +438,6 @@
         });
     }
     
-    // ==================== Smooth Scroll to Current Time ====================
-    function scrollToCurrentTime() {
-        const now = new Date();
-        const currentHour = now.getHours();
-        
-        // Only auto-scroll during waking hours
-        if (currentHour < 6 || currentHour > 23) return;
-        
-        const tasks = Array.from(document.querySelectorAll('[data-task-item]'));
-        const currentTimeTask = tasks.find(task => {
-            const timeStr = task.getAttribute('data-task-time');
-            if (!timeStr) return false;
-            
-            const [hours] = timeStr.split(':').map(Number);
-            return hours === currentHour;
-        });
-        
-        if (currentTimeTask) {
-            setTimeout(() => {
-                currentTimeTask.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }, 500);
-        }
-    }
-
     function initMainProgressFill() {
         const root = document.querySelector('[data-main-progress]');
         const fill = document.getElementById('day-main-progress-fill');
@@ -1083,15 +993,12 @@
 
         container.innerHTML = html;
 
-        // Auto-scroll to current hour if today
-        if (isToday) {
+        // Centre the timeline itself without moving past the day's summary.
+        if (isToday && container.dataset.timelineBound !== 'true') {
             const nowRow = container.querySelector('.timeline-now-indicator');
             if (nowRow) {
-                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                setTimeout(() => nowRow.scrollIntoView({
-                    behavior: reducedMotion ? 'auto' : 'smooth',
-                    block: 'center'
-                }), 300);
+                const delta = nowRow.getBoundingClientRect().top - container.getBoundingClientRect().top;
+                container.scrollTop += delta - container.clientHeight / 2;
             }
         }
 
@@ -1730,10 +1637,8 @@
         initTimeThemeToggle();
         animateCompletionDots();
         initQuickStats();
-        updateTimeGreeting();
         addMotivationalMessage();
         highlightUpcomingTasks();
-        scrollToCurrentTime();
         initKeyboardShortcuts();
         initFocusMode();
         initTabs();
@@ -1971,33 +1876,6 @@
         clockEl.textContent = normalizeCalendarCopy(clockEl.textContent);
     }
 
-    const buildGreetingModelOriginal = buildGreetingModel;
-    buildGreetingModel = function buildGreetingModelPatched(ctx) {
-        const periodTone = {
-            morning: 'Good morning',
-            afternoon: 'Good afternoon',
-            evening: 'Good evening',
-            night: 'Good night'
-        };
-
-        const weatherTone = {
-            clear: { icon: '\u2600\uFE0F', accent: 'from-amber-300/30 to-orange-300/20', sub: 'Clear conditions. Great window for high-energy work.' },
-            sunny: { icon: '\uD83C\uDF24\uFE0F', accent: 'from-amber-300/30 to-orange-300/20', sub: 'Sunlight is on your side. Keep momentum steady.' },
-            rainy: { icon: '\uD83C\uDF27\uFE0F', accent: 'from-sky-300/25 to-slate-300/15', sub: 'Rainy conditions. Ideal for focused indoor sessions.' },
-            cloudy: { icon: '\u2601\uFE0F', accent: 'from-slate-300/25 to-slate-400/15', sub: 'Cloud cover today. Keep your pace deliberate and calm.' },
-            'partly-cloudy': { icon: '\u26C5', accent: 'from-sky-300/25 to-amber-300/20', sub: 'Mixed skies. A good day for balanced effort.' }
-        };
-
-        const weatherData = weatherTone[ctx.weather] || weatherTone['partly-cloudy'];
-        return {
-            title: periodTone[ctx.period] || periodTone.afternoon,
-            subtitle: weatherData.sub,
-            icon: weatherData.icon,
-            accent: weatherData.accent,
-            themeEnabled: ctx.themeEnabled
-        };
-    };
-
     addMotivationalMessage = function addMotivationalMessagePatched() {
         const completionSection = document.querySelector('[data-testid="day-hub-header"] section[aria-label="Day completion"]');
         if (!completionSection) return;
@@ -2065,7 +1943,8 @@
             track.setAttribute('aria-valuenow', String(pct));
         }
 
-        const labelText = done + '/' + total + ' completed (' + pct + '%)';
+        const labelText = document.querySelector('.day-progress-ring-wrap')?.dataset.summaryCopy
+            ?.replace(/\{(\d+)\}/g, (_, index) => [done, total, pct][index]) || done + '/' + total + ' (' + pct + '%)';
         const label = document.getElementById('day-main-progress-label');
         if (label) {
             label.textContent = labelText;

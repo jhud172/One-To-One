@@ -188,6 +188,30 @@ class ClientDashboardMvcTest {
     }
 
     @Test
+    void dashboardShowsTimesInOrderAndOnlyCountsDownToAnOpenTimedTask() throws Exception {
+        var anytime = buildTask("Stretch", null);
+        var complete = buildTask("Completed", LocalTime.of(8, 0));
+        complete.setCompleted(true);
+        var open = buildTask("Mobility check", LocalTime.of(13, 30));
+        for (var task : List.of(anytime, complete, open)) task.setDate(LocalDate.of(2026, 3, 14));
+        given(calendarTaskRepository.findByUserAndDateOrderByTime(any(), any())).willReturn(List.of());
+        given(calendarTaskRepository.findByUserAndDateBetween(any(), any(), any()))
+                .willReturn(List.of(anytime, open, complete));
+
+        var html = mvc.perform(get("/dashboard").with(user("ava").roles("CLIENT")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        var document = org.jsoup.Jsoup.parse(html);
+        var tasks = document.select("[data-week-day-tasks] [data-week-item]");
+        assertThat(tasks.eachAttr("data-title")).containsExactly("Completed", "Mobility check", "Stretch");
+        assertThat(tasks.eachAttr("data-time")).containsExactly("8:00 AM", "1:30 PM");
+        assertThat(tasks.last().hasAttr("data-time")).isFalse();
+        assertThat(document.select("#recommendedUpcomingCountdown").attr("data-upcoming-target"))
+                .isEqualTo("2026-03-14T13:30:00Z");
+        assertThat(document.select(".cd-week-panel a[href='/calendar?view=week']")).hasSize(1);
+        assertThat(document.select(".cd-workout-management + .cd-panel .cd-summary-grid")).hasSize(1);
+    }
+
+    @Test
     void dashboardRendersActiveTrainerContextAndKeepsLeftRailOrder() throws Exception {
         User trainer = buildTrainer();
         TrainerClientLink activeLink = buildActiveLink(44L, trainer.getId());
@@ -278,6 +302,14 @@ class ClientDashboardMvcTest {
         current.setTrainerUserId(trainer.getId());
         given(trainerAssignmentService.listWorkoutsForClient(1L)).willReturn(List.of(previous, finished, current));
 
+        // Mirror the same two upcoming occurrences in the detail query and summary.
+        var recovery = buildWorkout("Recovery circuit");
+        recovery.setDate(LocalDate.of(2026, 3, 14));
+        var tempo = buildWorkout("Tempo run");
+        tempo.setDate(LocalDate.of(2026, 3, 15));
+        given(scheduleOccurrenceRepository.findByUserAndDateBetween(any(), any(), any()))
+                .willReturn(List.of(recovery, tempo));
+
         var scheduled = dashboardActions();
         assertThat(scheduled.getPrimaryCard().getKey()).isEqualTo("task");
         assertThat(scheduled.getUpcoming().getTitle()).isEqualTo("Daily priority check-in");
@@ -289,6 +321,8 @@ class ClientDashboardMvcTest {
         assertThat(clear.getPrimaryCard().getHref()).isEqualTo("/client/plan#workout-83");
         assertThat(clear.getPrimaryCard().getCtaLabel()).isEqualTo("Open assigned workout");
         assertThat(clear.getUpcoming().getTitle()).isEqualTo("Recovery circuit");
+        recovery.setCompleted(true);
+        assertThat(dashboardActions().getUpcoming().getTitle()).isEqualTo("Tempo run");
         current.setCompleted(true);
         assertThat(dashboardActions().getAllCards()).extracting(card -> card.getKey()).containsExactly("meal");
     }

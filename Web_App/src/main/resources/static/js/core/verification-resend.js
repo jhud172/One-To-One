@@ -18,7 +18,13 @@
             remaining = 0;
         }
 
+        // Background tabs throttle intervals. Use the server's remaining time as a deadline.
+        const deadline = Date.now() + remaining * 1000;
+        let submitting = false;
+        let timer;
         const render = () => {
+            remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+            if (!remaining) window.clearInterval(timer);
             if (label) {
                 label.textContent = baseLabel;
             }
@@ -29,31 +35,27 @@
             }
 
             if (button) {
-                button.disabled = remaining > 0;
+                button.disabled = submitting || remaining > 0;
                 button.classList.toggle("is-disabled", remaining > 0);
             }
         };
 
+        if (remaining) timer = window.setInterval(render, 1000);
+        document.addEventListener("visibilitychange", render);
+        window.addEventListener("pageshow", () => {
+            submitting = false;
+            form.removeAttribute("aria-busy");
+            render();
+        });
         render();
 
-        if (remaining > 0) {
-            const intervalId = window.setInterval(() => {
-                remaining -= 1;
-                if (remaining <= 0) {
-                    remaining = 0;
-                    window.clearInterval(intervalId);
-                }
-                render();
-            }, 1000);
-        }
-
-        let submitting = false;
         form.addEventListener("submit", (event) => {
             if (remaining > 0 || submitting) {
                 event.preventDefault();
                 return;
             }
             submitting = true;
+            render();
             form.setAttribute("aria-busy", "true");
         });
     });

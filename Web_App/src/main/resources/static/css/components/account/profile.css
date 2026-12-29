@@ -2748,3 +2748,69 @@
 .profile-recent-order-heading .profile-orders-link { margin: 0; }
 .profile-recent-order time { font-size: .8rem; color: var(--v2-muted); }
 .profile-recent-order-items { margin-block: .5rem 0; padding-inline-start: 1.2rem; }
+
+/* In a single column the settings controls must scroll clear of the content below. */
+@media (max-width: 1023px), (max-height: 980px) {
+    #profile-shell .profile-sidebar-card { position: static; }
+}
+
+/* Keep optional preview cards separate from profile data and trainer permissions. */
+#profile-display[hidden],
+#profile-shell [data-profile-module][hidden],
+.profile-sharing-actions [hidden] { display: none; }
+.profile-display-list { margin-block: .875rem .375rem; }
+.profile-display-list li,
+.profile-sharing-actions {
+    display: flex;
+    align-items: center;
+    gap: .375rem;
+    border-block-start: 1px solid var(--v2-border);
+    padding-block: .375rem;
+}
+.profile-display-list label {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    min-height: 44px;
+    gap: .65rem;
+    cursor: pointer;
+    font-size: .925rem;
+    overflow-wrap: anywhere;
+    color: var(--v2-ink);
+}
+.profile-display-list input { width: 1.125rem; height: 1.125rem; accent-color: var(--v2-accent); flex: none; }
+.profile-display-list button {
+    width: 44px;
+    height: 44px;
+    border-radius: .75rem;
+    border: 1px solid var(--v2-control-border);
+    background: var(--v2-surface);
+    color: var(--v2-ink);
+    font-size: 1.25rem;
+}
+.profile-display-list button:enabled:hover { background: var(--v2-accent-soft); color: var(--v2-accent); }
+.profile-display-list button:disabled { opacity: .4; }
+.profile-display-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    flex-wrap: wrap;
+    gap: .5rem;
+    color: var(--v2-accent);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: .2rem;
+}
+.profile-sharing-actions { flex-wrap: wrap; margin-top: .75rem; justify-content: space-between; }
+.profile-sharing-actions button,
+#trainer-sharing-form label { min-height: 44px; }
+@media (max-width: 480px) {
+    .profile-settings-panel .profile-settings-panel-body { padding: 1rem; }
+    .profile-settings-panel .profile-settings-panel-section { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .profile-settings-drawer,
+    .profile-settings-drawer .profile-settings-overlay,
+    .profile-settings-drawer .profile-settings-panel { transition: none; }
+}

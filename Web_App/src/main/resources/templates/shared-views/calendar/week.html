@@ -19,7 +19,7 @@
                     <a th:href="@{'/calendar/day/' + ${today}}" class="calendar-view-btn" th:text="#{ui.01589}">Day view</a>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                    <div class="calendar-mode-indicator hidden sm:flex">
+                    <div class="calendar-mode-indicator flex">
                         <th:block th:text="#{ui.01855}">Week View -</th:block> <span th:text="${calendarLayoutLabel}">Detailed</span>
                     </div>
                     <div class="calendar-info-link" aria-label="Calendar layout information" th:attr="aria-label=#{ui.01798}">
@@ -28,7 +28,7 @@
                         </button>
                         <span class="calendar-info-link__tip" role="tooltip">
                             <th:block th:text="#{ui.01800}">Controls how cards display: Detailed combines items, Grouped separates categories.</th:block>
-                            <a href="/profile" class="calendar-info-link__tip-link" th:text="#{ui.01801}">Open calendar settings</a>
+                            <a href="/profile#calendar-display-form" class="calendar-info-link__tip-link" th:text="#{ui.01801}">Open calendar settings</a>
                         </span>
                     </div>
                     <button type="button" id="scheduleDrawerButton" class="calendar-action-btn calendar-action-btn--primary" th:text="#{ui.00266}">Schedules</button>
@@ -116,44 +116,41 @@
             <!-- Week stats bar (populated by week.js after heatmap fetch) -->
             <div id="week-stats-bar" class="calendar-week-stats-bar hidden" aria-live="polite"></div>
 
-            <div id="week-slider" th:attr="data-week=${week},data-week-year=${weekYear},aria-label=#{ui.01864}" class="mt-3 overflow-hidden" tabindex="0" role="region" aria-label="Calendar week navigation">
+            <div id="week-slider" th:attr="data-unavailable=#{ui.calendar.weekUnavailable},data-week=${week},data-week-year=${weekYear},aria-label=#{ui.01864}" class="mt-3 overflow-hidden" tabindex="0" role="region" aria-label="Calendar week navigation">
                 <div id="week-slider-track" class="calendar-week-slider-track flex">
                     <div class="calendar-week-pane flex-shrink-0" data-week-pane-slot="prev"></div>
                     <div class="calendar-week-pane flex-shrink-0" data-week-pane-slot="current">
                         <div th:fragment="weekPane" th:attr="data-week=${week},data-week-year=${weekYear}" data-week-pane class="min-w-full w-full">
                             <div class="calendar-week-container">
-                                <div class="calendar-day-headers grid grid-cols-7 gap-3 text-center text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400 sm:text-sm">
-                                    <div class="calendar-weekday-pill" th:classappend="${today.dayOfWeek.value == 1} ? ' calendar-weekday-pill--today' : ''" th:text="#{ui.01811}">Mon</div>
-                                    <div class="calendar-weekday-pill" th:classappend="${today.dayOfWeek.value == 2} ? ' calendar-weekday-pill--today' : ''" th:text="#{ui.01812}">Tue</div>
-                                    <div class="calendar-weekday-pill" th:classappend="${today.dayOfWeek.value == 3} ? ' calendar-weekday-pill--today' : ''" th:text="#{ui.01813}">Wed</div>
-                                    <div class="calendar-weekday-pill" th:classappend="${today.dayOfWeek.value == 4} ? ' calendar-weekday-pill--today' : ''" th:text="#{ui.01814}">Thu</div>
-                                    <div class="calendar-weekday-pill" th:classappend="${today.dayOfWeek.value == 5} ? ' calendar-weekday-pill--today' : ''" th:text="#{ui.01815}">Fri</div>
-                                    <div class="calendar-weekday-pill" th:classappend="${today.dayOfWeek.value == 6} ? ' calendar-weekday-pill--today' : ''" th:text="#{ui.01816}">Sat</div>
-                                    <div class="calendar-weekday-pill" th:classappend="${today.dayOfWeek.value == 7} ? ' calendar-weekday-pill--today' : ''" th:text="#{ui.01817}">Sun</div>
-                                </div>
                                 <div class="calendar-week-grid grid grid-cols-7">
                                      <div th:each="dayModel : ${calendarDays}"
                                          th:with="tasks=${dayModel.tasks},
                                                   tTotal=${dayModel.taskCount},
                                                   sched=${dayModel.occurrences},
-                                                  sTotal=${dayModel.occurrenceCount}"
+                                                  sTotal=${dayModel.occurrenceCount},
+                                                  finished=${#lists.size(tasks.?[completed == true]) + #lists.size(sched.?[completed == true])},
+                                                  progress=${!dayModel.past ? dayModel.statusValue : (tTotal + sTotal == 0 ? 'past' : (finished == 0 ? 'missed' : (finished == tTotal + sTotal ? 'complete' : 'partial')))}"
                                      class="calendar-day-card calendar-week-card heat-none"
                                      th:classappend="${tTotal == 0 && sTotal == 0} ? ' calendar-day-card--empty' : ''"
                                      data-load="0"
                                      th:attr="data-day-link=@{'/calendar/day/' + ${dayModel.isoDate}},
                                               data-date=${dayModel.isoDate},
                                               data-status=${dayModel.statusValue},
+                                                  data-progress=${progress},
+                                                  data-total=${tTotal + sTotal},
+                                                  data-finished=${finished},
                                               data-is-past=${dayModel.past}">
                                     <div class="calendar-status-bar"></div>
                                     <div class="calendar-heat-overlay"></div>
                                     <div class="calendar-day-header calendar-week-card-header">
                                         <a th:href="@{'/calendar/day/' + ${dayModel.isoDate}}"
                                            class="calendar-day-number calendar-week-day-number">
-                                            <span class="calendar-week-day-name" th:text="${dayModel.localDate.dayOfWeek.getDisplayName(T(java.time.format.TextStyle).SHORT, T(java.util.Locale).UK)}"></span>
-                                            <span class="calendar-week-day-date" th:text="${dayModel.dayOfMonth + (dayModel.dayOfMonth == 1 || dayModel.dayOfMonth == 21 || dayModel.dayOfMonth == 31 ? 'st' : (dayModel.dayOfMonth == 2 || dayModel.dayOfMonth == 22 ? 'nd' : (dayModel.dayOfMonth == 3 || dayModel.dayOfMonth == 23 ? 'rd' : 'th')))}"></span>
+                                            <span class="calendar-week-day-name" th:text="${dayModel.localDate.dayOfWeek.getDisplayName(T(java.time.format.TextStyle).SHORT, #locale)}"></span>
+                                            <span class="calendar-week-day-date" th:text="${dayModel.dayOfMonth}"></span>
                                         </a>
-                                        <span th:if="${dayModel.today}" class="calendar-week-day-badge rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400" th:text="#{ui.00495}">Today</span>
-                                        <span th:if="${dayModel.tomorrow}" class="calendar-week-day-badge rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400" th:text="#{ui.00501}">Tomorrow</span>
+                                            <span class="calendar-status-label"
+                                                  th:attr="data-missed=#{ui.calendar.missed},data-partial=#{ui.history.partial},data-complete=#{ui.history.complete}"
+                                                  th:text="${#messages.msg(progress == 'today' ? 'ui.00495' : (progress == 'tomorrow' ? 'ui.00501' : (progress == 'future' ? 'ui.02315' : (progress == 'past' ? 'ui.calendar.past' : (progress == 'missed' ? 'ui.calendar.missed' : (progress == 'partial' ? 'ui.history.partial' : 'ui.history.complete'))))))}"></span>
                                     </div>
                                     <div class="calendar-day-content" th:with="grouped=${calendarLayoutGrouped}">
                                         <!-- Empty state when no tasks or schedules -->
@@ -161,14 +158,13 @@
                                             <span class="calendar-empty-state-icon"></span>
                                         </div>
                                         <!-- Detailed mode (COMBINED_LIST) -->
-                                        <div th:if="${!grouped}"
+                                        <div th:if="${!grouped && tTotal + sTotal > 0}"
                                              class="calendar-singular-list"
                                              role="group"
                                              tabindex="0"
                                              th:attr="aria-label=${'Scheduled items for ' + dayModel.isoDate}">
-                                                <div th:each="task,iter : ${tasks}"
-                                                    th:if="${iter.index < 5 && task != null}"
-                                                 class="calendar-item"
+                                                <div th:each="task : ${tasks}" th:if="${task != null}"
+                                                 class="calendar-item" tabindex="0" role="button" aria-controls="preview-card"
                                                  th:classappend="${task.completed} ? ' completed' : ''"
                                                  th:attr="data-type='task',
                                                           data-id=${task.id},
@@ -183,12 +179,10 @@
                                                 </div>
                                                 <div th:if="${task.completed}" class="calendar-item-check">&#10003;</div>
                                             </div>
-                                            <a th:if="${tTotal > 5}" th:href="@{'/calendar/day/' + ${dayModel.isoDate}}" class="calendar-more-link" th:text="${'+' + (tTotal - 5) + ' more tasks'}"></a>
                                             <hr th:if="${tTotal > 0 and sTotal > 0}" class="calendar-week-section-divider" />
-                                                <div th:each="occ,iter : ${sched}"
-                                                    th:if="${iter.index < 4 && occ != null}"
+                                                <div th:each="occ : ${sched}" th:if="${occ != null}"
                                                  th:with="occTitle=${occ.exercise != null ? occ.exercise.name : (occ.customExercise != null ? occ.customExercise.name : 'Unknown')}"
-                                                 class="calendar-item"
+                                                 class="calendar-item" tabindex="0" role="button" aria-controls="preview-card"
                                                  th:classappend="${occ.completed} ? ' completed' : ''"
                                                  th:attr="data-id=${occ.id},
                                                           data-type='occurrence',
@@ -203,23 +197,21 @@
                                                 </div>
                                                 <div th:if="${occ.completed}" class="calendar-item-check">&#10003;</div>
                                             </div>
-                                            <a th:if="${sTotal > 4}" th:href="@{'/calendar/day/' + ${dayModel.isoDate}}" class="calendar-more-link" th:text="${'+' + (sTotal - 4) + ' more workouts'}"></a>
                                         </div>
                                         <!-- Grouped mode (SEPARATED_BY_CATEGORY) -->
-                                        <div th:if="${grouped}" class="space-y-3">
+                                        <div th:if="${grouped && tTotal + sTotal > 0}" class="space-y-3">
                                             <div class="calendar-grouped-section">
                                                 <div class="calendar-grouped-header">
                                                     <span class="calendar-grouped-label" th:text="#{ui.00497}">Tasks</span>
                                                     <span class="calendar-grouped-count" th:text="${tTotal}"></span>
                                                 </div>
                                                 <div class="calendar-grouped-items">
-                                                      <div th:each="task,iter : ${tasks}" th:if="${iter.index < 3 && task != null}"
-                                                         class="calendar-grouped-item"
+                                                      <div th:each="task : ${tasks}" th:if="${task != null}"
+                                                         class="calendar-grouped-item" tabindex="0" role="button" aria-controls="preview-card"
                                                          th:classappend="${task.completed} ? ' completed' : ''"
                                                          th:attr="data-type='task',data-id=${task.id},data-date=${dayModel.isoDate},data-title=${task.title},data-time=${task.time},data-notes=${task.notes},data-completed=${task.completed}">
                                                         <span class="truncate" th:text="${task.title}"></span>
                                                     </div>
-                                                    <a th:if="${tTotal > 3}" th:href="@{'/calendar/day/' + ${dayModel.isoDate}}" class="calendar-more-link" th:text="${'+' + (tTotal - 3) + ' more'}"></a>
                                                 </div>
                                             </div>
                                             <div class="calendar-grouped-section">
@@ -228,14 +220,13 @@
                                                     <span class="calendar-grouped-count" th:text="${sTotal}"></span>
                                                 </div>
                                                 <div class="calendar-grouped-items">
-                                                      <div th:each="occ,iter : ${sched}" th:if="${iter.index < 3 && occ != null}"
+                                                      <div th:each="occ : ${sched}" th:if="${occ != null}"
                                                          th:with="occTitle=${occ.exercise != null ? occ.exercise.name : (occ.customExercise != null ? occ.customExercise.name : 'Unknown')}"
-                                                         class="calendar-grouped-item"
+                                                         class="calendar-grouped-item" tabindex="0" role="button" aria-controls="preview-card"
                                                          th:classappend="${occ.completed} ? ' completed' : ''"
                                                          th:attr="data-type='occurrence',data-id=${occ.id},data-title=${occTitle},data-notes=${occ.scheduleName},data-time='&#8212;',data-completed=${occ.completed},data-date=${dayModel.isoDate}">
                                                         <span class="truncate" th:text="${occTitle}"></span>
                                                     </div>
-                                                    <a th:if="${sTotal > 3}" th:href="@{'/calendar/day/' + ${dayModel.isoDate}}" class="calendar-more-link" th:text="${'+' + (sTotal - 3) + ' more'}"></a>
                                                 </div>
                                             </div>
                                         </div>
@@ -249,7 +240,8 @@
                 </div>
             </div>
 
-            <div id="preview-card" class="fixed z-50 hidden max-w-xs rounded-2xl border border-white/10 bg-slate-900/95 p-4 text-slate-100 shadow-2xl opacity-0 transition-opacity duration-150"></div>
+            <div id="preview-card" th:attr="data-complete=#{ui.task.complete},data-details=#{ui.01697},data-save-error=#{ui.02728},
+                        data-open-workout=#{ui.02313},data-task=#{ui.01637},data-workout=#{ui.02748},data-day=#{ui.result.day},data-done=#{ui.01646}" tabindex="-1" role="group" class="fixed z-50 hidden max-w-xs rounded-2xl border border-white/10 bg-slate-900/95 p-4 text-slate-100 shadow-2xl opacity-0 transition-opacity duration-150"></div>
         </div>
     </div>
 

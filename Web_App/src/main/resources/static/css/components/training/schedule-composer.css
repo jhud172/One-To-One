@@ -44,3 +44,23 @@
 .schedule-detail__preview > div { display:flex; justify-content:space-between; align-items:center; padding:.5rem .75rem; min-height:44px; background:var(--v2-raised); border:1px solid var(--v2-border); border-radius:var(--v2-radius-control); font-size:.875rem; }
 .schedule-detail__preview dd { color:var(--v2-accent); font-weight:650; font-variant-numeric:tabular-nums; }
 .schedule-detail__status { display:inline-flex; padding:.375rem .75rem; background:var(--v2-raised); border:1px solid var(--v2-control-border); border-radius:var(--v2-radius-control); color:var(--v2-accent)!important; }
+
+.composer-cycle-control { display:flex; align-items:center; gap:.625rem; }
+.composer-cycle-control button { font-size:1.25rem; min-width:44px; }
+.composer-cycle-control input[readonly] { color:var(--v2-muted); }
+.composer-drawer { position:fixed; inset:0 auto 0 0; margin:0; padding:clamp(1rem,3vw,2rem); width:min(39rem,94vw); max-width:none; height:100dvh; max-height:none; overflow:auto; overscroll-behavior:contain; border:0; background:var(--v2-surface); color:var(--v2-ink); box-shadow:var(--v2-shadow-overlay); }
+.composer-drawer:not([open]) { display:none; }
+.composer-drawer::backdrop { background:rgb(6 15 27 / .55); backdrop-filter:blur(5px); }
+html:has(.composer-drawer[open]) { overflow:hidden; }
+.composer-drawer__choices { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:clamp(.625rem,2vw,1.25rem); margin-block-start:1.25rem; }
+.composer-drawer__choices h3 { color:var(--v2-muted); font-size:.875rem; margin-block-end:.75rem; overflow-wrap:anywhere; }
+.composer-drawer__choices section > div { display:grid; gap:.625rem; }
+.composer-drawer__choices button { padding:.625rem; min-height:48px; text-align:start; border-radius:var(--v2-radius-control); color:var(--v2-ink); background:var(--v2-raised); border:1px solid var(--v2-control-border); overflow-wrap:anywhere; font-weight:600; }
+.composer-drawer__choices [draggable] { cursor:grab; }
+.composer-drawer__choices [data-day] { background:var(--v2-surface); border-style:dashed; }
+.composer-drawer__choices button:is([aria-pressed=true],.is-drop-target) { background:var(--v2-accent); color:var(--v2-on-accent); border:1px solid var(--v2-accent); }
+.composer-drawer__choices button:not(:disabled):hover { outline:2px solid var(--v2-accent); outline-offset:1px; }
+@media(prefers-reduced-motion:no-preference) {
+    .composer-drawer[open] { animation:composer-in .2s ease-out; }
+    @keyframes composer-in { from { transform:translateX(-100%); } }
+}

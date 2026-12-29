@@ -8,7 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
     root.dataset.notesInitialised = "true";
     const copy = key => root.dataset[key] || "";
     const quill = new window.Quill("#editor", { theme: "snow", modules: { toolbar: [
-        [{ header: [1, 2, 3, false] }], ["bold", "italic", "underline"],
+        ["bold", "italic", { size: ["small", false, "large", "huge"] }],
+        [{ header: [1, 2, 3, false] }, "underline"],
         [{ list: "ordered" }, { list: "bullet" }], ["link", "blockquote", "code-block"], ["clean"]
     ] } });
     if (byId("notesRichEditor")) byId("notesRichEditor").hidden = false;
@@ -29,14 +30,35 @@ document.addEventListener("DOMContentLoaded", () => {
         const label = copy(tools[key] || key);
         button.setAttribute("aria-label", label); button.title = label;
     });
-    toolbar?.querySelector(".ql-picker-label")?.setAttribute("aria-label", copy("heading"));
-    const headingKeys = {"1": "headingOne", "2": "headingTwo", "3": "headingThree"};
-    toolbar?.querySelectorAll(".ql-picker-item").forEach(item => {
-        const label = copy(headingKeys[item.dataset.value] || "normal");
-        item.dataset.label = label; item.setAttribute("aria-label", label); item.setAttribute("role", "button");
+    const sizes = {small: "small", large: "large", huge: "huge"};
+    const headings = {"1": "headingOne", "2": "headingTwo", "3": "headingThree"};
+    toolbar?.querySelectorAll(".ql-picker").forEach(picker => {
+        const isSize = picker.classList.contains("ql-size");
+        const labels = isSize ? sizes : headings;
+        const button = picker.querySelector(".ql-picker-label");
+        button?.setAttribute("aria-label", copy(isSize ? "fontSize" : "heading"));
+        if (button) button.dataset.label = copy(labels[button.dataset.value] || "normal");
+        picker.querySelectorAll(".ql-picker-item").forEach(item => {
+            const label = copy(labels[item.dataset.value] || "normal");
+            item.dataset.label = label;
+            item.setAttribute("aria-label", label);
+            item.setAttribute("role", "button");
+        });
     });
-    const headingLabel = toolbar?.querySelector(".ql-picker-label");
-    if (headingLabel) headingLabel.dataset.label = copy(headingKeys[headingLabel.dataset.value] || "normal");
+    const more = byId("notesMoreFormatting");
+    const first = toolbar?.querySelector(".ql-formats");
+    if (first && more) {
+        first.append(more);
+        more.hidden = false;
+        const expand = open => {
+            more.setAttribute("aria-expanded", String(open));
+            toolbar.querySelectorAll(".ql-formats").forEach(group => { group.hidden = group !== first && !open; });
+        };
+        expand(false);
+        more.addEventListener("click", () => expand(more.getAttribute("aria-expanded") !== "true"));
+    }
+    const colourPicker = byId("noteColour");
+    if (colourPicker) colourPicker.parentElement.hidden = false;
     let activeFolder = root.dataset.activeFolder || "", activeNote = root.dataset.activeNote || "";
     let colour = root.dataset.activeColour || "slate", dirty = false, saving = null, switching = false;
     let savedRevision = root.dataset.activeRevision || "", conflict = false;
@@ -57,7 +79,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const editable = value => {
         title.readOnly = !value; quill.enable(value);
         toolbar?.querySelectorAll("button").forEach(button => { button.disabled = !value; });
-        toolbar?.querySelector(".ql-picker-label")?.setAttribute("aria-disabled", String(!value));
+        toolbar?.querySelectorAll(".ql-picker-label").forEach(button => {
+            button.setAttribute("aria-disabled", String(!value));
+            button.tabIndex = value ? 0 : -1;
+        });
+        if (colourPicker) {
+            colourPicker.disabled = !value;
+            colourPicker.value = colour;
+        }
         if (byId("deleteNoteBtn")) byId("deleteNoteBtn").disabled = !activeNote || !value;
     };
     const updateActions = () => {
@@ -245,6 +274,11 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch { showStatus("failed", true); }
     });
     title.addEventListener("input", edited);
+    colourPicker?.addEventListener("change", () => {
+        if (switching || !activeNote) return;
+        colour = colourPicker.value;
+        edited();
+    });
     quill.on("text-change", (_delta, _old, source) => { if (source === "user") edited(); });
     noteSearch?.addEventListener("input", () => {
         currentPage = 1;

@@ -60,3 +60,10 @@
 @media (max-width: 1100px) { .vault-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vault-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 641px) { .vault-filters > .vault-actions { grid-column: 2 / -1; } }
 @media (max-width: 640px) { .vault-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vault-card-grid, .vault-filters, .vault-form-grid, .vault-context { grid-template-columns: minmax(0, 1fr); } .vault-heading > .vault-actions { width: 100%; } }
+
+html:not(.dark) .vault-workspace-v2 { --v2-accent:#047857; --v2-accent-hover:#065f46; --v2-accent-soft:#d1fae5; --v2-focus:#047857; --v2-raised:#eef4f2; --v2-ink:#102520; --v2-muted:#465b55; }
+.vault-training { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.5rem; border-block:1px solid var(--v2-border); }
+.vault-training a { display:inline-flex; align-items:center; min-height:44px; color:var(--v2-accent); font-size:.9375rem; font-weight:650; text-underline-offset:.25em; }
+.vault-training a:hover { text-decoration:underline; color:var(--v2-accent-hover); }
+.vault-training a:focus-visible { outline:3px solid var(--v2-focus); outline-offset:2px; }
+@media(max-width:540px) { .vault-training { gap:0 1rem; } .vault-training a:first-child { width:100%; } }

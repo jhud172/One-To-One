@@ -100,7 +100,7 @@
                     </div>
                 </div>
 
-                <div class="profile-preview-bio-block"
+                <div data-profile-module="bio" class="profile-preview-bio-block"
                      data-profile-bio-block
                      data-bio-scroll-height="220">
                     <p id="profile-sidebar-bio-text"
@@ -115,7 +115,7 @@
                             aria-expanded="false" th:text="#{ui.00717}">Read more</button>
                 </div>
 
-                 <div id="profile-sidebar-milestones-panel"
+                 <div data-profile-module="milestones" id="profile-sidebar-milestones-panel"
                      class="profile-sidebar-milestones-panel">
                     <p class="profile-sidebar-milestones-title profile-preview-copy" th:text="#{ui.00718}">Visible milestones</p>
                     <div id="profile-sidebar-milestones-list" class="profile-preview-milestone-grid">
@@ -132,28 +132,25 @@
                         </span>
                     </div>
                 </div>
-            </div>
-
-            <div class="h-px bg-slate-200/70 dark:bg-slate-800/80"></div>
-
-            <!-- Horizontal stat strip -->
-            <div class="profile-stats-strip" aria-label="Profile stats" th:attr="aria-label=#{ui.00719}">
-                <div class="profile-stat-segment">
-                    <p class="text-lg font-bold text-slate-900 dark:text-white"
-                       th:text="${levelProgress != null ? levelProgress.points : 0}">0</p>
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400"
-                       th:text="#{profile.points}">Points</p>
-                </div>
-                <div class="profile-stat-segment">
-                    <p class="text-lg font-bold text-slate-900 dark:text-white"
-                       th:text="${levelProgress != null ? levelProgress.level : 1}">1</p>
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400"
-                       th:text="#{profile.level}">Level</p>
-                </div>
-                <div class="profile-stat-segment">
-                    <p class="text-lg font-bold text-slate-900 dark:text-white"
-                       th:text="${exerciseLogCount}">0</p>
-                    <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400" th:text="#{ui.00720}">Logs</p>
+                <!-- Horizontal stat strip -->
+                <div data-profile-module="stats" class="profile-stats-strip w-full" aria-label="Profile stats" th:attr="aria-label=#{ui.00719}">
+                    <div class="profile-stat-segment">
+                        <p class="text-lg font-bold text-slate-900 dark:text-white"
+                           th:text="${levelProgress != null ? levelProgress.points : 0}">0</p>
+                        <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400"
+                           th:text="#{profile.points}">Points</p>
+                    </div>
+                    <div class="profile-stat-segment">
+                        <p class="text-lg font-bold text-slate-900 dark:text-white"
+                           th:text="${levelProgress != null ? levelProgress.level : 1}">1</p>
+                        <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400"
+                           th:text="#{profile.level}">Level</p>
+                    </div>
+                    <div class="profile-stat-segment">
+                        <p class="text-lg font-bold text-slate-900 dark:text-white"
+                           th:text="${exerciseLogCount}">0</p>
+                        <p class="text-[10px] font-semibold uppercase tracking-wide text-slate-400" th:text="#{ui.00720}">Logs</p>
+                    </div>
                 </div>
             </div>
 
@@ -735,8 +732,23 @@
             </div>
 
             <div class="profile-settings-panel-body space-y-8">
+                <section class="profile-settings-panel-section" id="profile-display" hidden
+                         th:attr="data-account=${user?.id},data-up=#{ui.studio.moveUp},data-down=#{ui.studio.moveDown}">
+                    <h3 class="profile-settings-panel-section-title" th:text="#{ui.00387}">Display settings</h3>
+                    <p class="profile-settings-panel-section-subtitle" th:text="#{auth.profile.modulesHelp}">Choose and reorder the cards you see in this browser. This will not change what you share.</p>
+                    <ul class="profile-display-list" aria-live="polite">
+                        <li data-card="bio"><span th:text="#{ui.02425}">Bio</span></li>
+                        <li data-card="milestones"><span th:text="#{ui.00718}">Visible milestones</span></li>
+                        <li data-card="stats"><span th:text="#{ui.00719}">Profile stats</span></li>
+                    </ul>
+                    <a th:href="@{/select-preferences#field-language}" class="profile-display-link">
+                        <span th:text="#{ui.00315}">Language</span>
+                        <span aria-hidden="true">&#183;</span>
+                        <span th:text="#{ui.00329}">Easy mode</span>
+                    </a>
+                </section>
+
                 <div class="profile-settings-group">
-                    <h3 class="profile-settings-category-title" th:text="#{ui.00811}">Appearance</h3>
                     <div class="profile-settings-panel-section">
                         <h3 class="profile-settings-panel-section-title" th:text="#{ui.00811}">Appearance</h3>
                         <p class="profile-settings-panel-section-subtitle" th:text="#{ui.00812}">Choose between light and dark mode.</p>
@@ -1070,7 +1082,7 @@
                 </form>
 
                 <!-- Trainer Sharing -->
-                <form th:action="@{/profile/settings/trainer-sharing}" method="post"
+                <form th:action="@{/profile/settings/trainer-sharing}" method="post" id="trainer-sharing-form"
                       class="profile-settings-panel-section">
                     <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                     <h3 class="profile-settings-panel-section-title" th:text="#{ui.00869}">Trainer data sharing</h3>
@@ -1108,7 +1120,10 @@
                         </label>
                     </div>
                     <p class="mt-2 text-xs text-slate-500" th:text="#{ui.00875}">Only your active trainer can see shared signals.</p>
-                    <button type="submit" class="mt-4 profile-btn-small" th:text="#{ui.00876}">Save sharing</button>
+                    <div class="profile-sharing-actions">
+                        <button type="button" class="profile-btn-secondary" data-clear-sharing hidden th:text="#{ui.02273}">Clear all</button>
+                        <button type="submit" class="profile-btn-small" th:text="#{ui.00876}">Save sharing</button>
+                    </div>
                 </form>
                 </div>
 
@@ -1480,7 +1495,7 @@
 </div><!-- end content fragment -->
 
 <th:block th:fragment="pageScripts">
-<script th:src="@{/js/profile/profile-page.js(v=${uiCssVersion})}"></script>
+<script th:src="@{/js/profile/profile-page.js(v=${assetVersion})}"></script>
 <script th:src="@{/js/profile/phone-country-input.js}"></script>
 </th:block>
 </th:block>

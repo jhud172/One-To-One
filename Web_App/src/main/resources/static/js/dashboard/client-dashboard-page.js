@@ -249,7 +249,7 @@
     }
 
     function formatCountdown(diffMs) {
-        const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
+        const totalSeconds = Math.max(0, Math.ceil(diffMs / 1000));
         const timeDisplayFormat = getDashboardTimeDisplayFormat();
         const hoursValue = Math.floor(totalSeconds / 3600);
         const hours = timeDisplayFormat === "TWENTY_FOUR_HOUR"
@@ -258,16 +258,6 @@
         const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
         const seconds = String(totalSeconds % 60).padStart(2, "0");
         return `${hours}:${minutes}:${seconds}`;
-    }
-
-    function describeCountdown(diffMs) {
-        if (diffMs <= 0) return "Due now";
-        const mins = Math.floor(diffMs / 60000);
-        if (mins < 1) return "Less than 1 min";
-        if (mins < 60) return `${mins} min left`;
-        const hours = Math.floor(mins / 60);
-        const rem = mins % 60;
-        return rem ? `${hours}h ${rem}m left` : `${hours}h left`;
     }
 
     function initGoalSlider() {
@@ -348,6 +338,7 @@
             tabs.forEach((tab) => tab.setAttribute("role", "tab"));
             views.forEach((view) => view.setAttribute("role", "tabpanel"));
 
+            const direction = getComputedStyle(track).direction === "rtl" ? -1 : 1;
             const setHeight = (view) => {
                 if (!view) return;
                 track.style.height = `${view.offsetHeight}px`;
@@ -370,7 +361,7 @@
                     view.setAttribute("aria-hidden", active ? "false" : "true");
                     view.toggleAttribute("inert", !active);
                 });
-                track.style.transform = `translateX(-${index * 100}%)`;
+                track.style.transform = `translateX(${-direction * index * 100}%)`;
                 setHeight(views[index]);
             };
 
@@ -392,11 +383,33 @@
                         ? 0
                         : event.key === "End"
                             ? tabs.length - 1
-                            : (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+                            : (currentIndex + (event.key === "ArrowRight" ? direction : -direction) + tabs.length) % tabs.length;
                     activate(tabs[nextIndex].dataset.actionTab || "recommended");
                     tabs[nextIndex].focus();
                 });
             });
+
+            // Only deliberate horizontal swipes change tabs. Native vertical scrolling,
+            // link activation and pinch zoom stay available on the cards.
+            let gesture = null;
+            track.addEventListener("touchstart", (event) => {
+                gesture = event.touches.length === 1 ? event.touches[0] : null;
+            }, { passive: true });
+            track.addEventListener("touchcancel", () => { gesture = null; });
+            track.addEventListener("touchend", (event) => {
+                const start = gesture;
+                gesture = null;
+                const end = event.changedTouches[0];
+                if (!start || !end || start.identifier !== end.identifier) return;
+                const delta = end.clientX - start.clientX;
+                if (Math.abs(delta) < Math.max(44, Math.abs(end.clientY - start.clientY) * 1.5)) return;
+                const active = tabs.findIndex((tab) => tab.classList.contains("is-active"));
+                const next = tabs[active - direction * Math.sign(delta)];
+                if (!next) return;
+                const restoreFocus = root.contains(document.activeElement);
+                activate(next.dataset.actionTab);
+                if (restoreFocus) next.focus({ preventScroll: true });
+            }, { passive: true });
 
             const initial = views.find((view) => `#${view.id}` === window.location.hash)?.dataset.actionView
                 || tabs.find((tab) => tab.classList.contains("is-active"))?.dataset.actionTab
@@ -419,49 +432,57 @@
     }
 
     function initCountdowns() {
-        const cards = Array.from(document.querySelectorAll('[data-countdown-enabled="true"]'));
-        if (!cards.length) return;
+        const hub = document.querySelector("[data-action-hub]");
+        if (!hub) return;
+        const clocks = Array.from(hub.querySelectorAll('[data-countdown-enabled="true"]'), (card) => ({
+            card,
+            target: Date.parse(card.dataset.countdownTarget || card.dataset.upcomingTarget || ""),
+            output: card.querySelector("[data-countdown-output]"),
+            label: card.querySelector("[data-countdown-label]")
+        })).filter(({ target, output }) => Number.isFinite(target) && output);
+        if (!clocks.length) return;
 
-        const update = () => {
+        let timer;
+        function update() {
+            clearTimeout(timer);
+            if (document.hidden) return;
             const now = Date.now();
-            cards.forEach((card) => {
-                const target = Date.parse(card.dataset.countdownTarget || card.dataset.upcomingTarget || "");
-                if (Number.isNaN(target)) return;
-                card.dataset.countdownReady = "true";
+            let running = false;
+            clocks.forEach(({ card, target, output, label }) => {
                 const diff = target - now;
-                const output = card.querySelector("[data-countdown-output]");
-                if (output) output.textContent = formatCountdown(diff);
-                const meta = card.querySelector("#recommendedUpcomingRelative");
-                if (meta) meta.textContent = describeCountdown(diff);
-                const timer = card.querySelector("#recommendedUpcomingTimer");
-                if (timer) timer.textContent = formatCountdown(diff);
+                const urgency = diff <= 0 ? "due" : diff <= 300000 ? "near" : diff <= 3600000 ? "soon" : "later";
+                if (card.dataset.urgency !== urgency) {
+                    card.dataset.urgency = urgency;
+                    if (label && urgency !== "later") label.textContent = diff <= 0 ? hub.dataset.due : hub.dataset.soon;
+                }
+                card.dataset.countdownReady = "true";
+                output.textContent = formatCountdown(diff);
+                if (diff > 0) running = true;
             });
-        };
-
+            if (running) timer = window.setTimeout(update, 1000);
+        }
+        document.addEventListener("visibilitychange", update);
         update();
-        window.setInterval(update, 1000);
     }
 
     function buildWeekPreviewButton(item, fallbackLabel) {
-        const el = document.createElement(item.href ? "a" : "button");
-        if (item.href) {
-            el.href = item.href;
-        } else {
-            el.type = "button";
-        }
+        const el = document.createElement(item.href ? "a" : "span");
+        if (item.href) el.href = item.href;
         el.className = "cd-week-preview-item";
 
         const title = document.createElement("span");
         title.className = "cd-week-preview-item__title";
         title.textContent = item.title || fallbackLabel;
 
-        const meta = document.createElement("span");
-        meta.className = "cd-week-preview-item__meta";
-        meta.textContent = item.kind === "workout" ? "Workout" : "Task";
-
         const content = document.createElement("span");
         content.className = "cd-week-preview-item__content";
-        content.append(title, meta);
+        content.append(title);
+        if (item.time) {
+            const meta = document.createElement("span");
+            meta.className = "cd-week-preview-item__meta";
+            meta.textContent = item.time;
+            content.append(meta);
+        }
 
         el.append(content);
         return el;
@@ -482,15 +503,19 @@
             button.setAttribute("aria-controls", panel.id);
         });
         const title = document.getElementById("weekSelectedTitle");
-        const summary = document.getElementById("weekSelectedSummary");
+
         const link = document.getElementById("weekOpenDayLink");
         const taskList = document.getElementById("weekTaskList");
         const workoutList = document.getElementById("weekWorkoutList");
+        const noTasks = taskList?.textContent.trim();
+        const noWorkouts = workoutList?.textContent.trim();
         let dragged = false;
+        let selection = null;
+        let transition;
 
         const setList = (container, items, emptyLabel) => {
             if (!container) return;
-            container.innerHTML = "";
+            container.replaceChildren();
             if (!items.length) {
                 const empty = document.createElement("span");
                 empty.className = "cd-empty-note";
@@ -505,7 +530,7 @@
             return Array.from(button.querySelectorAll(`${selector} [data-week-item]`)).map((node) => ({
                 title: node.dataset.title || "",
                 href: node.dataset.href || "",
-                kind: node.dataset.kind || "task"
+                time: node.dataset.time || ""
             }));
         };
 
@@ -518,25 +543,21 @@
                 candidate.tabIndex = active ? 0 : -1;
             });
 
-            panel.classList.add("is-updating");
             panel.setAttribute("aria-labelledby", button.id);
-            const tasks = parseItems(button, "[data-week-day-tasks]");
-            const workouts = parseItems(button, "[data-week-day-workouts]");
-            const dateLabel = button.dataset.dayLabel || "Selected day";
-            const taskCount = Number(button.dataset.taskCount || "0");
-            const workoutCount = Number(button.dataset.workoutCount || "0");
-            const path = button.dataset.dayPath || "/calendar";
+            if (title) title.textContent = button.dataset.dayLabel;
+            if (link) link.href = button.dataset.dayPath;
+            panel.dataset.openHref = button.dataset.dayPath;
+            setList(taskList, parseItems(button, "[data-week-day-tasks]"), noTasks);
+            setList(workoutList, parseItems(button, "[data-week-day-workouts]"), noWorkouts);
+            strip.closest(".cd-week-panel").dataset.weekEnhanced = "true";
 
-            window.setTimeout(() => {
-                if (title) title.textContent = dateLabel;
-                if (summary) summary.textContent = `${taskCount} tasks, ${workoutCount} workouts`;
-                if (link) link.href = path;
-                panel.dataset.openHref = path;
-                setList(taskList, tasks, "No tasks selected");
-                setList(workoutList, workouts, "No workouts selected");
-                panel.classList.remove("is-updating");
-                strip.closest(".cd-week-panel").dataset.weekEnhanced = "true";
-            }, prefersReducedMotion() ? 0 : 140);
+            transition?.cancel();
+            if (selection && selection !== button && panel.animate && !prefersReducedMotion()) {
+                const offset = buttons.indexOf(button) > buttons.indexOf(selection) ? 12 : -12;
+                transition = panel.animate([{ transform: `translateX(${offset}px)` }, { transform: "none" }],
+                    { duration: 180, easing: "ease-out" });
+            }
+            selection = button;
 
             if (scrollIntoView) {
                 button.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", inline: "center", block: "nearest" });
@@ -820,7 +841,7 @@
         });
     }
 
-    const WEATHER_PERMISSION_COPY = "Please allow this site to access your location to use the weather feature.";
+    const WEATHER_PERMISSION_COPY = "Location access is off";
     const WEATHER_PERMISSION_PENDING_KEY = "one-to-one-weather-awaiting-permission";
     const WEATHER_PERMISSION_RELOADED_KEY = "one-to-one-weather-reloaded-after-grant";
 
@@ -878,7 +899,7 @@
         if (isNow) return "Now";
         const timeDisplayFormat = getDashboardTimeDisplayFormat();
         const label = date.toLocaleTimeString("en-GB", {
-            hour: "numeric",
+            hour: timeDisplayFormat === "TWENTY_FOUR_HOUR" ? "2-digit" : "numeric",
             minute: "2-digit",
             hour12: timeDisplayFormat !== "TWENTY_FOUR_HOUR"
         }).replace(/\s+/g, " ").trim();
@@ -889,7 +910,7 @@
         if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
         const timeDisplayFormat = getDashboardTimeDisplayFormat();
         const label = date.toLocaleTimeString("en-GB", {
-            hour: "numeric",
+            hour: timeDisplayFormat === "TWENTY_FOUR_HOUR" ? "2-digit" : "numeric",
             minute: "2-digit",
             second: "2-digit",
             hour12: timeDisplayFormat !== "TWENTY_FOUR_HOUR"
@@ -900,16 +921,13 @@
     function buildLocationLabel(reverse) {
         const place = reverse?.results?.[0] || reverse || null;
         if (!place) return "";
-        const primary = place.postcode
-            || place.locality
+        const primary = place.locality
             || place.city
             || place.name
             || place.principalSubdivision
             || place.admin2
             || place.admin1;
-        const secondary = place.postcode
-            ? (place.locality || place.city || place.principalSubdivision || place.admin1 || place.countryName)
-            : (place.principalSubdivision || place.admin1 || place.countryName || place.country_code);
+        const secondary = place.principalSubdivision || place.admin1 || place.countryName || place.country_code;
         return [primary, secondary]
             .filter((value, index, values) => value && values.indexOf(value) === index)
             .slice(0, 2)
@@ -983,8 +1001,10 @@
             return { error: normalizeGeoError(position?.error) };
         }
 
-        const { latitude, longitude } = position.coords;
-        const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability&forecast_days=2&timezone=auto`;
+        // Area-level precision is enough for local weather.
+        const latitude = position.coords.latitude.toFixed(2);
+        const longitude = position.coords.longitude.toFixed(2);
+        const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max&forecast_days=7&timezone=auto`;
         const reverseUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`;
         const [forecastRes, reverseRes] = await Promise.all([
             fetch(forecastUrl),
@@ -1012,14 +1032,16 @@
 
     function buildTimelineSlots(forecast, unit) {
         const currentTime = new Date(forecast?.current?.time || Date.now());
-        const currentDayKey = `${currentTime.getFullYear()}-${currentTime.getMonth()}-${currentTime.getDate()}`;
         const hourlyTimes = Array.isArray(forecast?.hourly?.time) ? forecast.hourly.time : [];
         const hourlyTemps = Array.isArray(forecast?.hourly?.temperature_2m) ? forecast.hourly.temperature_2m : [];
         const hourlyCodes = Array.isArray(forecast?.hourly?.weather_code) ? forecast.hourly.weather_code : [];
         const hourlyPrecip = Array.isArray(forecast?.hourly?.precipitation_probability) ? forecast.hourly.precipitation_probability : [];
         const slots = [];
 
-        const currentCode = Number(forecast?.current?.weather_code ?? 0);
+        if (!Number.isFinite(forecast?.current?.weather_code) || !Number.isFinite(forecast.current.temperature_2m)
+            || !Number.isFinite(currentTime.getTime())) return [];
+        const currentCode = forecast.current.weather_code;
+        const currentIndex = hourlyTimes.findIndex((hour) => hour.slice(0, 13) === forecast.current.time?.slice(0, 13));
         const currentKey = weatherKey(currentCode);
         slots.push({
             time: currentTime,
@@ -1029,16 +1051,15 @@
             key: currentKey,
             condition: weatherLabel(currentKey),
             icon: weatherIcon(currentKey, Boolean(forecast?.current?.is_day)),
-            precipitationProbability: Number(hourlyPrecip[0] || 0),
-            trendValue: computeTrendValue(currentCode, hourlyPrecip[0])
+            precipitationProbability: Number(hourlyPrecip[currentIndex] || 0),
+            trendValue: computeTrendValue(currentCode, hourlyPrecip[currentIndex])
         });
 
         for (let i = 0; i < hourlyTimes.length && slots.length < 24; i += 1) {
             const time = new Date(hourlyTimes[i]);
             if (Number.isNaN(time.getTime()) || time <= currentTime) continue;
-            const slotDayKey = `${time.getFullYear()}-${time.getMonth()}-${time.getDate()}`;
-            if (slotDayKey !== currentDayKey) break;
-            const code = Number(hourlyCodes[i] || 0);
+            if (!Number.isFinite(hourlyTemps[i]) || !Number.isFinite(hourlyCodes[i])) continue;
+            const code = hourlyCodes[i];
             const key = weatherKey(code);
             slots.push({
                 time,
@@ -1133,18 +1154,21 @@
         strip.addEventListener("dragstart", (event) => event.preventDefault());
 
         strip.addEventListener("pointerdown", (event) => {
+            if (!event.isPrimary || event.button !== 0 || event.pointerType === "touch") return;
             pointerId = event.pointerId;
             startX = event.clientX;
             scrollStart = strip.scrollLeft;
             setDragged(false);
             strip.classList.add("dragging");
-            strip.setPointerCapture(pointerId);
         });
 
         strip.addEventListener("pointermove", (event) => {
             if (pointerId !== event.pointerId) return;
             const delta = event.clientX - startX;
-            if (Math.abs(delta) > 6) setDragged(true);
+            if (!dragged && Math.abs(delta) > 6) {
+                setDragged(true);
+                strip.setPointerCapture(pointerId);
+            }
             if (!dragged) return;
             strip.scrollLeft = scrollStart - delta;
         });
@@ -1152,11 +1176,7 @@
         const releasePointer = (event) => {
             if (pointerId !== event.pointerId) return;
             strip.classList.remove("dragging");
-            try {
-                strip.releasePointerCapture(pointerId);
-            } catch (_) {
-                // ignore capture issues
-            }
+            if (strip.hasPointerCapture(pointerId)) strip.releasePointerCapture(pointerId);
             window.setTimeout(() => {
                 setDragged(false);
             }, 0);
@@ -1183,11 +1203,11 @@
         const locationMetaEl = root.querySelector("[data-ambience-location-meta]");
         const locationIndicatorEl = root.querySelector("[data-ambience-location-indicator]");
         const permissionEl = root.querySelector("[data-ambience-permission-message]");
-        const permissionCopyEl = root.querySelector("[data-ambience-permission-copy]");
         const locationRequestEl = root.querySelector("[data-ambience-location-request]");
         const graphToggleEl = root.querySelector("[data-ambience-graph-toggle]");
         const timelineWrapEl = root.querySelector("[data-ambience-timeline-wrap]");
         const timelineEl = root.querySelector("[data-ambience-timeline]");
+        const dailyEl = root.querySelector("[data-ambience-daily]");
         const temperatureUnit = (root.dataset.temperatureUnit || page.dataset.dashboardTemperatureUnit || "CELSIUS").toUpperCase();
         const displayMode = (root.dataset.displayMode || page.dataset.dashboardWeatherDisplayMode || "VISUAL").toUpperCase();
         let currentWeather = page.dataset.dashboardWeather || "auto";
@@ -1245,12 +1265,10 @@
             if (locationMetaEl) locationMetaEl.hidden = true;
             if (graphToggleEl) graphToggleEl.hidden = true;
             if (timelineWrapEl) timelineWrapEl.hidden = true;
-            if (timelineEl) timelineEl.innerHTML = "";
+            if (timelineEl) timelineEl.replaceChildren();
+            if (dailyEl) dailyEl.hidden = true;
             if (permissionEl) {
                 permissionEl.hidden = !showPermission;
-            }
-            if (permissionCopyEl) {
-                permissionCopyEl.textContent = WEATHER_PERMISSION_COPY;
             }
             if (locationRequestEl) {
                 locationRequestEl.hidden = !showPermission || !canRequestLocation;
@@ -1258,11 +1276,56 @@
             applyTheme();
         };
 
+        const renderDailyHighs = (daily) => {
+            if (!dailyEl) return;
+            dailyEl.hidden = true;
+            const series = dailyEl.querySelector("ol");
+            const plot = dailyEl.querySelector("svg");
+            if (!series || !plot || !Array.isArray(daily?.time) || !Array.isArray(daily.temperature_2m_max)) return;
+            const dates = daily.time.slice(0, 7).map((day) => new Date(`${day}T12:00:00`));
+            const highs = daily.temperature_2m_max.slice(0, 7);
+            if (dates.length !== 7 || highs.length !== 7 || !highs.every(Number.isFinite)
+                || dates.some((date) => !Number.isFinite(date.getTime()))) return;
+
+            const formatter = new Intl.DateTimeFormat(document.documentElement.lang || "en-GB", { weekday: "short" });
+            const min = Math.min(...highs);
+            const range = Math.max(...highs) - min;
+            const points = highs.map((temp, index) => ({
+                x: index * 100 + 50,
+                y: range ? 92 - 80 * (temp - min) / range : 52
+            }));
+            series.replaceChildren();
+            plot.replaceChildren();
+            const line = document.createElementNS(plot.namespaceURI, "polyline");
+            line.setAttribute("points", points.map(({ x, y }) => `${x},${y}`).join(" "));
+            line.setAttribute("pathLength", "1");
+            plot.append(line);
+            points.forEach(({ x, y }, index) => {
+                const dot = document.createElementNS(plot.namespaceURI, "circle");
+                dot.setAttribute("cx", x);
+                dot.setAttribute("cy", y);
+                dot.setAttribute("r", "6");
+                plot.append(dot);
+                const item = document.createElement("li");
+                const day = document.createElement("time");
+                day.dateTime = daily.time[index];
+                day.textContent = formatter.format(dates[index]);
+                const high = document.createElement("strong");
+                high.textContent = formatTemperature(highs[index], temperatureUnit);
+                item.append(day, high);
+                series.append(item);
+            });
+            dailyEl.hidden = false;
+        };
+
         const renderVisualTimeline = (slots) => {
             if (!timelineEl) return;
-            timelineEl.innerHTML = "";
+            timelineEl.replaceChildren();
             const strip = document.createElement("div");
             strip.className = "cd-ambience-timeline__strip";
+            strip.tabIndex = 0;
+            strip.setAttribute("role", "group");
+            strip.setAttribute("aria-label", timelineEl.getAttribute("aria-label"));
             slots.forEach((slot) => {
                 const item = document.createElement("article");
                 item.className = "cd-ambience-timeline__item";
@@ -1293,7 +1356,7 @@
 
         const renderGraphTimeline = (slots) => {
             if (!timelineEl) return;
-            timelineEl.innerHTML = "";
+            timelineEl.replaceChildren();
             const slotWidth = 78;
             const chartHeight = 138;
             const topPadding = 14;
@@ -1304,6 +1367,9 @@
 
             const scroller = document.createElement("div");
             scroller.className = "cd-ambience-graph__scroller";
+            scroller.tabIndex = 0;
+            scroller.setAttribute("role", "group");
+            scroller.setAttribute("aria-label", timelineEl.getAttribute("aria-label"));
 
             const inner = document.createElement("div");
             inner.className = "cd-ambience-graph__inner";
@@ -1340,8 +1406,9 @@
                 time.className = "cd-ambience-graph__time";
                 time.textContent = point.label;
 
-                const spacer = document.createElement("div");
-                spacer.className = "cd-ambience-graph__spacer";
+                const glyph = document.createElement("span");
+                glyph.setAttribute("aria-hidden", "true");
+                glyph.textContent = point.icon;
 
                 const temp = document.createElement("p");
                 temp.className = "cd-ambience-graph__temp";
@@ -1355,7 +1422,7 @@
                     ? `${point.precipitationProbability}% rain chance`
                     : point.condition;
 
-                column.append(time, spacer, temp, meta);
+                column.append(time, glyph, temp, meta);
                 columns.appendChild(column);
             });
 
@@ -1365,16 +1432,7 @@
             timelineEl.appendChild(graph);
             attachDragScroll(scroller);
 
-            window.requestAnimationFrame(() => {
-                try {
-                    const length = path.getTotalLength();
-                    path.style.strokeDasharray = `${length}`;
-                    path.style.strokeDashoffset = `${length}`;
-                    path.classList.add("is-visible");
-                } catch (_) {
-                    path.classList.add("is-visible");
-                }
-            });
+            path.setAttribute("pathLength", "1");
         };
 
         const renderTimeline = () => {
@@ -1386,7 +1444,7 @@
                 timelineEl.dataset.viewMode = showGraph ? "graph" : "visual";
             }
             if (!currentSlots.length) {
-                if (timelineEl) timelineEl.innerHTML = "";
+                if (timelineEl) timelineEl.replaceChildren();
                 return;
             }
             if (showGraph) {
@@ -1420,7 +1478,7 @@
             if (permissionStatus?.state === "denied") {
                 renderStatusOnly(
                     WEATHER_PERMISSION_COPY,
-                    "Location access is required before the 24 hour outlook can load.",
+                    "",
                     true,
                     false
                 );
@@ -1430,7 +1488,7 @@
             if (permissionStatus?.state !== "granted" && !allowPrompt) {
                 renderStatusOnly(
                     "Local weather is off",
-                    "Enable local weather when you want a location-aware 24 hour outlook.",
+                    "",
                     true,
                     true
                 );
@@ -1449,7 +1507,7 @@
                 if (permissionStatus.state === "denied") {
                     renderStatusOnly(
                         WEATHER_PERMISSION_COPY,
-                        "Location access is required before the 24 hour outlook can load.",
+                        "",
                         true,
                         false
                     );
@@ -1461,7 +1519,7 @@
                 if (payload?.error === "denied") {
                     renderStatusOnly(
                         WEATHER_PERMISSION_COPY,
-                        "Location access is required before the 24 hour outlook can load.",
+                        "",
                         true
                     );
                     return;
@@ -1483,7 +1541,12 @@
                 clearPermissionPromptFlags(true);
                 const { forecast, reverse } = payload;
                 currentSlots = buildTimelineSlots(forecast, temperatureUnit);
-                setCompactState(!currentSlots.length);
+                if (!currentSlots.length) {
+                    renderStatusOnly("Local forecast unavailable right now", "", false);
+                    return;
+                }
+                renderDailyHighs(forecast.daily);
+                setCompactState(false);
                 currentWeather = currentSlots[0]?.key || weatherKey(Number(forecast?.current?.weather_code ?? -1));
                 page.dataset.dashboardWeather = currentWeather;
                 if (weatherEl) weatherEl.textContent = weatherLabel(currentWeather);

@@ -338,3 +338,53 @@
 
     }
 }
+
+/* Show whole shortcuts at rest, leaving the edge free for settings. */
+body.version-two .platform-panel__track {
+    --track-gap: .5rem;
+    --track-count: 7;
+    gap: var(--track-gap);
+    align-items: stretch;
+    scroll-snap-type: x mandatory;
+}
+body.version-two .platform-panel__action {
+    flex: 1 0 calc((100% + var(--track-gap)) / var(--track-count) - var(--track-gap));
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: anywhere;
+    scroll-snap-align: start;
+    padding: .55rem .35rem;
+    line-height: 1.2;
+}
+body.version-two :is(.platform-panel__action, .platform-panel__control, .platform-panel__settings):is(:focus-visible, :hover) {
+    transform: none;
+    color: var(--v2-accent);
+    background: var(--v2-accent-soft);
+    border-color: var(--v2-accent);
+}
+body.version-two :is(.platform-panel__action, .platform-panel__control, .platform-panel__settings):focus-visible {
+    outline: 2px solid var(--v2-focus);
+    outline-offset: -3px;
+}
+@media (max-width: 1139px) {
+    body.version-two .platform-panel__track { --track-count: 6; }
+}
+@media (max-width: 969px) {
+    body.version-two .platform-panel__track { --track-count: 5; }
+}
+@media (max-width: 824px) {
+    body.version-two .platform-panel__track { --track-count: 4; }
+}
+@media (max-width: 720px) {
+    body.version-two .platform-panel__track { --track-count: 5; }
+}
+@media (max-width: 565px) {
+    body.version-two .platform-panel__track { --track-count: 4; }
+}
+@media (max-width: 465px) {
+    body.version-two .platform-panel__track { --track-count: 3; }
+}
+@media (max-width: 359px) {
+    body.version-two .platform-panel__track { --track-count: 2; }
+}

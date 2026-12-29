@@ -10,8 +10,8 @@
         <p th:if="${studioDraftChanged == true}" class="studio-v2__notice" role="status" th:text="#{ui.studio.rowsChanged}">Draft updated. Save when ready.</p>
         <p class="studio-v2__status" data-studio-status role="status" aria-live="polite"></p>
         <nav class="studio-mode-nav" role="tablist" th:attr="aria-label=#{ui.02877}">
-            <a href="/workouts?mode=my-workouts" id="studio-tab-my-workouts" data-mode-tab="my-workouts" role="tab" aria-controls="studio-panel-my-workouts" th:attr="aria-selected=${studioMode == 'my-workouts'}" th:text="#{ui.02878}">My workouts</a>
             <a href="/workouts?mode=library" id="studio-tab-library" data-mode-tab="library" role="tab" aria-controls="studio-panel-library" th:attr="aria-selected=${studioMode == 'library'}" th:text="#{ui.02688}">Exercise library</a>
+            <a href="/workouts?mode=my-workouts" id="studio-tab-my-workouts" data-mode-tab="my-workouts" role="tab" aria-controls="studio-panel-my-workouts" th:attr="aria-selected=${studioMode == 'my-workouts'}" th:text="#{ui.02878}">My workouts</a>
             <a href="/workouts?mode=builder" id="studio-tab-builder" data-mode-tab="builder" role="tab" aria-controls="studio-panel-builder" th:attr="aria-selected=${studioMode == 'builder'}" th:text="#{ui.02879}">Builder</a>
         </nav>
         <section class="studio-mode-panel" id="studio-panel-my-workouts" data-mode-panel="my-workouts" role="tabpanel" aria-labelledby="studio-tab-my-workouts" th:attr="hidden=${studioMode != 'my-workouts'} ? 'hidden' : null">
@@ -34,16 +34,24 @@
             </ul>
         </section>
         <section class="studio-mode-panel" id="studio-panel-library" data-mode-panel="library" role="tabpanel" aria-labelledby="studio-tab-library" th:attr="hidden=${studioMode != 'library'} ? 'hidden' : null">
-            <div class="studio-v2__section-heading"><h2 th:text="#{ui.02688}">Exercise library</h2><a class="training-launch__action" href="/workouts?mode=builder" data-open-builder th:text="#{ui.02879}">Builder</a></div>
+            <div class="studio-v2__section-heading"><h2 th:text="#{ui.02688}">Exercise library</h2><button class="training-launch__action studio-enhanced-control" type="button" data-open-custom-exercise th:text="#{ui.02901}">Create custom exercise</button></div>
             <div class="studio-v2__filters studio-enhanced-control"><div><label for="studio-exercise-search" th:text="#{ui.02884}">Search the exercise library</label><input id="studio-exercise-search" type="search" data-library-search></div>
+                <div><label for="studio-scope" th:text="#{ui.00304}">Display</label>
+                    <select id="studio-scope" data-library-scope>
+                        <option value="" th:text="#{ui.00485}">All</option>
+                        <option value="public" th:text="#{ui.studio.public}">Public exercises</option>
+                        <option value="favourites" th:text="#{ui.01683}">Favourites</option>
+                        <option value="custom" th:text="#{ui.02578}">Custom exercises</option>
+                    </select>
+                </div>
                 <div><label for="studio-category" th:text="#{ui.00117}">Category</label><select id="studio-category" data-library-category><option value="" th:text="#{ui.00485}">All</option><option th:each="category : ${categories}" th:value="${category}" th:text="${category}"></option></select></div>
             </div>
-            <p class="studio-v2__empty" data-library-no-matches hidden th:text="#{ui.studio.noMatches}">No matches. Change your search.</p>
+            <p class="studio-v2__empty" role="status" data-library-no-matches hidden th:text="#{ui.studio.noMatches}">No matches. Change your search.</p>
             <ul class="studio-v2__library">
                 <li th:each="ex : ${exercises}" data-library-card th:attr="data-ref=${'e:' + ex.id},data-name=${ex.name},data-category=${ex.category ?: ''}">
                     <article><p class="studio-v2__eyebrow" th:if="${ex.category != null}" th:text="${ex.category}">Category</p><h3 th:text="${ex.name}">Exercise</h3>
                         <details th:if="${!#strings.isEmpty(ex.description)}"><summary th:text="#{ui.00113}">Description</summary><p><bdi th:text="${ex.description}">Description</bdi></p></details>
-                        <div class="studio-v2__card-actions"><a class="training-launch__action" th:href="@{/workouts(mode='builder',exerciseRef=${'e:' + ex.id})}" data-add-ref th:attr="aria-label=#{ui.studio.addFor(${ex.name})}" th:text="#{ui.02454}">Add exercise</a><button type="button" class="studio-v2__favourite studio-enhanced-control" th:attr="data-favourite-id=${ex.id},aria-label=#{ui.studio.favourite}" aria-pressed="false">☆</button></div>
+                        <div class="studio-v2__card-actions"><a class="training-launch__action" th:href="@{/workouts(mode='builder',exerciseRef=${'e:' + ex.id})}" data-add-ref th:attr="aria-label=#{ui.studio.addFor(${ex.name})}" th:text="#{ui.02454}">Add exercise</a><button type="button" class="studio-v2__favourite studio-enhanced-control" th:attr="data-favourite-id=${ex.id},aria-label=#{ui.studio.favourite}" aria-pressed="false">&#9825;</button></div>
                     </article>
                 </li>
                 <li th:each="ex : ${customExercises}" data-library-card th:attr="data-ref=${'c:' + ex.id},data-name=${ex.name},data-category=${ex.category ?: ''}">

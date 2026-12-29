@@ -16,6 +16,7 @@
                       data-content=#{ui.02167}, data-toolbar=#{ui.02137}, data-bold=#{ui.02138}, data-italic=#{ui.02140},
                       data-underline=#{ui.02142}, data-link=#{ui.02161}, data-quote=#{ui.02149}, data-code=#{ui.notes.code},
                       data-clean=#{ui.02164}, data-numbered=#{ui.02156}, data-bullets=#{ui.02154}, data-heading=#{ui.02144},
+                      data-font-size=#{ui.02150}, data-small=#{ui.02151}, data-large=#{ui.02152}, data-huge=#{ui.02153},
                       data-normal=#{ui.02145}, data-heading-one=#{ui.02146}, data-heading-two=#{ui.02147}, data-heading-three=#{ui.02148},
                       data-conflict=#{ui.notes.conflict},
                       data-active-colour=${activeNote != null ? activeNote.colour : 'slate'},
@@ -36,7 +37,7 @@
                         <details id="notesCollections" class="notes-collections" open><summary th:text="#{ui.01937}"></summary>
                         <div class="flex items-center justify-between">
                             <div>
-                                <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300" th:text="#{ui.01937}">Folders</h2>
+                                <h2 class="sr-only" th:text="#{ui.01937}">Folders</h2>
                                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" th:text="#{ui.02121}">Organise your ideas.</p>
                             </div>
 
@@ -68,7 +69,7 @@
                         <details id="notesListCollection" class="notes-collections" open><summary th:text="#{ui.00175}"></summary>
                         <div class="flex items-center justify-between">
                             <div>
-                                <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300" th:text="#{ui.00175}">Notes</h2>
+                                <h2 class="sr-only" th:text="#{ui.00175}">Notes</h2>
                                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400" th:text="#{ui.02123}">Your latest drafts.</p>
                             </div>
                             <a id="addNoteBtn" th:href="@{/notes/folders/{id}/new(id=${activeFolderId})}" class="inline-flex items-center justify-center rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900" th:text="#{ui.02124}">New</a>
@@ -97,10 +98,15 @@
                     <section class="bg-white/90 p-6 backdrop-blur-sm dark:bg-slate-950/50">
                         <div class="flex flex-col gap-4">
                             <div class="flex flex-wrap items-center justify-between gap-3">
-                                <div class="min-w-0 notes-title-field">
-                                    <label class="sr-only" for="noteTitle" th:text="#{ui.00583}"></label><input id="noteTitle" type="text" maxlength="120" placeholder="Untitled note" readonly
+                                <div class="notes-title-row">
+                                    <div class="notes-title-field">
+                                        <label for="noteTitle" th:text="#{ui.00583}"></label><input id="noteTitle" type="text" maxlength="120" placeholder="Untitled note" readonly
                                            th:value="${activeNote != null ? activeNote.title : ''}"
                                            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"  th:placeholder="#{ui.02126}"/>
+                                    </div>
+                                    <th:block th:replace="~{shared-views/notes/colour-picker :: picker(${activeNote?.colour}, true)}"></th:block>
+                                </div>
+                                <div class="min-w-0">
                                     <p id="noteMeta" class="mt-1 text-xs text-slate-500" th:text="${activeNote != null ? #temporals.format(activeNote.updatedAt, 'dd MMM yyyy HH:mm') : ''}"></p>
                                 </div>
                                 <div class="flex items-center gap-2">
@@ -112,7 +118,8 @@
 
                             <p id="notesRichFallback" th:text="#{ui.notes.richUnavailable}"></p>
                             <div id="notesRichEditor" hidden class="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950/60">
-                                <div id="editorToolbar" class="mb-3"></div>
+                                <button type="button" id="notesMoreFormatting" class="notes-more-formatting" hidden
+                                        aria-expanded="false" th:attr="aria-label=#{ui.02137}" th:title="#{ui.02137}">…</button>
                                 <div id="editor" class="rounded-xl bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100"></div>
                                 <input id="noteContent" type="hidden" />
                             </div>

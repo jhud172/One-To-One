@@ -1641,6 +1641,84 @@ if (accessibilityForm && accessibilityFeedback) {
     updateSidebarName();
 })();
 
+// The local layout stores only card identifiers and visibility. It never changes shared profile fields.
+(function initialiseProfileDisplay() {
+    const editor = document.getElementById('profile-display');
+    if (!editor) return;
+    const list = editor.querySelector('.profile-display-list');
+    const items = new Map(Array.from(list.children, item => [item.dataset.card, item]));
+    const cards = new Map(Array.from(document.querySelectorAll('#profile-shell [data-profile-module]'),
+        card => [card.dataset.profileModule, card]));
+    if (![...items.keys()].every(key => cards.has(key))) return;
+    const storageKey = editor.dataset.account && 'profile-display:' + editor.dataset.account;
+    let layout = {};
+    try {
+        if (storageKey) layout = JSON.parse(localStorage.getItem(storageKey)) || {};
+    } catch {
+        // The controls still work in browsers that block local storage.
+    }
+    const hidden = new Set(Array.isArray(layout.hidden) ? layout.hidden : []);
+    const savedOrder = Array.isArray(layout.order) ? layout.order : [];
+    const order = [...new Set([...savedOrder, ...items.keys()])].filter(key => items.has(key));
+
+    function save() {
+        if (!storageKey) return;
+        try {
+            localStorage.setItem(storageKey, JSON.stringify({ order, hidden: order.filter(key => hidden.has(key)) }));
+        } catch {
+            // Keep this view usable even if storage is unavailable.
+        }
+    }
+
+    function renderOrder() {
+        order.forEach((key, index) => {
+            const item = items.get(key);
+            const card = cards.get(key);
+            card.parentElement.append(card);
+            list.append(item);
+            item.querySelector('[data-move="-1"]').disabled = index === 0;
+            item.querySelector('[data-move="1"]').disabled = index === order.length - 1;
+        });
+    }
+
+    items.forEach((item, key) => {
+        const card = cards.get(key);
+        const label = document.createElement('label');
+        const toggle = document.createElement('input');
+        toggle.type = 'checkbox';
+        toggle.checked = !hidden.has(key);
+        card.hidden = !toggle.checked;
+        label.append(toggle, item.firstElementChild);
+        item.append(label);
+        toggle.addEventListener('change', () => {
+            card.hidden = !toggle.checked;
+            if (card.hidden) hidden.add(key);
+            else hidden.delete(key);
+            save();
+        });
+        for (const direction of [-1, 1]) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.move = String(direction);
+            const action = direction === -1 ? editor.dataset.up : editor.dataset.down;
+            button.setAttribute('aria-label', action + ' ' + label.textContent);
+            button.title = action;
+            button.textContent = direction === -1 ? '↑' : '↓';
+            button.addEventListener('click', () => {
+                const index = order.indexOf(key);
+                order.splice(index, 1);
+                order.splice(index + direction, 0, key);
+                renderOrder();
+                save();
+                (button.disabled ? item.querySelector('button:enabled') : button).focus();
+            });
+            item.append(button);
+        }
+    });
+    renderOrder();
+    editor.hidden = false;
+})();
+
 /* Settings Drawer */
 const optionsDrawerRoot = document.getElementById('options-drawer-root');
 const optionsOverlay    = document.getElementById('options-overlay');
@@ -1664,6 +1742,9 @@ window.openOptionsDrawer = openOptionsDrawer;
 function closeOptionsDrawer() {
     if (!optionsDrawerRoot) return;
     optionsDrawerRoot.classList.remove('is-open');
+    if (location.hash === '#calendar-display-form') {
+        history.replaceState(history.state, '', location.pathname + location.search);
+    }
     optionsDrawerRoot.inert = true;
     optionsDrawerRoot.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -1712,18 +1793,50 @@ if (openSettingsBtn)  openSettingsBtn.addEventListener('click', openSettingsDraw
 if (closeSettingsBtn) closeSettingsBtn.addEventListener('click', closeSettingsDrawer);
 if (settingsOverlay)  settingsOverlay.addEventListener('click', closeSettingsDrawer);
 
+const sharingForm = document.getElementById('trainer-sharing-form');
+const clearSharing = sharingForm?.querySelector('[data-clear-sharing]');
+if (clearSharing) {
+    clearSharing.hidden = false;
+    clearSharing.addEventListener('click', () => {
+        sharingForm.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
+        sharingForm.querySelector('button[type="submit"]')?.focus();
+    });
+}
+
+// Return to the setting just saved instead of opening an unrelated panel.
+const settingsReturnKey = 'profile:settings-return';
+settingsDrawerRoot?.addEventListener('submit', event => {
+    if (!['accessibility-form', 'trainer-sharing-form'].includes(event.target.id)) return;
+    try { sessionStorage.setItem(settingsReturnKey, event.target.id); } catch { /* storage blocked */ }
+});
+
+function focusDrawerSetting(form, control) {
+    const drawer = form.closest('.profile-settings-drawer');
+    const visibility = drawer.getAnimations().filter(animation => animation.transitionProperty === 'visibility');
+    Promise.allSettled(visibility.map(animation => animation.finished)).then(() => {
+        if (!drawer.classList.contains('is-open')) return;
+        form.scrollIntoView({ block: 'center' });
+        control?.focus({ preventScroll: true });
+    });
+}
+
 const profilePageState = document.getElementById('profile-page-state');
 if (profilePageState) {
     const settingsUpdated = profilePageState.dataset.settingsUpdated === 'true';
     const exportRequested = profilePageState.dataset.exportRequested === 'true';
     const deleteError = profilePageState.dataset.deleteError === 'true';
 
-    if (settingsUpdated) {
-        if (typeof openOptionsDrawer === 'function') {
-            openOptionsDrawer();
-        } else {
-            openSettingsDrawer();
-        }
+    let restoredForm;
+    try {
+        const id = sessionStorage.getItem(settingsReturnKey);
+        sessionStorage.removeItem(settingsReturnKey);
+        if (['accessibility-form', 'trainer-sharing-form'].includes(id)) restoredForm = document.getElementById(id);
+    } catch { /* storage blocked */ }
+    if (settingsUpdated && restoredForm) {
+        openSettingsDrawer();
+        focusDrawerSetting(restoredForm, restoredForm.querySelector('input[type="checkbox"]'));
+    } else if (settingsUpdated) {
+        openOptionsDrawer();
     } else if (exportRequested || deleteError) {
         openSettingsDrawer();
     }
@@ -1769,7 +1882,17 @@ if (closePurchasesBtn) closePurchasesBtn.addEventListener('click', closePurchase
 if (purchasesOverlay)  purchasesOverlay.addEventListener('click', closePurchasesDrawer);
 
 function openLinkedSubscription() {
+    if (window.location.hash === '#calendar-display-form' && optionsDrawerRoot) {
+        const form = document.getElementById('calendar-display-form');
+        if (!form) return;
+        if (purchasesDrawerRoot?.classList.contains('is-open')) closePurchasesDrawer();
+        if (settingsDrawerRoot?.classList.contains('is-open')) closeSettingsDrawer();
+        openOptionsDrawer();
+        focusDrawerSetting(form, form.querySelector('input:checked') || form.querySelector('input[type="radio"]'));
+    }
     if (window.location.hash === '#open-purchases-drawer' && openPurchasesBtn && purchasesDrawerRoot) {
+        if (optionsDrawerRoot?.classList.contains('is-open')) closeOptionsDrawer();
+        if (settingsDrawerRoot?.classList.contains('is-open')) closeSettingsDrawer();
         openPurchasesDrawer();
     }
 }

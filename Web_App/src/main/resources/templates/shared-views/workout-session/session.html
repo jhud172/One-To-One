@@ -25,6 +25,7 @@
             </dl>
         </div>
         <p class="session-workout__notice" role="status" aria-live="polite" data-session-notice th:text="#{ui.player.setHelp}">Save each set before moving on.</p>
+        <th:block th:replace="~{fragments/workout-focus :: controls}"></th:block>
         <details class="session-workout__exercise-picker" th:if="${#lists.size(view.exercises) > 1}">
             <summary th:text="#{ui.02329}">Exercises</summary>
             <nav th:attr="aria-label=#{ui.02329}">
@@ -113,5 +114,5 @@
         </section>
     </div>
 </div>
-<th:block th:fragment="pageScripts"><script th:src="@{/js/training/session-player.js(v=${uiCssVersion})}" defer></script></th:block>
+<th:block th:fragment="pageScripts"><script th:src="@{/js/training/session-player.js(v=${uiCssVersion})}" defer></script><script th:src="@{/js/training/workout-focus.js(v=${uiCssVersion})}" defer></script></th:block>
 </th:block>

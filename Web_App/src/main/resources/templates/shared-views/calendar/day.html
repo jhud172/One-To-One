@@ -15,7 +15,7 @@
     <!-- ========== TOP NAVIGATION ROW ========== -->
     <div class="day-secondary-nav mb-3">
         <div class="calendar-view-toggle day-mode-segment" role="navigation" aria-label="Calendar mode navigation" th:attr="aria-label=#{ui.01586}">
-            <a href="/calendar?view=month" class="day-mode-segment__btn" th:text="#{ui.01587}">Month view</a>
+            <a href="/calendar?view=month" th:href="@{/calendar(view=month,month=${date.monthValue},year=${date.year})}" class="day-mode-segment__btn" th:text="#{ui.01587}">Month view</a>
             <a href="/calendar?view=week" class="day-mode-segment__btn" th:text="#{ui.01588}">Week view</a>
             <span class="day-mode-segment__btn is-active" aria-current="page" th:text="#{ui.01589}">Day view</span>
         </div>
@@ -33,7 +33,7 @@
                 Today
             </span>
             <button type="button"
-                    id="time-theme-toggle-btn"
+                    id="time-theme-toggle-btn" th:attr="data-enabled-copy=#{ui.01592},data-disabled-copy=#{ui.00102},aria-label=#{ui.01591}"
                     aria-pressed="true"
                     class="time-theme-toggle"
                     title="Toggle time-of-day colour tinting" th:title="#{ui.01591}">
@@ -57,20 +57,21 @@
     <div data-main-progress
          class="day-main-progress mb-4"
          th:with="pct=${dayCompletionPercentage != null ? dayCompletionPercentage : 0}, tasksLeft=${dayCompletionRemainingTasks != null ? dayCompletionRemainingTasks : 0}, workoutsLeft=${dayCompletionRemainingWorkouts != null ? dayCompletionRemainingWorkouts : 0}, remain=${tasksLeft + workoutsLeft}"
-         th:attr="data-progress-pct=${pct}, data-progress-tasks-left=${tasksLeft}, data-progress-workouts-left=${workoutsLeft}, data-progress-remaining=${remain},data-empty-copy=#{ui.day.empty},data-complete-copy=#{ui.day.complete},data-remaining-copy=#{ui.day.remaining},data-breakdown-copy=#{ui.day.remainingBreakdown}">
+         th:attr="data-progress-pct=${pct},data-pending-copy=#{ui.00168},data-partial-copy=#{ui.history.partial},data-done-copy=#{ui.history.complete},data-missed-copy=#{ui.calendar.missed}, data-progress-tasks-left=${tasksLeft}, data-progress-workouts-left=${workoutsLeft}, data-progress-remaining=${remain},data-empty-copy=#{ui.day.empty},data-complete-copy=#{ui.day.complete},data-remaining-copy=#{ui.day.remaining},data-breakdown-copy=#{ui.day.remainingBreakdown}">
         <div class="flex items-center justify-between gap-3">
             <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400" th:text="#{ui.01594}">Day Completion</p>
             <p id="day-main-progress-label"
                class="text-sm font-semibold text-slate-700 dark:text-slate-200"
                th:text="${dayCompletionSummary != null ? dayCompletionSummary : '0/0 completed (0%)'}"></p>
         </div>
-        <div class="day-main-progress-track mt-2" role="progressbar" th:attr="aria-valuenow=${pct}, aria-valuemin=0, aria-valuemax=100">
+        <div class="day-main-progress-track mt-2" role="progressbar" th:attr="aria-label=#{ui.01594}, aria-valuenow=${pct}, aria-valuemin=0, aria-valuemax=100">
             <div id="day-main-progress-fill"
                  class="day-main-progress-fill"
                  data-progress-fill
                  th:classappend="${dayCompletionStatus != null ? (dayCompletionStatus.name() == 'GREEN' ? ' is-gold' : (dayCompletionStatus.name() == 'BLUE' ? ' is-blue' : (dayCompletionStatus.name() == 'ORANGE' ? ' is-emerald' : (dayCompletionStatus.name() == 'RED' ? ' is-red' : ' is-slate')))) : ' is-slate'}"></div>
         </div>
         <div class="day-main-progress-tooltip" role="status" aria-live="polite">
+            <span class="day-progress-state" data-progress-state></span>
             <p class="font-semibold" data-progress-summary th:text="${dayCompletionTotalCount == null or dayCompletionTotalCount == 0} ? #{ui.day.empty} : (${remain > 0} ? #{ui.day.remaining(${remain})} : #{ui.day.complete})"></p>
             <p class="text-xs mt-1" data-progress-breakdown th:text="#{ui.day.remainingBreakdown(${tasksLeft},${workoutsLeft})}"></p>
         </div>
@@ -109,8 +110,8 @@
            data-day-navigation="prev" aria-label="Previous day" th:attr="aria-label=#{ui.01596}" th:text="#{ui.01597}">
             &#8592; Prev
         </a>
-        <div class="calendar-month-title" th:with="day=${date.dayOfMonth}, mod100=${day % 100}, mod10=${day % 10}, suffix=${(mod100 == 11 || mod100 == 12 || mod100 == 13) ? 'th' : ((mod10 == 1) ? 'st' : ((mod10 == 2) ? 'nd' : ((mod10 == 3) ? 'rd' : 'th')))}">
-            <span class="calendar-month-year" th:text="${day + suffix + ' of ' + #temporals.format(date, 'MMMM')}"></span>
+        <div class="calendar-month-title">
+            <span class="calendar-month-year" th:text="${#temporals.format(date, 'd MMMM')}"></span>
             <span class="calendar-month-year-sub" th:text="${#temporals.format(date, 'yyyy')}"></span>
         </div>
         <a th:href="@{'/calendar/day/' + ${nextDate}}"
@@ -128,15 +129,14 @@
         <div class="day-hero-grid">
             <!-- Left: Date + Focus cards -->
             <div class="day-hero-left">
-                <div id="time-greeting-slot" class="mb-3"></div>
                 <p class="sr-only"><th:block th:text="#{ui.01600}">Day view:</th:block> <span th:text="${date}"></span></p>
 
-                <div th:with="day=${date.dayOfMonth}, mod100=${day % 100}, mod10=${day % 10}, suffix=${(mod100 == 11 || mod100 == 12 || mod100 == 13) ? 'th' : ((mod10 == 1) ? 'st' : ((mod10 == 2) ? 'nd' : ((mod10 == 3) ? 'rd' : 'th')))}">
+                <div>
                     <h1 class="text-2xl font-bold tracking-tight sm:text-3xl"
                         th:classappend="${isToday} ? ' text-emerald-700 dark:text-emerald-400' : ' text-slate-900 dark:text-slate-100'">
                         <span th:text="${#temporals.format(date, 'EEEE')}"></span>
                         <span class="block text-base font-semibold text-slate-500 dark:text-slate-400 sm:inline sm:text-lg"
-                              th:text="${&#39; - &#39; + day + suffix + &#39; &#39; + #temporals.format(date, &#39;MMMM yyyy&#39;)}"></span>
+                              th:text="${#temporals.format(date, 'd MMMM yyyy')}"></span>
                     </h1>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
                         <span th:if="${isToday}"

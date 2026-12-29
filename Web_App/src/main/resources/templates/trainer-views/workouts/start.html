@@ -16,6 +16,7 @@
     <p role="status" th:if="${recordingSaved == true}" th:text="#{ui.personal.videoSaved}">Recording saved.</p>
     <p class="session-workout__notice" role="status" aria-live="polite" data-session-notice></p>
     <details class="personal-player__goal"><summary th:text="#{ui.02919}">Session goal</summary><p th:text="#{ui.02920}">Link this workout to a goal for adherence tracking.</p><form method="post" th:action="@{/workouts/studio/{id}/goal(id=${playerSession.id})}"><label for="session-goal" th:text="#{ui.02919}">Session goal</label><select id="session-goal" name="goalId"><option value="" th:text="#{ui.02921}">No goal</option><option th:each="goal : ${goalOptions}" th:value="${goal.id}" th:text="${goal.title}" th:selected="${selectedGoal != null and selectedGoal.id == goal.id}"></option></select><button class="training-launch__action" type="submit" th:text="#{ui.00593}">Save</button></form></details>
+    <th:block th:replace="~{fragments/workout-focus :: controls}"></th:block>
     <details class="session-workout__exercise-picker" th:if="${#lists.size(exerciseViews) > 1}"><summary th:text="#{ui.02329}">Exercises</summary><nav th:attr="aria-label=#{ui.02329}"><a class="training-launch__action" th:each="exercise : ${exerciseViews}" th:href="${'#personal-exercise-' + exercise.orderIndex}" th:text="${exercise.name}">Exercise</a></nav></details>
     <div class="session-workout__workspace">
         <section class="session-player__exercises">
@@ -49,5 +50,5 @@
     </div>
 </div>
 </div>
-<th:block th:fragment="pageScripts"><script th:src="@{/js/workouts/workouts-player.js(v=${uiCssVersion})}" defer></script></th:block>
+<th:block th:fragment="pageScripts"><script th:src="@{/js/workouts/workouts-player.js(v=${uiCssVersion})}" defer></script><script th:src="@{/js/training/workout-focus.js(v=${uiCssVersion})}" defer></script></th:block>
 </th:block>

@@ -32,7 +32,65 @@
 .notes-workspace-v2 .ql-toolbar.ql-snow .ql-formats { display: contents; }
 .notes-workspace-v2 .ql-toolbar.ql-snow .ql-picker.ql-header :is(.ql-picker-label, .ql-picker-item)::before { content: attr(data-label); }
 .notes-workspace-v2 .ql-toolbar.ql-snow .ql-picker-item { display: block; min-height: 44px; padding-block: 0.65rem; }
-.notes-workspace-v2 .notes-title-field { flex: 1 1 100%; }
+.notes-workspace-v2 .notes-title-row {
+    display: grid;
+    flex: 1 1 100%;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) clamp(6.5rem, 29%, 10rem);
+    align-items: end;
+    gap: .65rem;
+}
+.notes-workspace-v2 .notes-title-row > div { min-width: 0; }
+.notes-workspace-v2 .notes-title-row label { display: block; margin-bottom: .35rem; font-size: .875rem; font-weight: 650; }
+.notes-workspace-v2 .notes-title-row :is(#noteTitle, #noteColour) {
+    margin: 0;
+    padding-block: .5rem;
+    height: 3rem;
+    font-size: 1rem;
+    box-shadow: none;
+}
+.notes-workspace-v2 .notes-title-row #noteColour {
+    border-inline-start: .55rem solid var(--note-colour, #64748b);
+    padding-inline: .5rem .25rem;
+}
+.notes-colour-picker:has(option[value="purple"]:checked) { --note-colour: #8b5cf6; }
+.notes-colour-picker:has(option[value="cyan"]:checked) { --note-colour: #0891b2; }
+.notes-colour-picker:has(option[value="green"]:checked) { --note-colour: #059669; }
+.notes-colour-picker:has(option[value="pink"]:checked) { --note-colour: #db2777; }
+.notes-colour-picker:has(option[value="orange"]:checked) { --note-colour: #ea580c; }
+.notes-colour-picker:has(option[value="red"]:checked) { --note-colour: #dc2626; }
+.notes-workspace-v2 :is(.ql-toolbar.ql-snow, #noteFormattingToolbar) {
+    padding: .25rem;
+    border-radius: var(--v2-radius-control);
+    background: var(--v2-raised);
+    border: 1px solid var(--v2-border);
+}
+.notes-workspace-v2 .ql-toolbar.ql-snow .ql-picker.ql-size { width: 6.5rem; }
+.notes-workspace-v2 .ql-toolbar.ql-snow .ql-picker.ql-size :is(.ql-picker-label, .ql-picker-item)::before {
+    content: attr(data-label);
+    font-size: .9rem;
+}
+.notes-workspace-v2 .ql-toolbar.ql-snow .ql-picker-label[aria-disabled="true"] { pointer-events: none; opacity: .65; }
+.notes-workspace-v2 #noteFormattingToolbar > div { gap: .25rem; }
+.notes-workspace-v2 #noteFormattingToolbar :is(button,select) {
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--v2-ink);
+    background: var(--v2-surface);
+    border: 1px solid var(--v2-control-border);
+    border-radius: var(--v2-radius-control);
+    width: auto;
+    padding: .4rem;
+    font-size: .9rem;
+}
+.notes-workspace-v2 #noteFormattingToolbar > div + div { margin-top: .5rem; }
+.notes-workspace-v2 .notes-more-formatting { font-size: 1.25rem; line-height: 1; }
+.notes-workspace-v2 .notes-more-formatting[aria-expanded="true"] { background: var(--v2-accent-soft); }
+@media (max-width: 540px) {
+    .notes-workspace-v2 :is(#notesRichEditor, #notes-app section:has(#notesRichEditor), .rounded-xl:has(> #noteForm)) { padding: .625rem; }
+    .notes-workspace-v2 .notes-title-row { gap: .375rem; }
+    .notes-workspace-v2 .ql-toolbar.ql-snow .ql-picker.ql-size { width: 5.5rem; }
+}
 .notes-workspace-v2 #noteList { max-height: min(52vh, 36rem); overflow-y: auto; padding: 0.25rem; }
 .notes-workspace-v2 button:is(.notes-delete, .detail-btn-destructive)[type=submit] { color: var(--v2-danger); background: var(--v2-surface); border-color: var(--v2-danger); }
 .notes-workspace-v2 :is(#addNoteBtn, a.notes-new) { color: var(--v2-on-accent); background: var(--v2-accent); border: 1px solid var(--v2-accent); border-radius: var(--v2-radius-control); padding: 0.65rem 0.85rem; }
@@ -101,3 +159,8 @@
 :is(.notes-rich-content, #editor) .ql-size-huge { font-size: 1.5em; }
 :is(.notes-rich-content, #editor) .note-highlight { background: var(--v2-accent-soft); }
 @media (min-width: 1250px) { #notes-app > .relative > .relative { grid-template-columns: 200px 260px minmax(0, 1fr); } }
+
+.notes-workspace-v2 #noteForm #editorShell { border: 0; box-shadow: none; }
+.notes-workspace-v2 #noteForm #editor { min-height: clamp(12rem, 35vh, 24rem); }
+.notes-workspace-v2 #noteForm :is(#editorShell, #noteFormattingToolbar) { margin-top: .875rem; }
+.notes-workspace-v2 .notes-collections[open] > summary { padding-block-end: .25rem; }
